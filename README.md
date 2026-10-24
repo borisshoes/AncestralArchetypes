@@ -253,12 +253,13 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Resistant to projectiles
 - ➕ Can fall safely from higher
 - ➕ Can walk over crops, magma blocks and sculk safely
-- 🔹 Slowly oxidizes, gaining max health but weakening other abilities
+- 🔹 Slowly oxidizes, regaining max health but shrinking chest range and copper speed and weakening Wax Shield
 - 🔹 1 block tall
 - 🔹 Eats Copper items to heal directly
+- 🔹 Honeycomb pauses oxidation, an iron axe scrapes it off and oxidized copper speeds it up
 - 🔹 Sprint is based on health percentage
 - 🔹 Takes increased knockback
-- ➖ Halved max health
+- ➖ Halved max health while freshly polished
 - ➖ Reduced melee damage
 - ➖ No natural regeneration
 
@@ -525,6 +526,8 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config enderflameBuffetDamage` The damage dealt by Enderflame's Buffet attack. (default: 1.5)
 * `/archetypes config enderflameBuffetDuration` The duration of Enderflame's Buffet ability, in ticks. (default: 100)
 * `/archetypes config enderflameFireballCooldown` The cooldown of Enderflame's Fireball ability, in ticks. (default: 600)
+* `/archetypes config exposedFoodRateDuration` How long each exposed copper food speeds up oxidation, in ticks. Eating more of the same extends it. (default: 400)
+* `/archetypes config exposedFoodRateMultiplier` How many times faster oxidation runs after eating exposed copper. (default: 2.0)
 * `/archetypes config fallDamageReduction` The modifier multiplied to fall damage dealt to those with Reduced Fall Damage. (default: 0.5)
 * `/archetypes config fireballCooldown` The cooldown duration of the Blaze's volley ability. (default: 600)
 * `/archetypes config fishLoverDuration` The duration of the regeneration granted by Fish Lover, in ticks. (default: 60)
@@ -610,6 +613,8 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config nearsightRange` The maximum clear-sight range of Nearsighted, in blocks. (default: 5.0)
 * `/archetypes config oxidationHealthBonus` The extra max health granted by being fully oxidized, as a fraction of the Copper Golem's reduced max health (1.0 doubles it). Scales linearly for lower oxidation. (default: 1.0)
 * `/archetypes config oxidationPeriod` The time it takes to fully oxidize, in ticks. (default: 72000)
+* `/archetypes config oxidizedFoodRateDuration` How long each oxidized copper food speeds up oxidation, in ticks. Eating more of the same extends it. (default: 1200)
+* `/archetypes config oxidizedFoodRateMultiplier` How many times faster oxidation runs after eating oxidized copper. (default: 4.0)
 * `/archetypes config packHunterAllyTeamedWithRogue` Whether Pack Hunter counts someone without a team as an ally when you are on a team. (default: true)
 * `/archetypes config packHunterAllyUnteamedWithRogue` Whether Pack Hunter counts someone without a team as an ally when you don't have a team. (default: false)
 * `/archetypes config packHunterAllyUnteamedWithTeamed` Whether Pack Hunter counts someone on a team as an ally when you don't have a team. (default: false)
@@ -629,6 +634,9 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config remindersOnByDefault` Whether new players receive reminders about missing an Archetype or Ability Item. (default: true)
 * `/archetypes config resilientJointsExtraFallBlocks` The additional blocks that can be fallen before taking fall damage for those with Resilient Joints. (default: 4.0)
 * `/archetypes config rideableTeamOnly` Whether the Rideable ability only allows teammates to ride the player. (default: true)
+* `/archetypes config scrapeDurabilityCost` The durability lost by the item used to scrape oxidation, the default is a quarter of an iron axe's durability. (default: 62)
+* `/archetypes config scrapeOxidationAmount` The fraction of full oxidation removed by scraping with an iron axe. (default: 0.25)
+* `/archetypes config scrapeOxidationDuration` How long scraping oxidation takes, in ticks. (default: 40)
 * `/archetypes config searchCooldown` The cooldown of Search & Deposit's search, in ticks. (default: 100)
 * `/archetypes config searchRange` The range of Search & Deposit's search, in blocks. (default: 16.0)
 * `/archetypes config searchRangeOxidized` The range of Search & Deposit's search when fully oxidized, in blocks. Scales linearly for lower oxidation. (default: 4.0)
@@ -697,6 +705,8 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config waxShieldMaxHealth` The maximum amount of absorption HP granted from eating a Honeycomb with Wax Shield. (default: 20.0)
 * `/archetypes config waxShieldOxidationDurationReduction` The multiplier applied to the duration of Wax Shield when fully oxidized. Scales linearly for lower oxidation. (default: 0.5)
 * `/archetypes config waxShieldOxidationHealthReduction` The multiplier applied to the absorption granted by Wax Shield when fully oxidized. Scales linearly for lower oxidation. (default: 0.5)
+* `/archetypes config weatheredFoodRateDuration` How long each weathered copper food speeds up oxidation, in ticks. Eating more of the same extends it. (default: 800)
+* `/archetypes config weatheredFoodRateMultiplier` How many times faster oxidation runs after eating weathered copper. (default: 3.0)
 * `/archetypes config weavingWebCooldown` The cooldown between uses of Weaving's Webbing, in ticks. (default: 100)
 * `/archetypes config windChargeCooldown` The cooldown duration of the Breeze's volley ability. (default: 200)
 * `/archetypes config windriderActivationTime` How long Windrider players must fall or use an aerial ability before the effect begins, in ticks. (default: 40)

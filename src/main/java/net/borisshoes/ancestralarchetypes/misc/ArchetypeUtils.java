@@ -50,6 +50,8 @@ import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.archetypes$
 import static net.borisshoes.ancestralarchetypes.items.MetamorphHeadItem.*;
 
 public class ArchetypeUtils {
+   // The share of base max health that Half-Sized removes
+   public static final double HALF_SIZED_HEALTH_REDUCTION = 0.5;
    // Slows to a crawl without the full root of an infinite Torpor, so jumping still works
    public static final float STUN_TORPOR = 999f;
 
@@ -131,6 +133,10 @@ public class ArchetypeUtils {
             || stack.is(ArchetypeRegistry.MAGMA_CUBE_GROW_ITEMS)
             || stack.is(ArchetypeRegistry.SULFUR_GROW_ITEMS)
             || stack.is(ArchetypeRegistry.FISH_LOVER_FOODS)
+            || stack.is(ArchetypeRegistry.OXIDIZED_COPPER_FOODS)
+            || stack.is(ArchetypeRegistry.WEATHERED_COPPER_FOODS)
+            || stack.is(ArchetypeRegistry.EXPOSED_COPPER_FOODS)
+            || stack.is(ArchetypeRegistry.SCRAPE_OXIDATION_ITEMS)
             || stack.is(Items.WARPED_FUNGUS)
             || stack.is(Items.HONEYCOMB)
             || stack.is(Items.GLOW_BERRIES)

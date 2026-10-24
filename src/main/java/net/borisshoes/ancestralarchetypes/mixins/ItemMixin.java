@@ -53,7 +53,21 @@ public class ItemMixin {
          PlayerArchetypeData profile = profile(playerEntity);
          HashMap<Item, Pair<Float, Integer>> map = null;
          float healthMod = 1.0f;
-         
+
+         // Scraping wears the axe down instead of using it up
+         if(profile.hasAbility(ArchetypeRegistry.OXIDIZES) && stack.is(ArchetypeRegistry.SCRAPE_OXIDATION_ITEMS) && !(profile.hasAbility(ArchetypeRegistry.IRON_EATER) && ArchetypeRegistry.IRON_FOODS.containsKey(stack.getItem()))){
+            profile.setOxidation(profile.getOxidation() - CONFIG.getDouble(ArchetypeRegistry.SCRAPE_OXIDATION_AMOUNT));
+            int durabilityCost = CONFIG.getInt(ArchetypeRegistry.SCRAPE_DURABILITY_COST);
+            if(durabilityCost > 0 && stack.getMaxDamage() > 0){
+               stack.hurtAndBreak(durabilityCost, playerEntity, playerEntity.getUsedItemHand());
+            }
+            playerEntity.level().sendParticles(ParticleTypes.SCRAPE, playerEntity.getX(), playerEntity.getY() + playerEntity.getBbHeight() / 2, playerEntity.getZ(), 20, 0.3, 0.4, 0.3, 0.1);
+            SoundUtils.playSound(playerEntity.level(), playerEntity.blockPosition(), SoundEvents.AXE_SCRAPE.value(), SoundSource.PLAYERS, 1.0f, 1.0f);
+            cir.setReturnValue(stack);
+            playerEntity.connection.send(new ClientboundContainerSetSlotPacket(playerEntity.inventoryMenu.containerId, playerEntity.inventoryMenu.incrementStateId(), playerEntity.getUsedItemHand() == InteractionHand.MAIN_HAND ? 36 + playerEntity.getInventory().getSelectedSlot() : 45, playerEntity.getItemInHand(playerEntity.getUsedItemHand())));
+            return;
+         }
+
          if(ArchetypeRegistry.TUFF_FOODS.containsKey(stack.getItem())){
             if(profile.hasAbility(ArchetypeRegistry.TUFF_EATER)){
                map = ArchetypeRegistry.TUFF_FOODS;
@@ -78,7 +92,12 @@ public class ItemMixin {
             playerEntity.heal(pair.getFirst() * healthMod);
             world.playSound(null, playerEntity.getX(), playerEntity.getY(), playerEntity.getZ(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.PLAYERS, 0.5f, Mth.randomBetween(playerEntity.getRandom(), 0.9f, 1.0f));
          }
-         
+
+         if(profile.hasAbility(ArchetypeRegistry.OXIDIZES)){
+            Pair<Double, Integer> boost = ArchetypeRegistry.oxidationFoodBoost(stack);
+            if(boost != null) profile.boostOxidation(boost.getFirst(), boost.getSecond());
+         }
+
          if((profile.hasAbility(ArchetypeRegistry.SLIME_TOTEM) && stack.is(ArchetypeRegistry.SLIME_GROW_ITEMS))
                || (profile.hasAbility(ArchetypeRegistry.MAGMA_TOTEM) && stack.is(ArchetypeRegistry.MAGMA_CUBE_GROW_ITEMS))
                || (profile.hasAbility(ArchetypeRegistry.SULFUR_TOTEM) && stack.is(ArchetypeRegistry.SULFUR_GROW_ITEMS))){

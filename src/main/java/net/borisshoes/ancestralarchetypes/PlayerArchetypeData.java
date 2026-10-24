@@ -65,6 +65,8 @@ public class PlayerArchetypeData implements StorableData {
    
    public static final DataKey<PlayerArchetypeData> KEY = DataRegistry.register(DataKey.ofPlayer(archetypesId("playerdata"), PlayerArchetypeData::new));
    
+   private static final double OXIDATION_HEALTH_STEP = 0.005;
+
    private final UUID playerID;
    private String username = "";
    private boolean giveReminders = CONFIG.getBoolean(ArchetypeRegistry.REMINDERS_ON_BY_DEFAULT);
@@ -90,6 +92,9 @@ public class PlayerArchetypeData implements StorableData {
    private int giveItemsCooldown;
    private int oxidationTicks;
    private int oxidationPauseTicks;
+   private int oxidationBoostTicks;
+   private double oxidationBoostMultiplier = 1.0;
+   private double oxidationRemainder;
    private int meowCooldown;
    private UUID lastStormBolt;
    private int windriderAirTicks;
@@ -165,6 +170,8 @@ public class PlayerArchetypeData implements StorableData {
       this.giveItemsCooldown = view.getIntOr("giveItemsCooldown", 0);
       this.oxidationTicks = Math.max(0, view.getIntOr("oxidationTicks", 0));
       this.oxidationPauseTicks = Math.max(0, view.getIntOr("oxidationPauseTicks", 0));
+      this.oxidationBoostTicks = Math.max(0, view.getIntOr("oxidationBoostTicks", 0));
+      this.oxidationBoostMultiplier = Math.max(1.0, view.getDoubleOr("oxidationBoostMultiplier", 1.0));
       this.healthUpdate = view.getFloatOr("loginHealth", 20f);
       this.horseMarking = Markings.byId(view.getIntOr("horseMarking", 0));
       this.horseColor = Variant.byId(view.getIntOr("horseColor", 0));
@@ -283,6 +290,8 @@ public class PlayerArchetypeData implements StorableData {
       tag.putInt("giveItemsCooldown", giveItemsCooldown);
       tag.putInt("oxidationTicks", oxidationTicks);
       tag.putInt("oxidationPauseTicks", oxidationPauseTicks);
+      tag.putInt("oxidationBoostTicks", oxidationBoostTicks);
+      tag.putDouble("oxidationBoostMultiplier", oxidationBoostMultiplier);
       tag.putFloat("loginHealth", healthUpdate);
       tag.putInt("horseMarking", horseMarking.getId());
       tag.putInt("horseColor", horseColor.getId());
@@ -662,9 +671,25 @@ public class PlayerArchetypeData implements StorableData {
 
    // The max health oxidation adds, a fraction of the Half-Sized reduced max health scaled by how oxidized the player is
    public float getOxidationHealthBonus(ServerPlayer player){
+      return (float) (getOxidationHealthMultiplier() * player.getAttributeBaseValue(Attributes.MAX_HEALTH));
+   }
+
+   // The fraction of base max health that oxidation adds back over the Half-Sized reduction, in steps so the attribute isn't resent every tick
+   public double getOxidationHealthMultiplier(){
       if(!hasAbility(ArchetypeRegistry.OXIDIZES)) return 0;
-      double reducedHealth = player.getAttributeBaseValue(Attributes.MAX_HEALTH) * 0.5;
-      return (float) (getOxidation() * CONFIG.getDouble(ArchetypeRegistry.OXIDATION_HEALTH_BONUS) * reducedHealth);
+      double raw = getOxidation() * CONFIG.getDouble(ArchetypeRegistry.OXIDATION_HEALTH_BONUS) * ArchetypeUtils.HALF_SIZED_HEALTH_REDUCTION;
+      return Math.round(raw / OXIDATION_HEALTH_STEP) * OXIDATION_HEALTH_STEP;
+   }
+
+   public int getOxidationBoostTicks(){
+      return this.oxidationBoostTicks;
+   }
+
+   // A stronger boost replaces the current one and a weaker one is ignored, equal boosts extend the time
+   public void boostOxidation(double multiplier, int ticks){
+      if(ticks <= 0 || (this.oxidationBoostTicks > 0 && multiplier < this.oxidationBoostMultiplier)) return;
+      this.oxidationBoostMultiplier = multiplier;
+      this.oxidationBoostTicks += ticks;
    }
 
    public UUID getLastStormBolt(){
@@ -715,13 +740,22 @@ public class PlayerArchetypeData implements StorableData {
       if(!hasAbility(ArchetypeRegistry.OXIDIZES)){
          this.oxidationTicks = 0;
          this.oxidationPauseTicks = 0;
+         this.oxidationBoostTicks = 0;
+         this.oxidationBoostMultiplier = 1.0;
+         this.oxidationRemainder = 0;
          return;
       }
 
+      boolean boosted = this.oxidationBoostTicks > 0;
+      if(boosted) this.oxidationBoostTicks--;
       if(this.oxidationPauseTicks > 0){
          this.oxidationPauseTicks--;
       }else if(this.oxidationTicks < getOxidationPeriod()){
-         this.oxidationTicks++;
+         // Oxidized copper speeds oxidation up, the rate is tracked as a fraction so non-whole rates still add up
+         this.oxidationRemainder += boosted ? this.oxidationBoostMultiplier : 1.0;
+         int whole = (int) this.oxidationRemainder;
+         this.oxidationRemainder -= whole;
+         this.oxidationTicks += whole;
       }
       this.oxidationTicks = Math.min(this.oxidationTicks, getOxidationPeriod());
    }

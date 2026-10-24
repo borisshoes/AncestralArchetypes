@@ -87,6 +87,9 @@ public class ArchetypeRegistry {
    public static final TagKey<Item> BACKPACK_DISALLOWED_ITEMS = TagKey.create(Registries.ITEM, archetypesId("backpack_disallowed_items"));
    public static final TagKey<Item> ABILITY_ITEMS = TagKey.create(Registries.ITEM, archetypesId("ability_items"));
    public static final TagKey<Item> FISH_LOVER_FOODS = TagKey.create(Registries.ITEM, archetypesId("fish_lover_foods"));
+   public static final TagKey<Item> OXIDIZED_COPPER_FOODS = TagKey.create(Registries.ITEM, archetypesId("oxidized_copper_foods"));
+   public static final TagKey<Item> WEATHERED_COPPER_FOODS = TagKey.create(Registries.ITEM, archetypesId("weathered_copper_foods"));
+   public static final TagKey<Item> EXPOSED_COPPER_FOODS = TagKey.create(Registries.ITEM, archetypesId("exposed_copper_foods"));
    public static final TagKey<Item> SCRAPE_OXIDATION_ITEMS = TagKey.create(Registries.ITEM, archetypesId("scrape_oxidation_items"));
    public static final TagKey<Block> THIRD_RAIL_BLOCKS = TagKey.create(Registries.BLOCK, archetypesId("third_rail_blocks"));
    public static final TagKey<Biome> COLD_DAMAGE_EXCEPTION_BIOMES = TagKey.create(Registries.BIOME, archetypesId("cold_damage_exception_biomes"));
@@ -821,6 +824,33 @@ public class ArchetypeRegistry {
    public static final IConfigSetting<?> STORM_CHARGED_BOLTS_IGNITE = registerConfigSetting(new ConfigSetting<>(
          new BooleanConfigValue("stormChargedBoltsIgnite", false)));
 
+   public static final IConfigSetting<?> OXIDIZED_FOOD_RATE_MULTIPLIER = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("oxidizedFoodRateMultiplier", 4.0, new DoubleConfigValue.DoubleLimits(1.0))));
+
+   public static final IConfigSetting<?> OXIDIZED_FOOD_RATE_DURATION = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("oxidizedFoodRateDuration", 1200, new IntConfigValue.IntLimits(0))));
+
+   public static final IConfigSetting<?> WEATHERED_FOOD_RATE_MULTIPLIER = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("weatheredFoodRateMultiplier", 3.0, new DoubleConfigValue.DoubleLimits(1.0))));
+
+   public static final IConfigSetting<?> WEATHERED_FOOD_RATE_DURATION = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("weatheredFoodRateDuration", 800, new IntConfigValue.IntLimits(0))));
+
+   public static final IConfigSetting<?> EXPOSED_FOOD_RATE_MULTIPLIER = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("exposedFoodRateMultiplier", 2.0, new DoubleConfigValue.DoubleLimits(1.0))));
+
+   public static final IConfigSetting<?> EXPOSED_FOOD_RATE_DURATION = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("exposedFoodRateDuration", 400, new IntConfigValue.IntLimits(0))));
+
+   public static final IConfigSetting<?> SCRAPE_OXIDATION_AMOUNT = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("scrapeOxidationAmount", 0.25, new DoubleConfigValue.DoubleLimits(0.0, 1.0))));
+
+   public static final IConfigSetting<?> SCRAPE_DURABILITY_COST = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("scrapeDurabilityCost", 62, new IntConfigValue.IntLimits(0))));
+
+   public static final IConfigSetting<?> SCRAPE_OXIDATION_DURATION = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("scrapeOxidationDuration", 40, new IntConfigValue.IntLimits(1))));
+
    public static final ArchetypeAbility GOOD_SWIMMER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("good_swimmer").setDisplayStack(new ItemStackTemplate(Items.COD)).build());
    public static final ArchetypeAbility GREAT_SWIMMER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("great_swimmer").setReliantConfigs(GREAT_SWIMMER_MOVE_SPEED_MODIFIER, GREAT_SWIMMER_SLIPPERY_DAMAGE_MODIFIER).setDisplayStack(new ItemStackTemplate(Items.TROPICAL_FISH)).build());
    public static final ArchetypeAbility DRIES_OUT = register(new ArchetypeAbility.ArchetypeAbilityBuilder("dries_out").setReliantConfigs(BIOME_DAMAGE).setDisplayStack(new ItemStackTemplate(Items.SPONGE)).build());
@@ -931,7 +961,7 @@ public class ArchetypeRegistry {
                METAMORPH_TNT_DEATH_FUSE_TIME, METAMORPH_TNT_DEATH_ABSORPTION_HP, METAMORPH_TNT_EXPLOSION_FUSE_TIME, METAMORPH_GOLD_REGEN_RATE,
                METAMORPH_MAGMA_RANGE, METAMORPH_MAGMA_FIRE_DURATION)
          .setDisplayStack(new ItemStackTemplate(Items.SULFUR)).build());
-   public static final ArchetypeAbility OXIDIZES = register(new ArchetypeAbility.ArchetypeAbilityBuilder("oxidizes").setReliantConfigs(OXIDATION_PERIOD, OXIDATION_HEALTH_BONUS, WAX_OXIDATION_PAUSE_DURATION, WAX_SHIELD_OXIDATION_HEALTH_REDUCTION, WAX_SHIELD_OXIDATION_DURATION_REDUCTION).setDisplayStack(new ItemStackTemplate(Items.CHISELED_COPPER.weathering().weathered())).build());
+   public static final ArchetypeAbility OXIDIZES = register(new ArchetypeAbility.ArchetypeAbilityBuilder("oxidizes").setReliantConfigs(OXIDATION_PERIOD, OXIDATION_HEALTH_BONUS, WAX_OXIDATION_PAUSE_DURATION, WAX_SHIELD_OXIDATION_HEALTH_REDUCTION, WAX_SHIELD_OXIDATION_DURATION_REDUCTION, OXIDIZED_FOOD_RATE_MULTIPLIER, OXIDIZED_FOOD_RATE_DURATION, WEATHERED_FOOD_RATE_MULTIPLIER, WEATHERED_FOOD_RATE_DURATION, EXPOSED_FOOD_RATE_MULTIPLIER, EXPOSED_FOOD_RATE_DURATION, SCRAPE_OXIDATION_AMOUNT, SCRAPE_DURABILITY_COST, SCRAPE_OXIDATION_DURATION).setDisplayStack(new ItemStackTemplate(Items.CHISELED_COPPER.weathering().weathered())).build());
    public static final ArchetypeAbility STORM_CHARGED = register(new ArchetypeAbility.ArchetypeAbilityBuilder("storm_charged").setReliantConfigs(STORM_CHARGED_STRENGTH_MODIFIER, STORM_CHARGED_STRENGTH_DURATION, STORM_CHARGED_SPEED_MODIFIER, STORM_CHARGED_SPEED_DURATION, STORM_CHARGED_SHIELD_DURATION, STORM_CHARGED_ATTRACTION_RANGE, STORM_CHARGED_BOLTS_IGNITE).setDisplayStack(new ItemStackTemplate(Items.LIGHTNING_ROD.weathering().unaffected())).build());
    public static final ArchetypeAbility THIRD_RAIL = register(new ArchetypeAbility.ArchetypeAbilityBuilder("third_rail").setReliantConfigs(THIRD_RAIL_SPEED_BOOST, THIRD_RAIL_SPEED_BOOST_OXIDATION).setDisplayStack(new ItemStackTemplate(Items.CUT_COPPER.weathering().unaffected())).build());
    public static final ArchetypeAbility SEARCH_AND_DEPOSIT = register(new ArchetypeAbility.ArchetypeAbilityBuilder("search_and_deposit").setReliantConfigs(SEARCH_RANGE, SEARCH_RANGE_OXIDIZED, DEPOSIT_RANGE, DEPOSIT_RANGE_OXIDIZED, SEARCH_COOLDOWN, DEPOSIT_COOLDOWN, DEPOSIT_MAX_ITEMS).setDisplayStack(new ItemStackTemplate(Items.COPPER_CHEST.weathering().unaffected())).setActive().build());
@@ -1334,6 +1364,8 @@ public class ArchetypeRegistry {
                   return true;
                }else if(profile.hasAbility(FISH_LOVER) && itemInstance.is(FISH_LOVER_FOODS)){
                   return true;
+               }else if(profile.hasAbility(OXIDIZES) && (oxidationFoodBoost(itemInstance) != null || itemInstance.is(SCRAPE_OXIDATION_ITEMS))){
+                  return true;
                }else if(profile.hasAbility(BERRY_EATER) && (itemInstance.is(Items.GLOW_BERRIES) || itemInstance.is(Items.SWEET_BERRIES))){
                   return true;
                }else if(profile.hasAbility(METAMORPH) && ArchetypeRegistry.METAMORPH_ITEMS.values().stream().anyMatch(itemInstance::is)){
@@ -1413,6 +1445,20 @@ public class ArchetypeRegistry {
                   ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                   List<Component> currentLore = new ArrayList<>(lore.styledLines());
                   currentLore.add(waxLoreLine(profile));
+                  client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
+               }
+
+               if(profile.hasAbility(OXIDIZES) && oxidationFoodBoost(original) != null){
+                  ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
+                  List<Component> currentLore = new ArrayList<>(lore.styledLines());
+                  currentLore.add(oxidizedFoodLoreLine(original));
+                  client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
+               }
+
+               if(profile.hasAbility(OXIDIZES) && original.is(SCRAPE_OXIDATION_ITEMS)){
+                  ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
+                  List<Component> currentLore = new ArrayList<>(lore.styledLines());
+                  currentLore.add(scrapeLoreLine());
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
 
@@ -1525,6 +1571,38 @@ public class ArchetypeRegistry {
       return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.wax_oxidation_consume",
             Component.literal(df.format(pauseDuration / 1200.0)).withStyle(ChatFormatting.GOLD),
             Component.translatable("text.ancestralarchetypes.minutes").withStyle(ChatFormatting.GOLD)
+      ).withStyle(ChatFormatting.DARK_PURPLE));
+   }
+
+   // The oxidation rate multiplier and duration in ticks that eating a weathered copper food gives, null for anything else
+   public static Pair<Double, Integer> oxidationFoodBoost(ItemInstance stack){
+      if(stack.is(OXIDIZED_COPPER_FOODS)){
+         return new Pair<>(CONFIG.getDouble(OXIDIZED_FOOD_RATE_MULTIPLIER), CONFIG.getInt(OXIDIZED_FOOD_RATE_DURATION));
+      }else if(stack.is(WEATHERED_COPPER_FOODS)){
+         return new Pair<>(CONFIG.getDouble(WEATHERED_FOOD_RATE_MULTIPLIER), CONFIG.getInt(WEATHERED_FOOD_RATE_DURATION));
+      }else if(stack.is(EXPOSED_COPPER_FOODS)){
+         return new Pair<>(CONFIG.getDouble(EXPOSED_FOOD_RATE_MULTIPLIER), CONFIG.getInt(EXPOSED_FOOD_RATE_DURATION));
+      }
+      return null;
+   }
+
+   private static Component oxidizedFoodLoreLine(ItemStack stack){
+      DecimalFormat df = new DecimalFormat("0.###");
+      Pair<Double, Integer> boost = oxidationFoodBoost(stack);
+      return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.oxidized_food_consume",
+            Component.literal(df.format(boost.getFirst())).withStyle(ChatFormatting.RED),
+            Component.literal(df.format(boost.getSecond() / 20.0)).withStyle(ChatFormatting.GOLD),
+            Component.translatable("text.ancestralarchetypes.seconds").withStyle(ChatFormatting.GOLD)
+      ).withStyle(ChatFormatting.DARK_PURPLE));
+   }
+
+   private static Component scrapeLoreLine(){
+      DecimalFormat df = new DecimalFormat("0.###");
+      return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.scrape_consume",
+            Component.literal(df.format(CONFIG.getInt(ArchetypeRegistry.SCRAPE_OXIDATION_DURATION) / 20.0)).withStyle(ChatFormatting.GOLD),
+            Component.translatable("text.ancestralarchetypes.seconds").withStyle(ChatFormatting.GOLD),
+            Component.literal(df.format(CONFIG.getDouble(ArchetypeRegistry.SCRAPE_OXIDATION_AMOUNT) * 100.0)).withStyle(ChatFormatting.RED),
+            Component.literal(String.valueOf(CONFIG.getInt(ArchetypeRegistry.SCRAPE_DURABILITY_COST))).withStyle(ChatFormatting.RED)
       ).withStyle(ChatFormatting.DARK_PURPLE));
    }
 

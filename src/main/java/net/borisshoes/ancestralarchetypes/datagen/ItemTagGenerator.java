@@ -11,6 +11,7 @@ import net.minecraft.references.ItemIds;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class ItemTagGenerator extends FabricTagsProvider.ItemTagsProvider {
@@ -47,6 +48,18 @@ public class ItemTagGenerator extends FabricTagsProvider.ItemTagsProvider {
             .add(ItemIds.COD)
             .add(ItemIds.COOKED_COD)
             .add(ItemIds.TROPICAL_FISH);
+
+      TagAppender<Item> oxidizedFoodBuilder = builder(ArchetypeRegistry.OXIDIZED_COPPER_FOODS);
+      TagAppender<Item> weatheredFoodBuilder = builder(ArchetypeRegistry.WEATHERED_COPPER_FOODS);
+      TagAppender<Item> exposedFoodBuilder = builder(ArchetypeRegistry.EXPOSED_COPPER_FOODS);
+      List.of(BlockItemIds.COPPER_BLOCK, BlockItemIds.CHISELED_COPPER, BlockItemIds.COPPER_GRATE, BlockItemIds.CUT_COPPER, BlockItemIds.CUT_COPPER_STAIRS,
+                  BlockItemIds.CUT_COPPER_SLAB, BlockItemIds.COPPER_DOOR, BlockItemIds.COPPER_TRAPDOOR, BlockItemIds.COPPER_BULB, BlockItemIds.COPPER_BARS,
+                  BlockItemIds.COPPER_LANTERN, BlockItemIds.COPPER_CHAIN, BlockItemIds.COPPER_CHEST, BlockItemIds.COPPER_GOLEM_STATUE, BlockItemIds.LIGHTNING_ROD)
+            .forEach(collection -> {
+               oxidizedFoodBuilder.add(collection.weathering().oxidized().item());
+               weatheredFoodBuilder.add(collection.weathering().weathered().item());
+               exposedFoodBuilder.add(collection.weathering().exposed().item());
+            });
 
       builder(ArchetypeRegistry.SCRAPE_OXIDATION_ITEMS)
             .add(ItemIds.IRON_AXE);

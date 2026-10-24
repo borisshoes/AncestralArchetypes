@@ -548,7 +548,15 @@ public class TickCallback {
       MinecraftUtils.attributeEffect(player, Attributes.MAX_HEALTH, -0.25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("short_sized"), !profile.hasAbility(ArchetypeRegistry.SHORT_SIZED));
       
       MinecraftUtils.attributeEffect(player, Attributes.SCALE, -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("half_sized"), !profile.hasAbility(ArchetypeRegistry.HALF_SIZED));
-      MinecraftUtils.attributeEffect(player, Attributes.MAX_HEALTH, -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("half_sized"), !profile.hasAbility(ArchetypeRegistry.HALF_SIZED));
+      MinecraftUtils.attributeEffect(player, Attributes.MAX_HEALTH, -ArchetypeUtils.HALF_SIZED_HEALTH_REDUCTION, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("half_sized"), !profile.hasAbility(ArchetypeRegistry.HALF_SIZED));
+
+      // Oxidation restores the health that Half-Sized takes away
+      double oxidationHealth = profile.getOxidationHealthMultiplier();
+      if(oxidationHealth > 0){
+         MinecraftUtils.updateAttributeEffect(player, Attributes.MAX_HEALTH, oxidationHealth, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("oxidation_health"), true);
+      }else{
+         MinecraftUtils.attributeEffect(player, Attributes.MAX_HEALTH, 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("oxidation_health"), true);
+      }
       
       MinecraftUtils.attributeEffect(player, Attributes.SCALE, 0.25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("tall_sized"), !profile.hasAbility(ArchetypeRegistry.TALL_SIZED));
       
@@ -713,6 +721,7 @@ public class TickCallback {
             || stack.is(ArchetypeRegistry.SULFUR_GROW_ITEMS)
             || stack.is(Items.WARPED_FUNGUS)
             || stack.is(Items.HONEYCOMB)
+            || stack.is(ArchetypeRegistry.SCRAPE_OXIDATION_ITEMS)
             || ArchetypeRegistry.METAMORPH_ITEMS.values().stream().anyMatch(stack::is);
       float durationMod = 1.0f;
       
@@ -739,8 +748,9 @@ public class TickCallback {
             || (profile.hasAbility(ArchetypeRegistry.SULFUR_TOTEM) && stack.is(ArchetypeRegistry.SULFUR_GROW_ITEMS)));
       boolean shouldHaveFungusEatComponent = inHand && profile.hasAbility(ArchetypeRegistry.FUNGUS_SPEED_BOOST) && stack.is(Items.WARPED_FUNGUS);
       boolean canWaxShield = profile.hasAbility(ArchetypeRegistry.WAX_SHIELD) && player.getAbsorptionAmount() < CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH);
-      boolean canWaxOxidation = profile.hasAbility(ArchetypeRegistry.OXIDIZES) && profile.getOxidationPauseTicks() < CONFIG.getInt(ArchetypeRegistry.WAX_OXIDATION_PAUSE_DURATION);
+      boolean canWaxOxidation = profile.hasAbility(ArchetypeRegistry.OXIDIZES);
       boolean shouldHaveWaxEatComponent = inHand && stack.is(Items.HONEYCOMB) && (canWaxShield || canWaxOxidation);
+      boolean shouldHaveScrapeComponent = inHand && stack.is(ArchetypeRegistry.SCRAPE_OXIDATION_ITEMS) && profile.hasAbility(ArchetypeRegistry.OXIDIZES) && profile.getOxidation() > 0 && map == null;
       boolean shouldHaveMetamorphEatComponent = inHand && profile.hasAbility(ArchetypeRegistry.METAMORPH) && profile.getDeathReductionSizeLevel() == 0 &&
             ArchetypeRegistry.METAMORPH_ITEMS.values().stream().anyMatch(stack::is) && profile.getMetamorphFuseTime() == 0;
       if(shouldHaveGolemEatComponent){ // Add component
@@ -767,6 +777,11 @@ public class TickCallback {
       }else if(shouldHaveWaxEatComponent){
          if(!stack.has(DataComponents.CONSUMABLE)){
             Consumable comp = Consumable.builder().sound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.HONEYCOMB_WAX_ON)).animation(ItemUseAnimation.EAT).consumeSeconds(CONFIG.getInt(ArchetypeRegistry.WAX_SHIELD_CONSUME_DURATION) / 20.0f).hasConsumeParticles(true).build();
+            stack.set(DataComponents.CONSUMABLE, comp);
+         }
+      }else if(shouldHaveScrapeComponent){
+         if(!stack.has(DataComponents.CONSUMABLE)){
+            Consumable comp = Consumable.builder().sound(SoundEvents.AXE_SCRAPE).animation(ItemUseAnimation.BRUSH).consumeSeconds(CONFIG.getInt(ArchetypeRegistry.SCRAPE_OXIDATION_DURATION) / 20.0f).hasConsumeParticles(false).build();
             stack.set(DataComponents.CONSUMABLE, comp);
          }
       }else if(unusualFood && stack.has(DataComponents.CONSUMABLE)){ // Remove component
