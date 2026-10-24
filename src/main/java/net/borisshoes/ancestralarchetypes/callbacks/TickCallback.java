@@ -533,6 +533,17 @@ public class TickCallback {
       if(profile.hasAbility(ArchetypeRegistry.SPEEDY)){
          ArchetypeUtils.passiveCondition(player, Conditions.CELERITY, "speedy", "speedy", CONFIG.getFloat(ArchetypeRegistry.SPEEDY_SPEED_BOOST), AttributeModifier.Operation.ADD_VALUE);
       }
+
+      if(profile.hasAbility(ArchetypeRegistry.THIRD_RAIL)){
+         boolean onCopper = player.onGround() && player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement()).is(ArchetypeRegistry.THIRD_RAIL_BLOCKS);
+         float speed = (float) Mth.lerp(profile.getOxidation(), CONFIG.getDouble(ArchetypeRegistry.THIRD_RAIL_SPEED_BOOST), CONFIG.getDouble(ArchetypeRegistry.THIRD_RAIL_SPEED_BOOST_OXIDATION));
+         if(onCopper && speed > 0){
+            Conditions.addCondition(player.level().getServer(), player, new ConditionInstance(
+                  Conditions.CELERITY, archetypesId("third_rail"), 50,
+                  speed, true, ArchetypeUtils.particles(false), true,
+                  AttributeModifier.Operation.ADD_VALUE, null, ArchetypeUtils.conditionName("third_rail", player)));
+         }
+      }
       
       MinecraftUtils.attributeEffect(player, Attributes.SNEAKING_SPEED, CONFIG.getDouble(ArchetypeRegistry.SNEAKY_SPEED_BOOST), AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("sneaky"), !profile.hasAbility(ArchetypeRegistry.SNEAKY));
       
@@ -677,7 +688,9 @@ public class TickCallback {
             || (profile.hasAbility(ArchetypeRegistry.MAGMA_TOTEM) && stack.is(ArchetypeRegistry.MAGMA_CUBE_GROW_ITEMS))
             || (profile.hasAbility(ArchetypeRegistry.SULFUR_TOTEM) && stack.is(ArchetypeRegistry.SULFUR_GROW_ITEMS)));
       boolean shouldHaveFungusEatComponent = inHand && profile.hasAbility(ArchetypeRegistry.FUNGUS_SPEED_BOOST) && stack.is(Items.WARPED_FUNGUS);
-      boolean shouldHaveWaxEatComponent = inHand && profile.hasAbility(ArchetypeRegistry.WAX_SHIELD) && stack.is(Items.HONEYCOMB) && player.getAbsorptionAmount() < CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH);
+      boolean canWaxShield = profile.hasAbility(ArchetypeRegistry.WAX_SHIELD) && player.getAbsorptionAmount() < CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH);
+      boolean canWaxOxidation = profile.hasAbility(ArchetypeRegistry.OXIDIZES) && profile.getOxidationPauseTicks() < CONFIG.getInt(ArchetypeRegistry.WAX_OXIDATION_PAUSE_DURATION);
+      boolean shouldHaveWaxEatComponent = inHand && stack.is(Items.HONEYCOMB) && (canWaxShield || canWaxOxidation);
       boolean shouldHaveMetamorphEatComponent = inHand && profile.hasAbility(ArchetypeRegistry.METAMORPH) && profile.getDeathReductionSizeLevel() == 0 &&
             ArchetypeRegistry.METAMORPH_ITEMS.values().stream().anyMatch(stack::is) && profile.getMetamorphFuseTime() == 0;
       if(shouldHaveGolemEatComponent){ // Add component
@@ -722,6 +735,9 @@ public class TickCallback {
       if(player.isUsingItem()){
          if(player.getUseItem().has(DataComponents.FOOD)){
             if(profile.hasAbility(ArchetypeRegistry.BERRY_EATER) && (player.getUseItem().is(Items.GLOW_BERRIES) || player.getUseItem().is(Items.SWEET_BERRIES))){
+               return;
+            }
+            if(profile.hasAbility(ArchetypeRegistry.FISH_LOVER) && player.getUseItem().is(ArchetypeRegistry.FISH_LOVER_FOODS)){
                return;
             }
             boolean stopUsing = false;

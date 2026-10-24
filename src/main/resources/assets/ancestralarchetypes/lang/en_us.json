@@ -879,6 +879,7 @@
   "text.ancestralarchetypes.end_glider_description": "Equip to glide for a short duration",
   "text.ancestralarchetypes.endflame_buffet_description": "Use to unleash a buffet of Endflame; Sneak Use to launch an End-fireball.",
   "text.ancestralarchetypes.fireball_volley_description": "Use to launch a torrent of fireballs",
+  "text.ancestralarchetypes.fish_lover_consume": "Eating this regenerates %1$s %2$s over %3$s %4$s",
   "text.ancestralarchetypes.fortify_description": "Use to immobilize yourself and grant heavy resistance",
   "text.ancestralarchetypes.freeze_warning": "The cold air hurts you",
   "text.ancestralarchetypes.full_moon": "Full Moon",
@@ -904,6 +905,7 @@
   "text.ancestralarchetypes.burrow_not_grounded": "You must be on the ground to burrow!",
   "text.ancestralarchetypes.long_teleport_description": "Use to teleport to a safe location in a line in front of you",
   "text.ancestralarchetypes.metamorph_consume": "You may absorb this for %1$s %2$s to gain its properties for %3$s %4$s",
+  "text.ancestralarchetypes.minutes": "Minutes",
   "text.ancestralarchetypes.new_moon": "New Moon",
   "text.ancestralarchetypes.no_player_found": "Cannot find player data for this player.",
   "text.ancestralarchetypes.none": "None",
@@ -930,6 +932,7 @@
   "text.ancestralarchetypes.type_dump_init": "An Operator has initiated a specific Archetype dump for type: %s",
   "text.ancestralarchetypes.warning": "Warning: This cannot be undone!",
   "text.ancestralarchetypes.wax_consume": "You may eat this for %s %s to gain a shield for %s %s (up to %s %s) for %s %s",
+  "text.ancestralarchetypes.wax_oxidation_consume": "Eating this pauses your oxidation for %1$s %2$s",
   "text.ancestralarchetypes.weaving_web_description": "Use to launch a cobweb",
   "text.ancestralarchetypes.wind_charge_volley_description": "Use to launch a burst of wind charges",
   "trim_pattern.ancestralarchetypes.aviator_helmet": "Aviator Helmet Trim",
@@ -977,5 +980,7 @@
   "text.ancestralarchetypes.condition.creaking_bond": "Creaking Bond",
   "text.ancestralarchetypes.condition.creaking_strain": "Creaking Strain",
   "text.ancestralarchetypes.condition.creaking_heartbreak": "Creaking Heartbreak",
+  "text.ancestralarchetypes.condition.fish_lover": "Fishy Regeneration",
+  "text.ancestralarchetypes.condition.third_rail": "Third Rail",
   "item.ancestralarchetypes.creaking_heart": "Creaking Heart"
 }

@@ -1328,7 +1328,9 @@ public class ArchetypeRegistry {
                   return true;
                }else if(profile.hasAbility(FUNGUS_SPEED_BOOST) && itemInstance.is(Items.WARPED_FUNGUS)){
                   return true;
-               }else if(profile.hasAbility(WAX_SHIELD) && itemInstance.is(Items.HONEYCOMB)){
+               }else if((profile.hasAbility(WAX_SHIELD) || profile.hasAbility(OXIDIZES)) && itemInstance.is(Items.HONEYCOMB)){
+                  return true;
+               }else if(profile.hasAbility(FISH_LOVER) && itemInstance.is(FISH_LOVER_FOODS)){
                   return true;
                }else if(profile.hasAbility(BERRY_EATER) && (itemInstance.is(Items.GLOW_BERRIES) || itemInstance.is(Items.SWEET_BERRIES))){
                   return true;
@@ -1408,7 +1410,21 @@ public class ArchetypeRegistry {
                if(profile.hasAbility(WAX_SHIELD) && original.is(Items.HONEYCOMB)){
                   ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                   List<Component> currentLore = new ArrayList<>(lore.styledLines());
-                  currentLore.add(waxLoreLine());
+                  currentLore.add(waxLoreLine(profile));
+                  client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
+               }
+
+               if(profile.hasAbility(OXIDIZES) && original.is(Items.HONEYCOMB)){
+                  ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
+                  List<Component> currentLore = new ArrayList<>(lore.styledLines());
+                  currentLore.add(waxOxidationLoreLine());
+                  client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
+               }
+
+               if(profile.hasAbility(FISH_LOVER) && original.is(FISH_LOVER_FOODS)){
+                  ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
+                  List<Component> currentLore = new ArrayList<>(lore.styledLines());
+                  currentLore.add(fishLoverLoreLine());
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
                
@@ -1483,12 +1499,12 @@ public class ArchetypeRegistry {
       ).withStyle(ChatFormatting.DARK_PURPLE));
    }
    
-   private static Component waxLoreLine(){
+   private static Component waxLoreLine(PlayerArchetypeData profile){
       DecimalFormat df = new DecimalFormat("0.###");
       int eatTime = CONFIG.getInt(ArchetypeRegistry.WAX_SHIELD_CONSUME_DURATION);
-      double boost = CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_HEALTH);
+      double boost = Math.min(CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH), CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_HEALTH) * profile.getWaxShieldHealthMultiplier());
       double boostMax = CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH);
-      int boostDuration = CONFIG.getInt(ArchetypeRegistry.WAX_SHIELD_DURATION);
+      int boostDuration = (int) Math.round(CONFIG.getInt(ArchetypeRegistry.WAX_SHIELD_DURATION) * profile.getWaxShieldDurationMultiplier());
       return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.wax_consume",
             Component.literal(df.format(eatTime / 20.0)).withStyle(ChatFormatting.GOLD),
             Component.translatable("text.ancestralarchetypes.seconds").withStyle(ChatFormatting.GOLD),
@@ -1501,6 +1517,28 @@ public class ArchetypeRegistry {
       ).withStyle(ChatFormatting.DARK_PURPLE));
    }
    
+   private static Component waxOxidationLoreLine(){
+      DecimalFormat df = new DecimalFormat("0.###");
+      int pauseDuration = CONFIG.getInt(ArchetypeRegistry.WAX_OXIDATION_PAUSE_DURATION);
+      return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.wax_oxidation_consume",
+            Component.literal(df.format(pauseDuration / 1200.0)).withStyle(ChatFormatting.GOLD),
+            Component.translatable("text.ancestralarchetypes.minutes").withStyle(ChatFormatting.GOLD)
+      ).withStyle(ChatFormatting.DARK_PURPLE));
+   }
+
+   private static Component fishLoverLoreLine(){
+      DecimalFormat df = new DecimalFormat("0.###");
+      int regenTime = CONFIG.getInt(ArchetypeRegistry.FISH_LOVER_DURATION);
+      double regenRate = CONFIG.getDouble(ArchetypeRegistry.FISH_LOVER_REGENERATION);
+      double heartsHealed = regenRate * regenTime / 2.0;
+      return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.fish_lover_consume",
+            Component.literal(df.format(heartsHealed)).withStyle(ChatFormatting.RED),
+            Component.translatable("text.ancestralarchetypes.hearts").withStyle(ChatFormatting.RED),
+            Component.literal(df.format(regenTime / 20.0)).withStyle(ChatFormatting.GOLD),
+            Component.translatable("text.ancestralarchetypes.seconds").withStyle(ChatFormatting.GOLD)
+      ).withStyle(ChatFormatting.DARK_PURPLE));
+   }
+
    private static Component sweetBerryLoreLine(){
       DecimalFormat df = new DecimalFormat("0.###");
       int damageTime = CONFIG.getInt(ArchetypeRegistry.BERRY_EATER_SWEET_STRENGTH_DURATION);

@@ -148,15 +148,36 @@ public class ItemMixin {
             playerEntity.setAbsorptionAmount((curAbs + addedAbs));
          }
          
-         if(profile.hasAbility(ArchetypeRegistry.WAX_SHIELD) && stack.is(Items.HONEYCOMB)){
-            double maxAbs = CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH);
-            float curAbs = playerEntity.getAbsorptionAmount();
-            float addedAbs = (float) Math.min(maxAbs, CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_HEALTH));
-            int duration = CONFIG.getInt(ArchetypeRegistry.WAX_SHIELD_DURATION);
-            BorisLib.addTickTimerCallback(new WaxShieldCallback(duration, playerEntity, addedAbs));
+         if(stack.is(Items.HONEYCOMB) && (profile.hasAbility(ArchetypeRegistry.WAX_SHIELD) || profile.hasAbility(ArchetypeRegistry.OXIDIZES))){
             SoundUtils.playSongToPlayer(playerEntity, SoundEvents.AXE_WAX_OFF, 0.5f, 1.8f);
-            MinecraftUtils.addMaxAbsorption(playerEntity, archetypesId(ArchetypeRegistry.WAX_SHIELD.id()), addedAbs);
-            playerEntity.setAbsorptionAmount((curAbs + addedAbs));
+
+            if(profile.hasAbility(ArchetypeRegistry.WAX_SHIELD)){
+               double maxAbs = CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH);
+               float curAbs = playerEntity.getAbsorptionAmount();
+               float addedAbs = (float) Math.min(maxAbs, CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_HEALTH) * profile.getWaxShieldHealthMultiplier());
+               int duration = (int) Math.max(1, Math.round(CONFIG.getInt(ArchetypeRegistry.WAX_SHIELD_DURATION) * profile.getWaxShieldDurationMultiplier()));
+               BorisLib.addTickTimerCallback(new WaxShieldCallback(duration, playerEntity, addedAbs));
+               MinecraftUtils.addMaxAbsorption(playerEntity, archetypesId(ArchetypeRegistry.WAX_SHIELD.id()), addedAbs);
+               playerEntity.setAbsorptionAmount((curAbs + addedAbs));
+            }
+
+            if(profile.hasAbility(ArchetypeRegistry.OXIDIZES)){
+               profile.setOxidationPauseTicks(CONFIG.getInt(ArchetypeRegistry.WAX_OXIDATION_PAUSE_DURATION));
+            }
+         }
+
+         if(profile.hasAbility(ArchetypeRegistry.FISH_LOVER) && stack.is(ArchetypeRegistry.FISH_LOVER_FOODS)){
+            int regenTime = CONFIG.getInt(ArchetypeRegistry.FISH_LOVER_DURATION);
+            float regenRate = CONFIG.getFloat(ArchetypeRegistry.FISH_LOVER_REGENERATION);
+
+            if(regenTime > 0){
+               Conditions.addCondition(playerEntity.level().getServer(), playerEntity, new ConditionInstance(
+                     Conditions.REJUVENATION,
+                     archetypesId("fish_lover_regen"),
+                     regenTime, regenRate * 20, // Config is health per tick, Rejuvenation is health per second
+                     true, ArchetypeUtils.particles(true), false,
+                     AttributeModifier.Operation.ADD_VALUE, null, ArchetypeUtils.conditionName("fish_lover", playerEntity)));
+            }
          }
          
          if(profile.hasAbility(ArchetypeRegistry.CHOCOLATE_ALLERGY) && stack.is(ArchetypeRegistry.CHOCOLATE_ALLERGY_FOODS)){

@@ -31,6 +31,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -87,6 +88,9 @@ public class PlayerArchetypeData implements StorableData {
    private Holder<TrimMaterial> helmetTrimMaterial;
    private int archetypeChangesAllowed = CONFIG.getInt(ArchetypeRegistry.STARTING_ARCHETYPE_CHANGES);
    private int giveItemsCooldown;
+   private int oxidationTicks;
+   private int oxidationPauseTicks;
+   private int meowCooldown;
    private float healthUpdate;
    private MetamorphTypes activeMetamorph;
    private EcholocationVibrationSystem vibrationSystem;
@@ -156,6 +160,8 @@ public class PlayerArchetypeData implements StorableData {
       this.helmetColor = view.getIntOr("helmetColor", 0xA06540);
       this.archetypeChangesAllowed = view.getIntOr("archetypeChangesAllowed", CONFIG.getInt(ArchetypeRegistry.STARTING_ARCHETYPE_CHANGES));
       this.giveItemsCooldown = view.getIntOr("giveItemsCooldown", 0);
+      this.oxidationTicks = Math.max(0, view.getIntOr("oxidationTicks", 0));
+      this.oxidationPauseTicks = Math.max(0, view.getIntOr("oxidationPauseTicks", 0));
       this.healthUpdate = view.getFloatOr("loginHealth", 20f);
       this.horseMarking = Markings.byId(view.getIntOr("horseMarking", 0));
       this.horseColor = Variant.byId(view.getIntOr("horseColor", 0));
@@ -272,6 +278,8 @@ public class PlayerArchetypeData implements StorableData {
       tag.putInt("helmetColor", helmetColor);
       tag.putInt("archetypeChangesAllowed", archetypeChangesAllowed);
       tag.putInt("giveItemsCooldown", giveItemsCooldown);
+      tag.putInt("oxidationTicks", oxidationTicks);
+      tag.putInt("oxidationPauseTicks", oxidationPauseTicks);
       tag.putFloat("loginHealth", healthUpdate);
       tag.putInt("horseMarking", horseMarking.getId());
       tag.putInt("horseColor", horseColor.getId());
@@ -606,6 +614,73 @@ public class PlayerArchetypeData implements StorableData {
    public void setAbilityCooldown(ArchetypeAbility ability, int ticks){
       this.abilityCooldowns.put(ability, new CooldownEntry(ticks));
    }
+
+   public int getOxidationTicks(){
+      return this.oxidationTicks;
+   }
+
+   public void setOxidationTicks(int ticks){
+      this.oxidationTicks = Mth.clamp(ticks, 0, getOxidationPeriod());
+   }
+
+   // Oxidation as a decimal from 0 (fresh) to 1 (fully oxidized), for lerping
+   public double getOxidation(){
+      return Mth.clamp((double) this.oxidationTicks / getOxidationPeriod(), 0.0, 1.0);
+   }
+
+   public void setOxidation(double percent){
+      setOxidationTicks((int) Math.round(Mth.clamp(percent, 0.0, 1.0) * getOxidationPeriod()));
+   }
+
+   public int getOxidationPauseTicks(){
+      return this.oxidationPauseTicks;
+   }
+
+   public void setOxidationPauseTicks(int ticks){
+      this.oxidationPauseTicks = Math.max(0, ticks);
+   }
+
+   public boolean isOxidationPaused(){
+      return this.oxidationPauseTicks > 0;
+   }
+
+   // Wax Shield gets weaker the more oxidized the player is, only players with Oxidizes have any oxidation
+   public double getWaxShieldHealthMultiplier(){
+      if(!hasAbility(ArchetypeRegistry.OXIDIZES)) return 1.0;
+      return Mth.lerp(getOxidation(), 1.0, CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_OXIDATION_HEALTH_REDUCTION));
+   }
+
+   public double getWaxShieldDurationMultiplier(){
+      if(!hasAbility(ArchetypeRegistry.OXIDIZES)) return 1.0;
+      return Mth.lerp(getOxidation(), 1.0, CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_OXIDATION_DURATION_REDUCTION));
+   }
+
+   public int getMeowCooldown(){
+      return this.meowCooldown;
+   }
+
+   public void setMeowCooldown(int ticks){
+      this.meowCooldown = Math.max(0, ticks);
+   }
+
+   private static int getOxidationPeriod(){
+      return Math.max(1, CONFIG.getInt(ArchetypeRegistry.OXIDATION_PERIOD));
+   }
+
+   private void handleOxidation(){
+      if(!hasAbility(ArchetypeRegistry.OXIDIZES)){
+         this.oxidationTicks = 0;
+         this.oxidationPauseTicks = 0;
+         return;
+      }
+
+      if(this.oxidationPauseTicks > 0){
+         this.oxidationPauseTicks--;
+      }else if(this.oxidationTicks < getOxidationPeriod()){
+         this.oxidationTicks++;
+      }
+      this.oxidationTicks = Math.min(this.oxidationTicks, getOxidationPeriod());
+   }
    
    public void playerJoin(ServerPlayer player){
       this.username = player.getScoreboardName();
@@ -620,7 +695,9 @@ public class PlayerArchetypeData implements StorableData {
       }
       abilityCooldowns.forEach((ability, cooldown) -> cooldown.tick());
       if(creakingRespawnGraceTicks > 0) creakingRespawnGraceTicks--;
-      
+      if(meowCooldown > 0) meowCooldown--;
+
+      handleOxidation();
       handleGlider(player);
       handleHover(player);
       handleFortify(player);
