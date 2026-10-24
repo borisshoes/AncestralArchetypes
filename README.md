@@ -192,6 +192,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Faster while sneaking
 - ➕ Permanent speed increase
 - ➕ Scares creepers and phantoms
+- ➕ Eating fish grants brief regeneration
 - ➖ Can only eat meat
 
 **Ocelot**
@@ -199,6 +200,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Attacking a player from behind deals bonus damage
 - ➕ Permanent speed increase
 - ➕ Reduced fall damage taken
+- ➕ Eating fish grants brief regeneration
 - ➖ Can only eat meat
 
 </details>
@@ -245,9 +247,13 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 
 **Copper Golem**
 - ➕ Can apply Honeycomb for absorption
+- ➕ Can deposit items into nearby chests and search for items in them
+- ➕ Faster while standing on copper
+- ➕ Immune to lightning, which is drawn to them and grants a combat buff
 - ➕ Resistant to projectiles
 - ➕ Can fall safely from higher
 - ➕ Can walk over crops, magma blocks and sculk safely
+- 🔹 Slowly oxidizes, gaining max health but weakening other abilities
 - 🔹 1 block tall
 - 🔹 Eats Copper items to heal directly
 - 🔹 Sprint is based on health percentage
@@ -377,12 +383,14 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Resistant to projectiles
 - ➕ Sneaking charges a big leap
 - ➕ Gains slow falling when falling quickly
+- ➕ Much faster while in the air
 - ➖ Deals reduced melee damage
 
 **Parrot**
 - ➕ Wings allow brief gliding and grant a speed boost
 - ➕ Can walk over crops, magma blocks and sculk safely
 - ➕ Gains slow falling when falling quickly
+- ➕ Much faster while in the air
 - 🔹 Takes increased knockback
 - ➖ Allergic to chocolate
 
@@ -390,6 +398,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Can hover slowly for a prolonged period
 - ➕ Can launch a freezing blast
 - ➕ Gains slow falling when falling quickly
+- ➕ Much faster while in the air
 - ➕ Can be ridden by other players
 - ➖ Takes damage in dry biomes without Fire Resistance or a Turtle Shell
 
@@ -507,6 +516,10 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config creakingHeartWeaknessDuration` The duration of Creaking Heart weakness, in ticks. (default: 600)
 * `/archetypes config damageStunDuration` The duration of the movement stun applied to Centaurs. (default: 15)
 * `/archetypes config daylightWeakWeakness` The weakness modifier applied by Daylight Weak in sunlight. (default: 0.25)
+* `/archetypes config depositCooldown` The cooldown of Search & Deposit's deposit, in ticks. (default: 100)
+* `/archetypes config depositMaxItems` The maximum number of items that can be moved by a single use of Search & Deposit's deposit. (default: 512)
+* `/archetypes config depositRange` The range of Search & Deposit's deposit, in blocks. (default: 16.0)
+* `/archetypes config depositRangeOxidized` The range of Search & Deposit's deposit when fully oxidized, in blocks. Scales linearly for lower oxidation. (default: 4.0)
 * `/archetypes config echolocationRange` The detection range of Echolocation, in blocks. (default: 24.0)
 * `/archetypes config enderflameBuffetCooldown` The cooldown of Enderflame's Buffet ability, in ticks. (default: 800)
 * `/archetypes config enderflameBuffetDamage` The damage dealt by Enderflame's Buffet attack. (default: 1.5)
@@ -514,6 +527,8 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config enderflameFireballCooldown` The cooldown of Enderflame's Fireball ability, in ticks. (default: 600)
 * `/archetypes config fallDamageReduction` The modifier multiplied to fall damage dealt to those with Reduced Fall Damage. (default: 0.5)
 * `/archetypes config fireballCooldown` The cooldown duration of the Blaze's volley ability. (default: 600)
+* `/archetypes config fishLoverDuration` The duration of the regeneration granted by Fish Lover, in ticks. (default: 60)
+* `/archetypes config fishLoverRegeneration` The health regenerated per tick after eating fish with Fish Lover. (default: 0.0834)
 * `/archetypes config fortifyCooldown` The cooldown after Fortify ends, in ticks. (default: 100)
 * `/archetypes config fortifyDamageModifier` The modifier multiplied against damage while Fortify is active. (default: 0.15)
 * `/archetypes config fortifyDuration` How long Fortify can last, in ticks. (default: 200)
@@ -593,6 +608,8 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config moonlitSlimeSizePerPhase` The extra health fraction given per moon phase to Slimes (default: 0.125)
 * `/archetypes config mountedRange` The additional reach granted to Centaurs by being on their mount. (default: 1.5)
 * `/archetypes config nearsightRange` The maximum clear-sight range of Nearsighted, in blocks. (default: 5.0)
+* `/archetypes config oxidationHealthBonus` The extra max health granted by being fully oxidized, as a fraction of the Copper Golem's reduced max health (1.0 doubles it). Scales linearly for lower oxidation. (default: 1.0)
+* `/archetypes config oxidationPeriod` The time it takes to fully oxidize, in ticks. (default: 72000)
 * `/archetypes config packHunterAllyTeamedWithRogue` Whether Pack Hunter counts someone without a team as an ally when you are on a team. (default: true)
 * `/archetypes config packHunterAllyUnteamedWithRogue` Whether Pack Hunter counts someone without a team as an ally when you don't have a team. (default: false)
 * `/archetypes config packHunterAllyUnteamedWithTeamed` Whether Pack Hunter counts someone on a team as an ally when you don't have a team. (default: false)
@@ -612,6 +629,9 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config remindersOnByDefault` Whether new players receive reminders about missing an Archetype or Ability Item. (default: true)
 * `/archetypes config resilientJointsExtraFallBlocks` The additional blocks that can be fallen before taking fall damage for those with Resilient Joints. (default: 4.0)
 * `/archetypes config rideableTeamOnly` Whether the Rideable ability only allows teammates to ride the player. (default: true)
+* `/archetypes config searchCooldown` The cooldown of Search & Deposit's search, in ticks. (default: 100)
+* `/archetypes config searchRange` The range of Search & Deposit's search, in blocks. (default: 16.0)
+* `/archetypes config searchRangeOxidized` The range of Search & Deposit's search when fully oxidized, in blocks. Scales linearly for lower oxidation. (default: 4.0)
 * `/archetypes config shortLeggedStepReduction` The step height reduction applied by Short-Legged. (default: 0.5)
 * `/archetypes config shyNoticingAngle` The cone angle for Shy where presence is detected, in degrees. (default: 100.0)
 * `/archetypes config shyViewingAngle` The viewing cone angle for Shy where direct looking is detected, in degrees. (default: 12.5)
@@ -649,6 +669,13 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config spyglassRevealsArchetype` Enables using spyglasses to reveal Players' Archetypes. (default: true)
 * `/archetypes config startingArchetypeChanges` The number of allowed Archetype changes given to new players. (default: 1)
 * `/archetypes config startleMinDamage` The minimum damage needed to be dealt to activate the slowness from Startled. (default: 1.1)
+* `/archetypes config stormChargedShieldDuration` The duration of the absorption granted by Storm Charged for the hearts that lightning would have removed, in ticks. (default: 2400)
+* `/archetypes config stormChargedSpeedDuration` The duration of the speed buff granted by Storm Charged, in ticks. (default: 2400)
+* `/archetypes config stormChargedSpeedModifier` The extra speed modifier granted by Storm Charged after being struck by lightning. (default: 0.5)
+* `/archetypes config stormChargedStrengthDuration` The duration of the strength buff granted by Storm Charged, in ticks. (default: 2400)
+* `/archetypes config stormChargedStrengthModifier` The extra damage modifier granted by Storm Charged after being struck by lightning. (default: 0.5)
+* `/archetypes config thirdRailSpeedBoost` The extra speed granted by Third Rail while standing on copper. (default: 0.25)
+* `/archetypes config thirdRailSpeedBoostOxidation` The extra speed granted by Third Rail while standing on copper when fully oxidized. Scales linearly for lower oxidation. (default: 0.1)
 * `/archetypes config thornyReflectionCap` The maximum damage reflected by those with Thorny. (default: 20.0)
 * `/archetypes config thornyReflectionModifier` The fraction of health reflected by those with Thorny. (default: 0.33)
 * `/archetypes config tongueCooldown` The cooldown of Tongue, in ticks. (default: 100)
@@ -661,12 +688,16 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config vulnerableInColdVulnerability` The extra damage modifier for those with Vulnerable in Cold in cold biomes. (default: 0.5)
 * `/archetypes config vulnerableInWaterVulnerability` The extra damage modifier for those with Vulnerable in Water in water or rain. (default: 0.5)
 * `/archetypes config vulnerableWhenDryVulnerability` The extra damage modifier for those with Vulnerable when Dry in hot biomes. (default: 0.5)
+* `/archetypes config waxOxidationPauseDuration` The duration that a Wax Shield pauses oxidation, in ticks. (default: 24000)
 * `/archetypes config waxShieldConsumeDuration` The duration of consumption for a Wax Shield Honeycomb in ticks. (default: 20)
 * `/archetypes config waxShieldDuration` The duration of each Wax Shield in ticks. (default: 300)
 * `/archetypes config waxShieldHealth` The amount of absorption HP granted from eating a Honeycomb with Wax Shield. (default: 2.0)
 * `/archetypes config waxShieldMaxHealth` The maximum amount of absorption HP granted from eating a Honeycomb with Wax Shield. (default: 20.0)
+* `/archetypes config waxShieldOxidationDurationReduction` The multiplier applied to the duration of Wax Shield when fully oxidized. Scales linearly for lower oxidation. (default: 0.5)
+* `/archetypes config waxShieldOxidationHealthReduction` The multiplier applied to the absorption granted by Wax Shield when fully oxidized. Scales linearly for lower oxidation. (default: 0.5)
 * `/archetypes config weavingWebCooldown` The cooldown between uses of Weaving's Webbing, in ticks. (default: 100)
 * `/archetypes config windChargeCooldown` The cooldown duration of the Breeze's volley ability. (default: 200)
+* `/archetypes config windriderModifier` The extra speed modifier applied to those with Windrider while in the air. (default: 1.0)
 * `/archetypes config witheringEffectDuration` The duration of the wither effect applied by those with Withering in ticks. (default: 150)
 
 ## Permission Nodes

@@ -9,6 +9,7 @@ public class DataGenerator implements DataGeneratorEntrypoint {
    public void onInitializeDataGenerator(FabricDataGenerator fabricDataGenerator){
       FabricDataGenerator.Pack pack = fabricDataGenerator.createPack();
       pack.addProvider(ItemTagGenerator::new);
+      pack.addProvider(BlockTagGenerator::new);
       pack.addProvider(DamageTagGenerator::new);
       pack.addProvider(BiomeTagGenerator::new);
    }

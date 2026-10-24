@@ -41,6 +41,16 @@ public class ItemTagGenerator extends FabricTagsProvider.ItemTagsProvider {
             .add(ItemIds.SPIDER_EYE)
             .add(ItemIds.RABBIT_STEW);
       
+      builder(ArchetypeRegistry.FISH_LOVER_FOODS)
+            .add(ItemIds.SALMON)
+            .add(ItemIds.COOKED_SALMON)
+            .add(ItemIds.COD)
+            .add(ItemIds.COOKED_COD)
+            .add(ItemIds.TROPICAL_FISH);
+
+      builder(ArchetypeRegistry.SCRAPE_OXIDATION_ITEMS)
+            .add(ItemIds.IRON_AXE);
+
       builder(ArchetypeRegistry.SLIME_GROW_ITEMS)
             .add(ItemIds.SLIME_BALL);
       

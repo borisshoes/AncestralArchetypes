@@ -54,6 +54,7 @@ import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.equipment.trim.TrimPattern;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -84,6 +85,9 @@ public class ArchetypeRegistry {
    public static final TagKey<Item> SULFUR_GROW_ITEMS = TagKey.create(Registries.ITEM, archetypesId("sulfur_grow_items"));
    public static final TagKey<Item> BACKPACK_DISALLOWED_ITEMS = TagKey.create(Registries.ITEM, archetypesId("backpack_disallowed_items"));
    public static final TagKey<Item> ABILITY_ITEMS = TagKey.create(Registries.ITEM, archetypesId("ability_items"));
+   public static final TagKey<Item> FISH_LOVER_FOODS = TagKey.create(Registries.ITEM, archetypesId("fish_lover_foods"));
+   public static final TagKey<Item> SCRAPE_OXIDATION_ITEMS = TagKey.create(Registries.ITEM, archetypesId("scrape_oxidation_items"));
+   public static final TagKey<Block> THIRD_RAIL_BLOCKS = TagKey.create(Registries.BLOCK, archetypesId("third_rail_blocks"));
    public static final TagKey<Biome> COLD_DAMAGE_EXCEPTION_BIOMES = TagKey.create(Registries.BIOME, archetypesId("cold_damage_exception_biomes"));
    public static final TagKey<Biome> COLD_DAMAGE_INCLUDE_BIOMES = TagKey.create(Registries.BIOME, archetypesId("cold_damage_include_biomes"));
    public static final TagKey<Biome> DRY_OUT_EXCEPTION_BIOMES = TagKey.create(Registries.BIOME, archetypesId("dry_out_exception_biomes"));
@@ -737,7 +741,73 @@ public class ArchetypeRegistry {
    
    public static final IConfigSetting<?> SKIDDISH_ALLY_UNTEAMED_WITH_TEAMED = registerConfigSetting(new ConfigSetting<>(
          new BooleanConfigValue("skiddishAllyUnteamedWithTeamed", false)));
-   
+
+   public static final IConfigSetting<?> OXIDATION_PERIOD = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("oxidationPeriod", 72000, new IntConfigValue.IntLimits(1))));
+
+   public static final IConfigSetting<?> OXIDATION_HEALTH_BONUS = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("oxidationHealthBonus", 1.0, new DoubleConfigValue.DoubleLimits(0.0))));
+
+   public static final IConfigSetting<?> WAX_OXIDATION_PAUSE_DURATION = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("waxOxidationPauseDuration", 24000, new IntConfigValue.IntLimits(0))));
+
+   public static final IConfigSetting<?> STORM_CHARGED_STRENGTH_MODIFIER = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("stormChargedStrengthModifier", 0.5, new DoubleConfigValue.DoubleLimits(0.0))));
+
+   public static final IConfigSetting<?> STORM_CHARGED_STRENGTH_DURATION = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("stormChargedStrengthDuration", 2400, new IntConfigValue.IntLimits(0))));
+
+   public static final IConfigSetting<?> STORM_CHARGED_SPEED_MODIFIER = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("stormChargedSpeedModifier", 0.5, new DoubleConfigValue.DoubleLimits(0.0))));
+
+   public static final IConfigSetting<?> STORM_CHARGED_SPEED_DURATION = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("stormChargedSpeedDuration", 2400, new IntConfigValue.IntLimits(0))));
+
+   public static final IConfigSetting<?> STORM_CHARGED_SHIELD_DURATION = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("stormChargedShieldDuration", 2400, new IntConfigValue.IntLimits(0))));
+
+   public static final IConfigSetting<?> THIRD_RAIL_SPEED_BOOST = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("thirdRailSpeedBoost", 0.25, new DoubleConfigValue.DoubleLimits(0.0))));
+
+   public static final IConfigSetting<?> THIRD_RAIL_SPEED_BOOST_OXIDATION = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("thirdRailSpeedBoostOxidation", 0.1, new DoubleConfigValue.DoubleLimits(0.0))));
+
+   public static final IConfigSetting<?> WAX_SHIELD_OXIDATION_HEALTH_REDUCTION = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("waxShieldOxidationHealthReduction", 0.5, new DoubleConfigValue.DoubleLimits(0.0, 1.0))));
+
+   public static final IConfigSetting<?> WAX_SHIELD_OXIDATION_DURATION_REDUCTION = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("waxShieldOxidationDurationReduction", 0.5, new DoubleConfigValue.DoubleLimits(0.0, 1.0))));
+
+   public static final IConfigSetting<?> SEARCH_RANGE = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("searchRange", 16.0, new DoubleConfigValue.DoubleLimits(0.0))));
+
+   public static final IConfigSetting<?> SEARCH_RANGE_OXIDIZED = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("searchRangeOxidized", 4.0, new DoubleConfigValue.DoubleLimits(0.0))));
+
+   public static final IConfigSetting<?> DEPOSIT_RANGE = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("depositRange", 16.0, new DoubleConfigValue.DoubleLimits(0.0))));
+
+   public static final IConfigSetting<?> DEPOSIT_RANGE_OXIDIZED = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("depositRangeOxidized", 4.0, new DoubleConfigValue.DoubleLimits(0.0))));
+
+   public static final IConfigSetting<?> SEARCH_COOLDOWN = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("searchCooldown", 100, new IntConfigValue.IntLimits(0))));
+
+   public static final IConfigSetting<?> DEPOSIT_COOLDOWN = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("depositCooldown", 100, new IntConfigValue.IntLimits(0))));
+
+   public static final IConfigSetting<?> DEPOSIT_MAX_ITEMS = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("depositMaxItems", 512, new IntConfigValue.IntLimits(1))));
+
+   public static final IConfigSetting<?> FISH_LOVER_REGENERATION = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("fishLoverRegeneration", 0.0834, new DoubleConfigValue.DoubleLimits(0.0))));
+
+   public static final IConfigSetting<?> FISH_LOVER_DURATION = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("fishLoverDuration", 60, new IntConfigValue.IntLimits(0))));
+
+   public static final IConfigSetting<?> WINDRIDER_MODIFIER = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("windriderModifier", 1.0, new DoubleConfigValue.DoubleLimits(0.0))));
+
    public static final ArchetypeAbility GOOD_SWIMMER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("good_swimmer").setDisplayStack(new ItemStackTemplate(Items.COD)).build());
    public static final ArchetypeAbility GREAT_SWIMMER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("great_swimmer").setReliantConfigs(GREAT_SWIMMER_MOVE_SPEED_MODIFIER, GREAT_SWIMMER_SLIPPERY_DAMAGE_MODIFIER).setDisplayStack(new ItemStackTemplate(Items.TROPICAL_FISH)).build());
    public static final ArchetypeAbility DRIES_OUT = register(new ArchetypeAbility.ArchetypeAbilityBuilder("dries_out").setReliantConfigs(BIOME_DAMAGE).setDisplayStack(new ItemStackTemplate(Items.SPONGE)).build());
@@ -814,7 +884,7 @@ public class ArchetypeRegistry {
    public static final ArchetypeAbility BLAZING_STRIKE = register(new ArchetypeAbility.ArchetypeAbilityBuilder("blazing_strike").setReliantConfigs(BLAZING_STRIKE_DURATION).setDisplayStack(new ItemStackTemplate(Items.BLAZE_POWDER)).build());
    public static final ArchetypeAbility LAVA_WALKER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("lava_walker").setReliantConfigs(LAVA_WALKER_SPEED_MULTIPLIER).setDisplayStack(new ItemStackTemplate(Items.NETHERITE_BOOTS)).build());
    public static final ArchetypeAbility FUNGUS_SPEED_BOOST = register(new ArchetypeAbility.ArchetypeAbilityBuilder("fungus_speed_boost").setReliantConfigs(FUNGUS_SPEED_BOOST_DURATION, FUNGUS_SPEED_BOOST_CONSUME_DURATION, FUNGUS_SPEED_BOOST_MULTIPLIER).setDisplayStack(new ItemStackTemplate(Items.WARPED_FUNGUS)).build());
-   public static final ArchetypeAbility WAX_SHIELD = register(new ArchetypeAbility.ArchetypeAbilityBuilder("wax_shield").setReliantConfigs(WAX_SHIELD_HEALTH, WAX_SHIELD_MAX_HEALTH, WAX_SHIELD_CONSUME_DURATION, WAX_SHIELD_DURATION).setDisplayStack(new ItemStackTemplate(Items.HONEYCOMB)).build());
+   public static final ArchetypeAbility WAX_SHIELD = register(new ArchetypeAbility.ArchetypeAbilityBuilder("wax_shield").setReliantConfigs(WAX_SHIELD_HEALTH, WAX_SHIELD_MAX_HEALTH, WAX_SHIELD_CONSUME_DURATION, WAX_SHIELD_DURATION, WAX_OXIDATION_PAUSE_DURATION, WAX_SHIELD_OXIDATION_HEALTH_REDUCTION, WAX_SHIELD_OXIDATION_DURATION_REDUCTION).setDisplayStack(new ItemStackTemplate(Items.HONEYCOMB)).build());
    public static final ArchetypeAbility CHOCOLATE_ALLERGY = register(new ArchetypeAbility.ArchetypeAbilityBuilder("chocolate_allergy").setReliantConfigs(CHOCOLATE_ALLERGY_AMPLIFIER, CHOCOLATE_ALLERGY_DURATION).setDisplayStack(new ItemStackTemplate(Items.COOKIE)).build());
    public static final ArchetypeAbility VULNERABLE_IN_WATER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("vulnerable_in_water").setReliantConfigs(VULNERABLE_IN_WATER_VULNERABILITY).setDisplayStack(new ItemStackTemplate(Items.WATER_BUCKET)).build());
    public static final ArchetypeAbility VULNERABLE_IN_COLD = register(new ArchetypeAbility.ArchetypeAbilityBuilder("vulnerable_in_cold").setReliantConfigs(VULNERABLE_IN_COLD_VULNERABILITY).setDisplayStack(new ItemStackTemplate(Items.PACKED_ICE)).build());
@@ -848,7 +918,25 @@ public class ArchetypeRegistry {
                METAMORPH_TNT_DEATH_FUSE_TIME, METAMORPH_TNT_DEATH_ABSORPTION_HP, METAMORPH_TNT_EXPLOSION_FUSE_TIME, METAMORPH_GOLD_REGEN_RATE,
                METAMORPH_MAGMA_RANGE, METAMORPH_MAGMA_FIRE_DURATION)
          .setDisplayStack(new ItemStackTemplate(Items.SULFUR)).build());
-   
+   public static final ArchetypeAbility OXIDIZES = register(new ArchetypeAbility.ArchetypeAbilityBuilder("oxidizes")
+         .setReliantConfigs(OXIDATION_PERIOD, OXIDATION_HEALTH_BONUS, WAX_OXIDATION_PAUSE_DURATION, WAX_SHIELD_OXIDATION_HEALTH_REDUCTION, WAX_SHIELD_OXIDATION_DURATION_REDUCTION)
+         .setDisplayStack(new ItemStackTemplate(Items.CHISELED_COPPER.weathering().weathered())).build());
+   public static final ArchetypeAbility STORM_CHARGED = register(new ArchetypeAbility.ArchetypeAbilityBuilder("storm_charged")
+         .setReliantConfigs(STORM_CHARGED_STRENGTH_MODIFIER, STORM_CHARGED_STRENGTH_DURATION, STORM_CHARGED_SPEED_MODIFIER, STORM_CHARGED_SPEED_DURATION, STORM_CHARGED_SHIELD_DURATION)
+         .setDisplayStack(new ItemStackTemplate(Items.LIGHTNING_ROD.weathering().unaffected())).build());
+   public static final ArchetypeAbility THIRD_RAIL = register(new ArchetypeAbility.ArchetypeAbilityBuilder("third_rail")
+         .setReliantConfigs(THIRD_RAIL_SPEED_BOOST, THIRD_RAIL_SPEED_BOOST_OXIDATION)
+         .setDisplayStack(new ItemStackTemplate(Items.CUT_COPPER.weathering().unaffected())).build());
+   public static final ArchetypeAbility SEARCH_AND_DEPOSIT = register(new ArchetypeAbility.ArchetypeAbilityBuilder("search_and_deposit")
+         .setReliantConfigs(SEARCH_RANGE, SEARCH_RANGE_OXIDIZED, DEPOSIT_RANGE, DEPOSIT_RANGE_OXIDIZED, SEARCH_COOLDOWN, DEPOSIT_COOLDOWN, DEPOSIT_MAX_ITEMS)
+         .setDisplayStack(new ItemStackTemplate(Items.COPPER_CHEST.weathering().unaffected())).setActive().build());
+   public static final ArchetypeAbility FISH_LOVER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("fish_lover")
+         .setReliantConfigs(FISH_LOVER_REGENERATION, FISH_LOVER_DURATION)
+         .setDisplayStack(new ItemStackTemplate(Items.SALMON)).build());
+   public static final ArchetypeAbility WINDRIDER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("windrider")
+         .setReliantConfigs(WINDRIDER_MODIFIER)
+         .setDisplayStack(new ItemStackTemplate(Items.PHANTOM_MEMBRANE)).build());
+
    public static final Archetype AQUARIAN = register(new Archetype("aquarian", new ItemStackTemplate(Items.TROPICAL_FISH), 0x0f89f0));
    public static final Archetype CANID = register(new Archetype("canid", new ItemStackTemplate(Items.BONE), 0xc27224));
    public static final Archetype CENTAUR = register(new Archetype("centaur", new ItemStackTemplate(Items.SADDLE), 0xbd8918));
@@ -870,9 +958,9 @@ public class ArchetypeRegistry {
    public static final SubArchetype ENDERMAN = register(new SubArchetype("enderman", EntityTypes.ENDERMAN, new ItemStackTemplate(Items.ENDER_EYE), 0xca00e2, ENDERIAN, SHY, TALL_SIZED, LONG_ARMS, SILK_TOUCH, LONG_TELEPORT, PROJECTILE_RESISTANT, HURT_BY_WATER));
    public static final SubArchetype SHULKER = register(new SubArchetype("shulker", EntityTypes.SHULKER, new ItemStackTemplate(Items.SHULKER_SHELL), 0x7e597f, ENDERIAN, FORTIFY, LEVITATION_BULLET, BACKPACK, RANDOM_TELEPORT, HURT_BY_WATER));
    public static final SubArchetype ENDER_DRAGON = register(new SubArchetype("ender_dragon", EntityTypes.ENDER_DRAGON, new ItemStackTemplate(Items.DRAGON_EGG), 0x762f9f, ENDERIAN, MASSIVE_SIZED, ENDER_GLIDER, ENDERFLAME, REDUCED_KNOCKBACK, LONG_ARMS, RIDEABLE, HURT_BY_WATER));
-   public static final SubArchetype CAT = register(new SubArchetype("cat", EntityTypes.CAT, new ItemStackTemplate(Items.PHANTOM_MEMBRANE), 0xf1ce8a, FELID, CAT_SCARE, NO_FALL_DAMAGE, SNEAKY, CARNIVORE, SPEEDY));
-   public static final SubArchetype OCELOT = register(new SubArchetype("ocelot", EntityTypes.OCELOT, new ItemStackTemplate(Items.CHICKEN), 0xc5b900, FELID, SNEAK_ATTACK, HALVED_FALL_DAMAGE, CARNIVORE, SPEEDY));
-   public static final SubArchetype COPPER_GOLEM = register(new SubArchetype("copper_golem", EntityTypes.COPPER_GOLEM, new ItemStackTemplate(Items.COPPER_BLOCK.weathering().unaffected()), 0xbc814d, GOLEM, COPPER_EATER, HALF_SIZED, LIGHTWEIGHT, SOFT_HITTER, RESILIENT_JOINTS, WAX_SHIELD, NO_REGEN, HEALTH_BASED_SPRINT, PROJECTILE_RESISTANT));
+   public static final SubArchetype CAT = register(new SubArchetype("cat", EntityTypes.CAT, new ItemStackTemplate(Items.PHANTOM_MEMBRANE), 0xf1ce8a, FELID, CAT_SCARE, NO_FALL_DAMAGE, SNEAKY, CARNIVORE, SPEEDY, FISH_LOVER));
+   public static final SubArchetype OCELOT = register(new SubArchetype("ocelot", EntityTypes.OCELOT, new ItemStackTemplate(Items.CHICKEN), 0xc5b900, FELID, SNEAK_ATTACK, HALVED_FALL_DAMAGE, CARNIVORE, SPEEDY, FISH_LOVER));
+   public static final SubArchetype COPPER_GOLEM = register(new SubArchetype("copper_golem", EntityTypes.COPPER_GOLEM, new ItemStackTemplate(Items.COPPER_BLOCK.weathering().unaffected()), 0xbc814d, GOLEM, COPPER_EATER, HALF_SIZED, LIGHTWEIGHT, SOFT_HITTER, RESILIENT_JOINTS, WAX_SHIELD, OXIDIZES, SEARCH_AND_DEPOSIT, STORM_CHARGED, THIRD_RAIL, NO_REGEN, HEALTH_BASED_SPRINT, PROJECTILE_RESISTANT));
    public static final SubArchetype TUFF_GOLEM = register(new SubArchetype("tuff_golem", null, new ItemStackTemplate(Items.CHISELED_TUFF_BRICKS), 0x648076, GOLEM, TUFF_EATER, HASTY, NO_REGEN, HEALTH_BASED_SPRINT, PROJECTILE_RESISTANT));
    public static final SubArchetype IRON_GOLEM = register(new SubArchetype("iron_golem", EntityTypes.IRON_GOLEM, new ItemStackTemplate(Items.IRON_BLOCK), 0xbebebe, GOLEM, IRON_EATER, GIANT_SIZED, REDUCED_KNOCKBACK, LONG_ARMS, HARD_HITTER, NO_REGEN, HEALTH_BASED_SPRINT, PROJECTILE_RESISTANT));
    public static final SubArchetype BLAZE = register(new SubArchetype("blaze", EntityTypes.BLAZE, new ItemStackTemplate(Items.BLAZE_ROD), 0xe88a0f, INFERNAL, FIREBALL_VOLLEY, SLOW_FALLER, BLAZING_STRIKE, FIRE_IMMUNE, DAMAGED_BY_COLD));
@@ -881,9 +969,9 @@ public class ArchetypeRegistry {
    public static final SubArchetype WITCH = register(new SubArchetype("witch", EntityTypes.WITCH, new ItemStackTemplate(Items.CAULDRON), 0x7a0fe8, SWAMPER, POTION_BREWER, MOONLIT_WITCH, ANTIVENOM));
    public static final SubArchetype CAVE_SPIDER = register(new SubArchetype("cave_spider", EntityTypes.CAVE_SPIDER, new ItemStackTemplate(Items.COBWEB), 0x1a7264, SWAMPER, HALF_SIZED, SOFT_HITTER, CLIMBING, VENOMOUS, LIGHTWEIGHT, MOONLIT_CAVE_SPIDER, WEAVING, RESILIENT_JOINTS, ANTIVENOM));
    public static final SubArchetype FROG = register(new SubArchetype("frog", EntityTypes.FROG, new ItemStackTemplate(Items.VERDANT_FROGLIGHT), 0x467243, SWAMPER, HALF_SIZED, SOFT_HITTER, MOONLIT_FROG, RESILIENT_JOINTS, ANTIVENOM, LEAP, BIOME_ADAPTIVE, TONGUE));
-   public static final SubArchetype BREEZE = register(new SubArchetype("breeze", EntityTypes.BREEZE, new ItemStackTemplate(Items.WIND_CHARGE), 0x6ac1e6, WINDSWEPT, PROJECTILE_RESISTANT, SOFT_HITTER, LEAP, WIND_CHARGE_VOLLEY, SLOW_FALLER));
-   public static final SubArchetype PARROT = register(new SubArchetype("parrot", EntityTypes.PARROT, new ItemStackTemplate(Items.ELYTRA), 0xb7d3df, WINDSWEPT, WING_GLIDER, LIGHTWEIGHT, CHOCOLATE_ALLERGY, SLOW_FALLER));
-   public static final SubArchetype GHASTLING = register(new SubArchetype("ghastling", EntityTypes.HAPPY_GHAST, new ItemStackTemplate(Items.HARNESS.gray()), 0xa9e5e7, WINDSWEPT, SLOW_HOVER, DRIES_OUT, SNOW_BLAST, RIDEABLE, SLOW_FALLER));
+   public static final SubArchetype BREEZE = register(new SubArchetype("breeze", EntityTypes.BREEZE, new ItemStackTemplate(Items.WIND_CHARGE), 0x6ac1e6, WINDSWEPT, PROJECTILE_RESISTANT, SOFT_HITTER, LEAP, WIND_CHARGE_VOLLEY, SLOW_FALLER, WINDRIDER));
+   public static final SubArchetype PARROT = register(new SubArchetype("parrot", EntityTypes.PARROT, new ItemStackTemplate(Items.ELYTRA), 0xb7d3df, WINDSWEPT, WING_GLIDER, LIGHTWEIGHT, CHOCOLATE_ALLERGY, SLOW_FALLER, WINDRIDER));
+   public static final SubArchetype GHASTLING = register(new SubArchetype("ghastling", EntityTypes.HAPPY_GHAST, new ItemStackTemplate(Items.HARNESS.gray()), 0xa9e5e7, WINDSWEPT, SLOW_HOVER, DRIES_OUT, SNOW_BLAST, RIDEABLE, SLOW_FALLER, WINDRIDER));
    public static final SubArchetype SLIME = register(new SubArchetype("slime", EntityTypes.SLIME, new ItemStackTemplate(Items.SLIME_BLOCK), 0x05f905, GELATIAN, BOUNCY, JUMPY, SLIME_TOTEM, INSATIABLE));
    public static final SubArchetype MAGMA_CUBE = register(new SubArchetype("magma_cube", EntityTypes.MAGMA_CUBE, new ItemStackTemplate(Items.MAGMA_BLOCK), 0x943019, GELATIAN, BOUNCY, JUMPY, MAGMA_TOTEM, INSATIABLE, FIRE_IMMUNE, DAMAGED_BY_COLD, BLAZING_STRIKE));
    public static final SubArchetype SULFUR_CUBE = register(new SubArchetype("sulfur_cube", EntityTypes.SULFUR_CUBE, new ItemStackTemplate(Items.CHISELED_SULFUR), 0xD4E676, GELATIAN, BOUNCY, JUMPY, SULFUR_TOTEM, INSATIABLE, METAMORPH, SOFT_HITTER));
@@ -1028,6 +1116,10 @@ public class ArchetypeRegistry {
    public static final Item CREAKING_HEART_ITEM = registerItem(CREAKING_HEART.id(), new CreakingHeartItem(
          new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)
                .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("text.ancestralarchetypes.creaking_heart_description"))))
+   ));
+   public static final Item SEARCH_AND_DEPOSIT_ITEM = registerItem(SEARCH_AND_DEPOSIT.id(), new SearchAndDepositItem(
+         new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)
+               .component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("text.ancestralarchetypes.search_and_deposit_description"))))
    ));
    public static final Item METAMORPH_HELMET_ITEM = registerItem("metamorph_helmet", new MetamorphHeadItem(
          new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
