@@ -21,6 +21,7 @@
     "ItemEntityMixin",
     "ItemMixin",
     "LayeredCauldronBlockMixin",
+    "LightningBoltMixin",
     "LivingEntityMixin",
     "MobMixin",
     "PhantomSpawnerMixin",

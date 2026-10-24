@@ -91,6 +91,9 @@ public class PlayerArchetypeData implements StorableData {
    private int oxidationTicks;
    private int oxidationPauseTicks;
    private int meowCooldown;
+   private UUID lastStormBolt;
+   private int windriderAirTicks;
+   private int tooltipSignature;
    private float healthUpdate;
    private MetamorphTypes activeMetamorph;
    private EcholocationVibrationSystem vibrationSystem;
@@ -582,6 +585,8 @@ public class PlayerArchetypeData implements StorableData {
       this.calculateAbilities();
       resetDeathReductionSizeLevel(player);
       resetVibrationSystem(player);
+      this.tooltipSignature = 0;
+      ArchetypeUtils.refreshTooltips(player);
    }
    
    public void changeDeathReductionSizeLevel(ServerPlayer player, boolean decrease){
@@ -655,6 +660,30 @@ public class PlayerArchetypeData implements StorableData {
       return Mth.lerp(getOxidation(), 1.0, CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_OXIDATION_DURATION_REDUCTION));
    }
 
+   // The max health oxidation adds, a fraction of the Half-Sized reduced max health scaled by how oxidized the player is
+   public float getOxidationHealthBonus(ServerPlayer player){
+      if(!hasAbility(ArchetypeRegistry.OXIDIZES)) return 0;
+      double reducedHealth = player.getAttributeBaseValue(Attributes.MAX_HEALTH) * 0.5;
+      return (float) (getOxidation() * CONFIG.getDouble(ArchetypeRegistry.OXIDATION_HEALTH_BONUS) * reducedHealth);
+   }
+
+   public UUID getLastStormBolt(){
+      return this.lastStormBolt;
+   }
+
+   public void setLastStormBolt(UUID bolt){
+      this.lastStormBolt = bolt;
+   }
+
+   // Ticks spent airborne while falling or using an aerial ability, resets on landing
+   public int getWindriderAirTicks(){
+      return this.windriderAirTicks;
+   }
+
+   public void setWindriderAirTicks(int ticks){
+      this.windriderAirTicks = Math.max(0, ticks);
+   }
+
    public int getMeowCooldown(){
       return this.meowCooldown;
    }
@@ -665,6 +694,21 @@ public class PlayerArchetypeData implements StorableData {
 
    private static int getOxidationPeriod(){
       return Math.max(1, CONFIG.getInt(ArchetypeRegistry.OXIDATION_PERIOD));
+   }
+
+   // Item tooltips are built when a stack is sent, so they are resent when the text they show would change
+   private void handleTooltips(ServerPlayer player){
+      if(player.tickCount % 10 != 0) return;
+      int signature = 0;
+      if(hasAbility(ArchetypeRegistry.WAX_SHIELD) && hasAbility(ArchetypeRegistry.OXIDIZES)){
+         double shield = Math.min(CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH), CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_HEALTH) * getWaxShieldHealthMultiplier());
+         double duration = CONFIG.getInt(ArchetypeRegistry.WAX_SHIELD_DURATION) * getWaxShieldDurationMultiplier();
+         signature = Objects.hash(Math.round(shield / 2.0 * 1000), Math.round(duration / 20.0 * 1000));
+      }
+      if(signature != this.tooltipSignature){
+         this.tooltipSignature = signature;
+         ArchetypeUtils.refreshTooltips(player);
+      }
    }
 
    private void handleOxidation(){
@@ -697,7 +741,9 @@ public class PlayerArchetypeData implements StorableData {
       if(creakingRespawnGraceTicks > 0) creakingRespawnGraceTicks--;
       if(meowCooldown > 0) meowCooldown--;
 
+
       handleOxidation();
+      handleTooltips(player);
       handleGlider(player);
       handleHover(player);
       handleFortify(player);

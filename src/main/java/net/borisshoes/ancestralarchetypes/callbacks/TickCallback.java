@@ -25,6 +25,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -62,7 +63,9 @@ import static net.borisshoes.borislib.BorisLib.PLAYER_MOVEMENT_TRACKER;
 
 
 public class TickCallback {
-   
+   // Downwards speed in blocks per tick that counts as falling for Windrider
+   private static final double WINDRIDER_FALL_SPEED = 0.1;
+
    public static void onTick(MinecraftServer server){
       for(ServerPlayer player : server.getPlayerList().getPlayers()){
          PlayerArchetypeData profile = profile(player);
@@ -219,6 +222,35 @@ public class TickCallback {
       }
    }
    
+   private static void windrider(PlayerArchetypeData profile, ServerPlayer player){
+      MinecraftServer server = player.level().getServer();
+      Identifier dragId = archetypesId("windrider_drag");
+      if(!profile.hasAbility(ArchetypeRegistry.WINDRIDER)){
+         profile.setWindriderAirTicks(0);
+         MinecraftUtils.attributeEffect(player, Attributes.AIR_DRAG_MODIFIER, 0, AttributeModifier.Operation.ADD_VALUE, dragId, true);
+         Conditions.removeCondition(server, player, Conditions.LEVITY, archetypesId("windrider"));
+         return;
+      }
+
+      boolean airborne = !player.onGround() && !player.isInWater() && !player.isInLava() && !player.onClimbable() && !player.isPassenger();
+      boolean aerial = airborne && (player.isFallFlying() || player.getAbilities().flying
+            || PLAYER_MOVEMENT_TRACKER.getOrDefault(player, PlayerMovementEntry.blankEntry(player)).velocity().y() < -WINDRIDER_FALL_SPEED);
+      if(!airborne){
+         profile.setWindriderAirTicks(0);
+      }else if(aerial){
+         profile.setWindriderAirTicks(profile.getWindriderAirTicks() + 1);
+      }
+
+      boolean active = profile.getWindriderAirTicks() >= CONFIG.getInt(ArchetypeRegistry.WINDRIDER_ACTIVATION_TIME);
+      double drag = 1.0 / (1.0 + CONFIG.getDouble(ArchetypeRegistry.WINDRIDER_MODIFIER)) - 1.0;
+      MinecraftUtils.attributeEffect(player, Attributes.AIR_DRAG_MODIFIER, drag, AttributeModifier.Operation.ADD_VALUE, dragId, !active);
+      if(active){
+         ArchetypeUtils.passiveCondition(player, Conditions.LEVITY, "windrider", "windrider", CONFIG.getFloat(ArchetypeRegistry.WINDRIDER_LEVITY), AttributeModifier.Operation.ADD_VALUE);
+      }else{
+         Conditions.removeCondition(server, player, Conditions.LEVITY, archetypesId("windrider"));
+      }
+   }
+
    private static void temperatureCheck(PlayerArchetypeData profile, ServerPlayer player){
       ServerLevel world = player.level();
       Holder<Biome> biome = player.level().getBiome(player.blockPosition());
@@ -545,6 +577,16 @@ public class TickCallback {
          }
       }
       
+      windrider(profile, player);
+
+      ServerLevel stormWorld = player.level();
+      boolean stormBuffed = Conditions.getConditionInstance(player.getUUID(), Conditions.MIGHT, archetypesId("storm_charged_might")) != null
+            || Conditions.getConditionInstance(player.getUUID(), Conditions.CELERITY, archetypesId("storm_charged_speed")) != null;
+      if(profile.hasAbility(ArchetypeRegistry.STORM_CHARGED) && stormBuffed && stormWorld.isThundering() && stormWorld.canSeeSky(player.blockPosition())
+            && player.getRandom().nextInt(200) <= stormWorld.getGameTime() % 200L && player.getRandom().nextInt(6) == 0){
+         stormWorld.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY() + player.getBbHeight() / 2, player.getZ(), 1 + player.getRandom().nextInt(2), player.getBbWidth() / 2, player.getBbHeight() / 2, player.getBbWidth() / 2, 0.1);
+      }
+
       MinecraftUtils.attributeEffect(player, Attributes.SNEAKING_SPEED, CONFIG.getDouble(ArchetypeRegistry.SNEAKY_SPEED_BOOST), AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("sneaky"), !profile.hasAbility(ArchetypeRegistry.SNEAKY));
       
       MinecraftUtils.attributeEffect(player, Attributes.JUMP_STRENGTH, CONFIG.getDouble(ArchetypeRegistry.JUMPY_JUMP_BOOST), AttributeModifier.Operation.ADD_VALUE, archetypesId("jumpy"), !profile.hasAbility(ArchetypeRegistry.JUMPY));
@@ -552,6 +594,14 @@ public class TickCallback {
       
       MinecraftUtils.attributeEffect(player, Attributes.ATTACK_KNOCKBACK, CONFIG.getDouble(ArchetypeRegistry.HARD_HITTER_KNOCKBACK_INCREASE), AttributeModifier.Operation.ADD_VALUE, archetypesId("hard_hitter"), !profile.hasAbility(ArchetypeRegistry.HARD_HITTER));
       
+      if(profile.hasAbility(ArchetypeRegistry.SOFT_HITTER)){
+         ArchetypeUtils.passiveMultiplier(player, Conditions.MIGHT, Conditions.FEEBLE, "soft_hitter", "soft_hitter", CONFIG.getDouble(ArchetypeRegistry.SOFT_HITTER_DAMAGE_REDUCTION));
+      }
+
+      if(profile.hasAbility(ArchetypeRegistry.HARD_HITTER)){
+         ArchetypeUtils.passiveMultiplier(player, Conditions.MIGHT, Conditions.FEEBLE, "hard_hitter", "hard_hitter", CONFIG.getDouble(ArchetypeRegistry.HARD_HITTER_DAMAGE_INCREASE));
+      }
+
       if(profile.hasAbility(ArchetypeRegistry.HASTY)){
          ArchetypeUtils.passiveCondition(player, Conditions.FERVOR, "hasty", "hasty", CONFIG.getFloat(ArchetypeRegistry.HASTY_ATTACK_SPEED_INCREASE), AttributeModifier.Operation.ADD_VALUE);
          ArchetypeUtils.passiveMultiplier(player, Conditions.ALACRITY, Conditions.LETHARGY, "hasty", "hasty", CONFIG.getDouble(ArchetypeRegistry.HASTY_MINING_MODIFIER));

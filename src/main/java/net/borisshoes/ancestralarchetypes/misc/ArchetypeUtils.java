@@ -3,10 +3,18 @@ package net.borisshoes.ancestralarchetypes.misc;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DynamicOps;
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
+import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.ancestralarchetypes.SubArchetype;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
+import net.borisshoes.ancestralarchetypes.callbacks.StormShieldCallback;
 import net.borisshoes.ancestralarchetypes.mixins.EntityAccessor;
 import net.borisshoes.borislib.BorisLib;
+import net.borisshoes.borislib.utils.MinecraftUtils;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.Items;
 import net.borisshoes.borislib.conditions.Condition;
 import net.borisshoes.borislib.conditions.ConditionInstance;
 import net.borisshoes.borislib.conditions.ConditionParticles;
@@ -37,6 +45,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.archetypes$ITEM_DATA;
 import static net.borisshoes.ancestralarchetypes.items.MetamorphHeadItem.*;
 
@@ -74,6 +83,72 @@ public class ArchetypeUtils {
          passiveCondition(player, amplifier, id, nameKey, (float) (multiplier - 1), AttributeModifier.Operation.ADD_VALUE);
       }else{
          passiveCondition(player, attenuator, id, nameKey, (float) (1 - Math.max(0, multiplier)), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+      }
+   }
+
+   // Lightning heals nothing and hurts nothing, it charges the player instead and starts them over as fresh copper
+   public static void stormStrike(ServerPlayer player, LightningBolt bolt){
+      PlayerArchetypeData profile = AncestralArchetypes.profile(player);
+      if(bolt.getUUID().equals(profile.getLastStormBolt())) return; // A bolt hits for several ticks
+      profile.setLastStormBolt(bolt.getUUID());
+      // The health oxidation was giving is held as absorption instead of being lost the moment the player is reset
+      float lostHealth = profile.getOxidationHealthBonus(player);
+      profile.setOxidation(0.0);
+
+      MinecraftServer server = player.level().getServer();
+      int strengthTime = CONFIG.getInt(ArchetypeRegistry.STORM_CHARGED_STRENGTH_DURATION);
+      int speedTime = CONFIG.getInt(ArchetypeRegistry.STORM_CHARGED_SPEED_DURATION);
+      int shieldTime = CONFIG.getInt(ArchetypeRegistry.STORM_CHARGED_SHIELD_DURATION);
+
+      if(strengthTime > 0){
+         Conditions.addCondition(server, player, new ConditionInstance(
+               Conditions.MIGHT, AncestralArchetypes.archetypesId("storm_charged_might"), strengthTime,
+               CONFIG.getFloat(ArchetypeRegistry.STORM_CHARGED_STRENGTH_MODIFIER), true, particles(true), false,
+               AttributeModifier.Operation.ADD_VALUE, null, conditionName("storm_charged", player)));
+      }
+      if(speedTime > 0){
+         Conditions.addCondition(server, player, new ConditionInstance(
+               Conditions.CELERITY, AncestralArchetypes.archetypesId("storm_charged_speed"), speedTime,
+               CONFIG.getFloat(ArchetypeRegistry.STORM_CHARGED_SPEED_MODIFIER), true, particles(true), false,
+               AttributeModifier.Operation.ADD_VALUE, null, conditionName("storm_charged", player)));
+      }
+      if(shieldTime > 0 && lostHealth > 0){
+         float curAbs = player.getAbsorptionAmount();
+         BorisLib.addTickTimerCallback(new StormShieldCallback(shieldTime, player, lostHealth));
+         MinecraftUtils.addMaxAbsorption(player, AncestralArchetypes.archetypesId(ArchetypeRegistry.STORM_CHARGED.id()), lostHealth);
+         player.setAbsorptionAmount(curAbs + lostHealth);
+      }
+      player.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY() + player.getBbHeight() / 2, player.getZ(), 40, 0.4, 0.5, 0.4, 0.3);
+   }
+
+   // Items whose tooltip gets extra lore for some archetype
+   public static boolean hasCustomTooltip(ItemStack stack){
+      if(stack.isEmpty()) return false;
+      return ArchetypeRegistry.TUFF_FOODS.containsKey(stack.getItem())
+            || ArchetypeRegistry.COPPER_FOODS.containsKey(stack.getItem())
+            || ArchetypeRegistry.IRON_FOODS.containsKey(stack.getItem())
+            || stack.is(ArchetypeRegistry.SLIME_GROW_ITEMS)
+            || stack.is(ArchetypeRegistry.MAGMA_CUBE_GROW_ITEMS)
+            || stack.is(ArchetypeRegistry.SULFUR_GROW_ITEMS)
+            || stack.is(ArchetypeRegistry.FISH_LOVER_FOODS)
+            || stack.is(Items.WARPED_FUNGUS)
+            || stack.is(Items.HONEYCOMB)
+            || stack.is(Items.GLOW_BERRIES)
+            || stack.is(Items.SWEET_BERRIES)
+            || ArchetypeRegistry.METAMORPH_ITEMS.values().stream().anyMatch(stack::is);
+   }
+
+   // Marks the player's stacks with custom tooltips as unsent, so the next sync rebuilds them
+   public static void refreshTooltips(ServerPlayer player){
+      refreshTooltips(player.inventoryMenu);
+      if(player.containerMenu != player.inventoryMenu) refreshTooltips(player.containerMenu);
+   }
+
+   private static void refreshTooltips(AbstractContainerMenu menu){
+      for(int i = 0; i < menu.slots.size(); i++){
+         if(hasCustomTooltip(menu.getSlot(i).getItem())){
+            menu.setRemoteSlot(i, ItemStack.EMPTY);
+         }
       }
    }
 

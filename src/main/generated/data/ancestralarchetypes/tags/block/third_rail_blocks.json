@@ -1,8 +1,6 @@
 {
   "values": [
     "minecraft:raw_copper_block",
-    "minecraft:copper_torch",
-    "minecraft:copper_wall_torch",
     "minecraft:copper_block",
     "minecraft:exposed_copper",
     "minecraft:weathered_copper",

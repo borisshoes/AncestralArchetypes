@@ -6,12 +6,14 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
+import net.borisshoes.ancestralarchetypes.misc.ArchetypeUtils;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -39,6 +41,15 @@ public class EntityMixin {
       return original;
    }
    
+   @Inject(method = "thunderHit", at = @At("HEAD"), cancellable = true)
+   private void archetypes$stormCharged(ServerLevel world, LightningBolt lightningBolt, CallbackInfo ci){
+      Entity entity = (Entity) (Object) this;
+      if(entity instanceof ServerPlayer player && profile(player).hasAbility(ArchetypeRegistry.STORM_CHARGED)){
+         ArchetypeUtils.stormStrike(player, lightningBolt);
+         ci.cancel();
+      }
+   }
+
    @Inject(method = "removePassenger", at = @At("TAIL"))
    private void archetypes$onRemovePassenger(Entity passenger, CallbackInfo callbackInfo){
       Entity entity = (Entity) (Object) this;

@@ -669,6 +669,8 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config spyglassRevealsArchetype` Enables using spyglasses to reveal Players' Archetypes. (default: true)
 * `/archetypes config startingArchetypeChanges` The number of allowed Archetype changes given to new players. (default: 1)
 * `/archetypes config startleMinDamage` The minimum damage needed to be dealt to activate the slowness from Startled. (default: 1.1)
+* `/archetypes config stormChargedAttractionRange` The range in blocks within which Storm Charged players draw lightning strikes. (default: 64.0)
+* `/archetypes config stormChargedBoltsIgnite` Whether lightning that strikes Storm Charged players can set fires. (default: false)
 * `/archetypes config stormChargedShieldDuration` The duration of the absorption granted by Storm Charged for the hearts that lightning would have removed, in ticks. (default: 2400)
 * `/archetypes config stormChargedSpeedDuration` The duration of the speed buff granted by Storm Charged, in ticks. (default: 2400)
 * `/archetypes config stormChargedSpeedModifier` The extra speed modifier granted by Storm Charged after being struck by lightning. (default: 0.5)
@@ -697,7 +699,9 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config waxShieldOxidationHealthReduction` The multiplier applied to the absorption granted by Wax Shield when fully oxidized. Scales linearly for lower oxidation. (default: 0.5)
 * `/archetypes config weavingWebCooldown` The cooldown between uses of Weaving's Webbing, in ticks. (default: 100)
 * `/archetypes config windChargeCooldown` The cooldown duration of the Breeze's volley ability. (default: 200)
-* `/archetypes config windriderModifier` The extra speed modifier applied to those with Windrider while in the air. (default: 1.0)
+* `/archetypes config windriderActivationTime` How long Windrider players must fall or use an aerial ability before the effect begins, in ticks. (default: 40)
+* `/archetypes config windriderLevity` The gravity reduction applied to Windrider players once the effect begins, 1.0 is weightless. (default: 0.25)
+* `/archetypes config windriderModifier` The extra top speed for those with Windrider once they have been falling or using an aerial ability for a while, applied by reducing air drag. (default: 1.0)
 * `/archetypes config witheringEffectDuration` The duration of the wither effect applied by those with Withering in ticks. (default: 150)
 
 ## Permission Nodes

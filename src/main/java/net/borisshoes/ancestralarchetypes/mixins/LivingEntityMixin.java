@@ -218,7 +218,10 @@ public abstract class LivingEntityMixin {
       
       if(entity instanceof ServerPlayer player){
          PlayerArchetypeData profile = profile(player);
-         if(profile.hasAbility(ArchetypeRegistry.NO_FALL_DAMAGE) && source.is(DamageTypeTags.IS_FALL)){
+         if(profile.hasAbility(ArchetypeRegistry.STORM_CHARGED) && source.is(DamageTypeTags.IS_LIGHTNING)){
+            cir.setReturnValue(false);
+            return;
+         }else if(profile.hasAbility(ArchetypeRegistry.NO_FALL_DAMAGE) && source.is(DamageTypeTags.IS_FALL)){
             cir.setReturnValue(false);
             return;
          }else if(profile.hasAbility(ArchetypeRegistry.BOUNCY) && source.is(DamageTypeTags.IS_FALL) && !player.isShiftKeyDown()){
@@ -262,14 +265,6 @@ public abstract class LivingEntityMixin {
       if(attacker instanceof ServerPlayer player){
          PlayerArchetypeData profile = profile(player);
          ItemStack weapon = source.getWeaponItem();
-         
-         if(profile.hasAbility(ArchetypeRegistry.SOFT_HITTER) && source.isDirect()){
-            newReturn *= (float) CONFIG.getDouble(ArchetypeRegistry.SOFT_HITTER_DAMAGE_REDUCTION);
-         }
-         
-         if(profile.hasAbility(ArchetypeRegistry.HARD_HITTER) && source.isDirect()){
-            newReturn *= (float) CONFIG.getDouble(ArchetypeRegistry.HARD_HITTER_DAMAGE_INCREASE);
-         }
          
          if(profile.hasAbility(ArchetypeRegistry.SNEAK_ATTACK)){
             if(entity instanceof ServerPlayer target){

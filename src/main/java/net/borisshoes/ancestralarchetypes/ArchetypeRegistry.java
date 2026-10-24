@@ -10,6 +10,7 @@ import io.github.ladysnake.pal.AbilitySource;
 import io.github.ladysnake.pal.Pal;
 import net.borisshoes.ancestralarchetypes.callbacks.GlowBerryShieldLoginCallback;
 import net.borisshoes.ancestralarchetypes.callbacks.MetamorphTNTShieldLoginCallback;
+import net.borisshoes.ancestralarchetypes.callbacks.StormShieldLoginCallback;
 import net.borisshoes.ancestralarchetypes.callbacks.WaxShieldLoginCallback;
 import net.borisshoes.ancestralarchetypes.entities.CreakingHeartEntity;
 import net.borisshoes.ancestralarchetypes.entities.LevitationBulletEntity;
@@ -808,6 +809,18 @@ public class ArchetypeRegistry {
    public static final IConfigSetting<?> WINDRIDER_MODIFIER = registerConfigSetting(new ConfigSetting<>(
          new DoubleConfigValue("windriderModifier", 1.0, new DoubleConfigValue.DoubleLimits(0.0))));
 
+   public static final IConfigSetting<?> WINDRIDER_LEVITY = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("windriderLevity", 0.25, new DoubleConfigValue.DoubleLimits(0.0, 1.0))));
+
+   public static final IConfigSetting<?> WINDRIDER_ACTIVATION_TIME = registerConfigSetting(new ConfigSetting<>(
+         new IntConfigValue("windriderActivationTime", 40, new IntConfigValue.IntLimits(0))));
+
+   public static final IConfigSetting<?> STORM_CHARGED_ATTRACTION_RANGE = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("stormChargedAttractionRange", 64.0, new DoubleConfigValue.DoubleLimits(0.0))));
+
+   public static final IConfigSetting<?> STORM_CHARGED_BOLTS_IGNITE = registerConfigSetting(new ConfigSetting<>(
+         new BooleanConfigValue("stormChargedBoltsIgnite", false)));
+
    public static final ArchetypeAbility GOOD_SWIMMER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("good_swimmer").setDisplayStack(new ItemStackTemplate(Items.COD)).build());
    public static final ArchetypeAbility GREAT_SWIMMER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("great_swimmer").setReliantConfigs(GREAT_SWIMMER_MOVE_SPEED_MODIFIER, GREAT_SWIMMER_SLIPPERY_DAMAGE_MODIFIER).setDisplayStack(new ItemStackTemplate(Items.TROPICAL_FISH)).build());
    public static final ArchetypeAbility DRIES_OUT = register(new ArchetypeAbility.ArchetypeAbilityBuilder("dries_out").setReliantConfigs(BIOME_DAMAGE).setDisplayStack(new ItemStackTemplate(Items.SPONGE)).build());
@@ -918,24 +931,12 @@ public class ArchetypeRegistry {
                METAMORPH_TNT_DEATH_FUSE_TIME, METAMORPH_TNT_DEATH_ABSORPTION_HP, METAMORPH_TNT_EXPLOSION_FUSE_TIME, METAMORPH_GOLD_REGEN_RATE,
                METAMORPH_MAGMA_RANGE, METAMORPH_MAGMA_FIRE_DURATION)
          .setDisplayStack(new ItemStackTemplate(Items.SULFUR)).build());
-   public static final ArchetypeAbility OXIDIZES = register(new ArchetypeAbility.ArchetypeAbilityBuilder("oxidizes")
-         .setReliantConfigs(OXIDATION_PERIOD, OXIDATION_HEALTH_BONUS, WAX_OXIDATION_PAUSE_DURATION, WAX_SHIELD_OXIDATION_HEALTH_REDUCTION, WAX_SHIELD_OXIDATION_DURATION_REDUCTION)
-         .setDisplayStack(new ItemStackTemplate(Items.CHISELED_COPPER.weathering().weathered())).build());
-   public static final ArchetypeAbility STORM_CHARGED = register(new ArchetypeAbility.ArchetypeAbilityBuilder("storm_charged")
-         .setReliantConfigs(STORM_CHARGED_STRENGTH_MODIFIER, STORM_CHARGED_STRENGTH_DURATION, STORM_CHARGED_SPEED_MODIFIER, STORM_CHARGED_SPEED_DURATION, STORM_CHARGED_SHIELD_DURATION)
-         .setDisplayStack(new ItemStackTemplate(Items.LIGHTNING_ROD.weathering().unaffected())).build());
-   public static final ArchetypeAbility THIRD_RAIL = register(new ArchetypeAbility.ArchetypeAbilityBuilder("third_rail")
-         .setReliantConfigs(THIRD_RAIL_SPEED_BOOST, THIRD_RAIL_SPEED_BOOST_OXIDATION)
-         .setDisplayStack(new ItemStackTemplate(Items.CUT_COPPER.weathering().unaffected())).build());
-   public static final ArchetypeAbility SEARCH_AND_DEPOSIT = register(new ArchetypeAbility.ArchetypeAbilityBuilder("search_and_deposit")
-         .setReliantConfigs(SEARCH_RANGE, SEARCH_RANGE_OXIDIZED, DEPOSIT_RANGE, DEPOSIT_RANGE_OXIDIZED, SEARCH_COOLDOWN, DEPOSIT_COOLDOWN, DEPOSIT_MAX_ITEMS)
-         .setDisplayStack(new ItemStackTemplate(Items.COPPER_CHEST.weathering().unaffected())).setActive().build());
-   public static final ArchetypeAbility FISH_LOVER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("fish_lover")
-         .setReliantConfigs(FISH_LOVER_REGENERATION, FISH_LOVER_DURATION)
-         .setDisplayStack(new ItemStackTemplate(Items.SALMON)).build());
-   public static final ArchetypeAbility WINDRIDER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("windrider")
-         .setReliantConfigs(WINDRIDER_MODIFIER)
-         .setDisplayStack(new ItemStackTemplate(Items.PHANTOM_MEMBRANE)).build());
+   public static final ArchetypeAbility OXIDIZES = register(new ArchetypeAbility.ArchetypeAbilityBuilder("oxidizes").setReliantConfigs(OXIDATION_PERIOD, OXIDATION_HEALTH_BONUS, WAX_OXIDATION_PAUSE_DURATION, WAX_SHIELD_OXIDATION_HEALTH_REDUCTION, WAX_SHIELD_OXIDATION_DURATION_REDUCTION).setDisplayStack(new ItemStackTemplate(Items.CHISELED_COPPER.weathering().weathered())).build());
+   public static final ArchetypeAbility STORM_CHARGED = register(new ArchetypeAbility.ArchetypeAbilityBuilder("storm_charged").setReliantConfigs(STORM_CHARGED_STRENGTH_MODIFIER, STORM_CHARGED_STRENGTH_DURATION, STORM_CHARGED_SPEED_MODIFIER, STORM_CHARGED_SPEED_DURATION, STORM_CHARGED_SHIELD_DURATION, STORM_CHARGED_ATTRACTION_RANGE, STORM_CHARGED_BOLTS_IGNITE).setDisplayStack(new ItemStackTemplate(Items.LIGHTNING_ROD.weathering().unaffected())).build());
+   public static final ArchetypeAbility THIRD_RAIL = register(new ArchetypeAbility.ArchetypeAbilityBuilder("third_rail").setReliantConfigs(THIRD_RAIL_SPEED_BOOST, THIRD_RAIL_SPEED_BOOST_OXIDATION).setDisplayStack(new ItemStackTemplate(Items.CUT_COPPER.weathering().unaffected())).build());
+   public static final ArchetypeAbility SEARCH_AND_DEPOSIT = register(new ArchetypeAbility.ArchetypeAbilityBuilder("search_and_deposit").setReliantConfigs(SEARCH_RANGE, SEARCH_RANGE_OXIDIZED, DEPOSIT_RANGE, DEPOSIT_RANGE_OXIDIZED, SEARCH_COOLDOWN, DEPOSIT_COOLDOWN, DEPOSIT_MAX_ITEMS).setDisplayStack(new ItemStackTemplate(Items.COPPER_CHEST.weathering().unaffected())).setActive().build());
+   public static final ArchetypeAbility FISH_LOVER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("fish_lover").setReliantConfigs(FISH_LOVER_REGENERATION, FISH_LOVER_DURATION).setDisplayStack(new ItemStackTemplate(Items.COOKED_SALMON)).build());
+   public static final ArchetypeAbility WINDRIDER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("windrider").setReliantConfigs(WINDRIDER_MODIFIER, WINDRIDER_LEVITY, WINDRIDER_ACTIVATION_TIME).setDisplayStack(new ItemStackTemplate(Items.PHANTOM_MEMBRANE)).build());
 
    public static final Archetype AQUARIAN = register(new Archetype("aquarian", new ItemStackTemplate(Items.TROPICAL_FISH), 0x0f89f0));
    public static final Archetype CANID = register(new Archetype("canid", new ItemStackTemplate(Items.BONE), 0xc27224));
@@ -993,6 +994,7 @@ public class ArchetypeRegistry {
    public static final ResourceKey<DamageType> METAMORPH_TNT_EXECUTE = ResourceKey.create(Registries.DAMAGE_TYPE, archetypesId("metamorph_tnt_execute"));
    
    public static final LoginCallback WAX_SHIELD_LOGIN = registerCallback(new WaxShieldLoginCallback());
+   public static final LoginCallback STORM_SHIELD_LOGIN = registerCallback(new StormShieldLoginCallback());
    public static final LoginCallback BERRY_SHIELD_LOGIN = registerCallback(new GlowBerryShieldLoginCallback());
    public static final LoginCallback METAMORPH_TNT_SHIELD_LOGIN = registerCallback(new MetamorphTNTShieldLoginCallback());
    
