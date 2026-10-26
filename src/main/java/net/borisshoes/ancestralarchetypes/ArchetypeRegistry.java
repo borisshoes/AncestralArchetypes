@@ -588,7 +588,7 @@ public class ArchetypeRegistry {
          new DoubleConfigValue("levitationBulletDamage", 4.0, new DoubleConfigValue.DoubleLimits(0.0))));
    
    public static final IConfigSetting<?> LAVA_WALKER_SPEED_MULTIPLIER = registerConfigSetting(new ConfigSetting<>(
-         new DoubleConfigValue("lavaWalkerSpeedMultiplier", 3.0, new DoubleConfigValue.DoubleLimits(0.0))));
+         new DoubleConfigValue("lavaWalkerSpeedMultiplier", 1.5,new DoubleConfigValue.DoubleLimits(0.0))));
    
    public static final IConfigSetting<?> FUNGUS_SPEED_BOOST_MULTIPLIER = registerConfigSetting(new ConfigSetting<>(
          new DoubleConfigValue("fungusSpeedBoostMultiplier", 0.5, new DoubleConfigValue.DoubleLimits(0.0))));

@@ -305,7 +305,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 **Strider**
 - ➕ Can be ridden by other players
 - ➕ Can eat Warped Fungus for a speed boost
-- ➕ Can stride through lava
+- ➕ Can walk across lava quickly, sneak to sink in
 - ➕ Immune to fire
 - 🔹 2.5 blocks tall
 - ➖ Damaged by snowballs and cold biomes without Water Breathing
@@ -564,7 +564,7 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config jumpyJumpBoost` The extra jump power given to those with Jumpy (default: 0.35)
 * `/archetypes config knockbackIncrease` The modifier multiplied against the knockback dealt to those with Increased Knockback. (default: 2.0)
 * `/archetypes config knockbackReduction` The modifier multiplied against the knockback dealt to those with Decreased Knockback (default: 0.5)
-* `/archetypes config lavaWalkerSpeedMultiplier` The speed multiplier applied to the speed of lava walkers in lava. (default: 3.0)
+* `/archetypes config lavaWalkerSpeedMultiplier` The movement speed multiplier applied to lava walkers while walking across lava. (default: 1.5)
 * `/archetypes config leapCooldown` The cooldown of Leap, in ticks. (default: 100)
 * `/archetypes config leapJumpPowerModifier` The jump power modifier applied by Leap. (default: 1.0)
 * `/archetypes config leapMaxChargeTime` The maximum charge duration of Leap, in ticks. (default: 50)

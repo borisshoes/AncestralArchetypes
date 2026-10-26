@@ -31,7 +31,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -50,7 +49,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Set;
@@ -109,27 +107,7 @@ public class TickCallback {
             }
          }
          
-         if(profile.hasAbility(ArchetypeRegistry.LAVA_WALKER) && player.getFluidHeight(FluidTags.LAVA) > 0 && !player.isShiftKeyDown()){
-            double lavaHeight = player.getFluidHeight(FluidTags.LAVA);
-            if(lavaHeight > 0.1){
-               Vec3 v = player.getDeltaMovement();
-               double targetDepth = player.getBbHeight() * 0.25;
-               double error = lavaHeight - targetDepth;
-               double gain = 0.16;
-               double bobAmp = 0.025, bobFreq = 0.20, bobBand = 0.18;
-               boolean inBand = Math.abs(error) < bobBand;
-               double damping = inBand ? 0.80 : 0.95;
-               double cmd = gain * error - damping * v.y;
-               if(Math.abs(error) < bobBand) cmd += bobAmp * Math.sin(player.tickCount * bobFreq);
-               
-               double vyDelta = Mth.clamp(cmd, -0.08, 0.08);
-               double newVy = Mth.clamp(v.y + vyDelta, -0.35, 0.35);
-               Vec3 newVel = new Vec3(v.x * 0.99, newVy, v.z * 0.99);
-               player.setDeltaMovement(newVel);
-               if(newVel.distanceToSqr(v) > 1.0e-7)
-                  player.connection.send(new ClientboundSetEntityMotionPacket(player.getId(), newVel));
-            }
-         }
+         LavaWalkerPlatforms.tick(profile, player);
          
          if(server.getTickCount() % 5 == 0){
             if(profile.hasAbility(ArchetypeRegistry.SHY)){
@@ -180,6 +158,7 @@ public class TickCallback {
       
       TeleportIndicator.tickAll();
       TongueAnimation.tickAll();
+      LavaWalkerPlatforms.tickAll();
       CreakingRespawnManager.tick(server);
       // Re-apply echolocation entity glow packets every 2 ticks, AFTER the entity tracker has flushed its updates.
       // Without this, any FLAGS change on a glowing entity causes the glow to disappear until the next sound.
@@ -543,6 +522,11 @@ public class TickCallback {
    public static void attributes(PlayerArchetypeData profile, ServerPlayer player){
       MinecraftUtils.attributeEffect(player, Attributes.AIR_DRAG_MODIFIER, -CONFIG.getFloat(ArchetypeRegistry.LIGHTWEIGHT_DRAG_REDUCTION), AttributeModifier.Operation.ADD_VALUE, archetypesId("lightweight_drag"), !profile.hasAbility(ArchetypeRegistry.LIGHTWEIGHT));
       MinecraftUtils.attributeEffect(player, Attributes.BOUNCINESS, CONFIG.getFloat(ArchetypeRegistry.BOUNCY_BOUNCINESS), AttributeModifier.Operation.ADD_VALUE, archetypesId("bouncy"), !profile.hasAbility(ArchetypeRegistry.BOUNCY));
+
+      // Zero burning time means nothing can set these players alight, and it syncs so their client doesn't predict the flames either.
+      // Putting the fire out afterwards instead made it flicker in lava, lava relights it every tick
+      boolean fireproof = profile.hasAbility(ArchetypeRegistry.FIRE_IMMUNE) || profile.getMetamorph() == MetamorphTypes.MAGMA || profile.getMetamorph() == MetamorphTypes.NETHERITE;
+      MinecraftUtils.attributeEffect(player, Attributes.BURNING_TIME, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, archetypesId("fireproof"), !fireproof);
       
       MinecraftUtils.attributeEffect(player, Attributes.SCALE, -0.25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("short_sized"), !profile.hasAbility(ArchetypeRegistry.SHORT_SIZED));
       MinecraftUtils.attributeEffect(player, Attributes.MAX_HEALTH, -0.25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("short_sized"), !profile.hasAbility(ArchetypeRegistry.SHORT_SIZED));
