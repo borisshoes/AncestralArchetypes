@@ -128,8 +128,13 @@ public class PlayerArchetypeData implements StorableData {
    private Markings horseMarking = Markings.NONE;
    private Variant horseColor = Variant.CHESTNUT;
    private String mountName = null;
+   // The saved archetype id is kept even when it can't be resolved (e.g. a custom archetype that failed to load),
+   // and the resolved archetype is cached until the lookup changes
+   private String subArchetypeId = "";
    private SubArchetype subArchetype;
-   private final Set<ArchetypeAbility> abilities = new HashSet<>();
+   private int resolvedGeneration = -1;
+   // Replaced, never mutated, so threads reading it (Polymer's item context check) always see a complete set
+   private volatile Set<ArchetypeAbility> abilities = Set.of();
    private final HashMap<ArchetypeAbility, CooldownEntry> abilityCooldowns = new HashMap<>();
    private final HashMap<ArchetypeAbility, Pair<UUID, Float>> mountData = new HashMap<>();
    private final SimpleContainer mountInventory = new SimpleContainer(54);
@@ -228,17 +233,10 @@ public class PlayerArchetypeData implements StorableData {
          this.helmetTrimMaterial = null;
       }
       
-      // Resolve subarchetype from registry
-      try{
-         String subArchetypeStr = view.getStringOr("subArchetype", "");
-         if(!subArchetypeStr.isEmpty()){
-            this.subArchetype = ArchetypeRegistry.SUBARCHETYPES.getValue(archetypesId(subArchetypeStr));
-         }
-      }catch(Exception e){
-         AncestralArchetypes.LOGGER.warn("Failed to resolve subarchetype: {}", e.getMessage());
-         this.subArchetype = null;
-      }
-      this.calculateAbilities();
+      // Resolved lazily, since custom archetypes may not be loaded yet when player data is read
+      this.subArchetypeId = view.getStringOr("subArchetype", "");
+      this.subArchetype = null;
+      this.resolvedGeneration = -1;
       
       // Parse cooldowns
       abilityCooldowns.clear();
@@ -328,7 +326,7 @@ public class PlayerArchetypeData implements StorableData {
       tag.putLong("creakingRespawnDeathTick", creakingRespawnDeathTick);
       
       if(mountName != null) tag.putString("mountName", mountName);
-      tag.putString("subArchetype", subArchetype != null ? subArchetype.getId() : "");
+      tag.putString("subArchetype", subArchetypeId);
       tag.putString("gliderTrimMaterial", gliderTrimMaterial == null ? "" : gliderTrimMaterial.getRegisteredName());
       tag.putString("helmetTrimMaterial", helmetTrimMaterial == null ? "" : helmetTrimMaterial.getRegisteredName());
       
@@ -380,10 +378,25 @@ public class PlayerArchetypeData implements StorableData {
       }
    }
    
+   /**
+    * Looks the saved archetype id up again if the lookup changed since the last time. Only runs on the server
+    * thread; other threads keep the last resolved result.
+    */
+   private void resolveSubArchetype(){
+      int generation = ArchetypeLookup.generation();
+      if(this.resolvedGeneration == generation) return;
+      if(BorisLib.SERVER == null || !BorisLib.SERVER.isSameThread()) return;
+      this.resolvedGeneration = generation;
+      this.subArchetype = this.subArchetypeId.isEmpty() ? null : ArchetypeLookup.getSubArchetype(this.subArchetypeId);
+      this.calculateAbilities();
+   }
+   
    private void calculateAbilities(){
-      this.abilities.clear();
-      if(this.subArchetype == null) return;
-      abilities.addAll(subArchetype.getActualAbilities());
+      if(this.subArchetype == null){
+         this.abilities = Set.of();
+         return;
+      }
+      Set<ArchetypeAbility> abilities = new HashSet<>(subArchetype.getActualAbilities());
       
       if(activeMetamorph == MetamorphTypes.SCULK){
          abilities.add(ArchetypeRegistry.NEARSIGHTED);
@@ -395,9 +408,11 @@ public class PlayerArchetypeData implements StorableData {
          abilities.add(ArchetypeRegistry.LIGHTWEIGHT);
          abilities.remove(ArchetypeRegistry.BOUNCY);
       }
+      this.abilities = abilities;
    }
    
    public Set<ArchetypeAbility> getAbilities(){
+      resolveSubArchetype();
       return this.abilities;
    }
    
@@ -464,6 +479,7 @@ public class PlayerArchetypeData implements StorableData {
    }
    
    public boolean hasAbility(ArchetypeAbility ability){
+      resolveSubArchetype();
       if(this.subArchetype == null) return false;
       return abilities.contains(ability);
    }
@@ -485,14 +501,17 @@ public class PlayerArchetypeData implements StorableData {
    }
    
    public SubArchetype getSubArchetype(){
+      resolveSubArchetype();
       return this.subArchetype;
    }
    
+   public String getSubArchetypeId(){
+      return this.subArchetypeId;
+   }
+   
    public Archetype getArchetype(){
-      if(this.subArchetype != null){
-         return this.subArchetype.getArchetype();
-      }
-      return null;
+      SubArchetype subArchetype = getSubArchetype();
+      return subArchetype == null ? null : subArchetype.getArchetype();
    }
    
    public SimpleContainer getMountInventory(){
@@ -615,6 +634,8 @@ public class PlayerArchetypeData implements StorableData {
    public void setSubarchetype(ServerPlayer player, SubArchetype subarchetype){
       if(!player.getUUID().equals(playerID)) return;
       this.subArchetype = subarchetype;
+      this.subArchetypeId = subarchetype == null ? "" : subarchetype.getId();
+      this.resolvedGeneration = ArchetypeLookup.generation();
       metamorph(null, player);
       this.calculateAbilities();
       resetDeathReductionSizeLevel(player);
@@ -867,6 +888,7 @@ public class PlayerArchetypeData implements StorableData {
    
    public void playerJoin(ServerPlayer player){
       this.username = player.getScoreboardName();
+      resolveSubArchetype();
       calculateAbilities();
       resetVibrationSystem(player);
    }

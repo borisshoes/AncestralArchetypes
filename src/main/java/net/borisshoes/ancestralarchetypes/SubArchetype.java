@@ -3,10 +3,12 @@ package net.borisshoes.ancestralarchetypes;
 import net.borisshoes.ancestralarchetypes.misc.ArchetypeUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStackTemplate;
 
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -15,85 +17,144 @@ import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.MOD_ID;
 
 public class SubArchetype {
    private final String id;
-   private final Archetype parent;
-   private final Set<ArchetypeAbility> abilities = new HashSet<>();
+   private final boolean builtIn;
+
+   private final Component defaultName;
+   private final Component defaultDescription;
+   private final ItemStackTemplate defaultDisplayItem;
+   private final int defaultColor;
+   private final Archetype defaultParent;
+   private final EntityType<?> defaultEntityType;
    private final Set<ArchetypeAbility> defaultAbilities = new HashSet<>();
-   private final ItemStackTemplate displayItem;
-   private final int color;
-   private final EntityType<?> entityType;
+
+   private Component name;
+   private Component description;
+   private ItemStackTemplate displayItem;
+   private Integer color;
+   private Archetype parent;
+   private boolean entityTypeOverridden;
+   private EntityType<?> entityType;
+   private final Set<ArchetypeAbility> abilities = new HashSet<>();
    
    public SubArchetype(String id, EntityType<?> entityType, ItemStackTemplate displayItem, int color, Archetype parent, ArchetypeAbility... abilities){
+      this(id, true,
+            Component.translatable(MOD_ID + ".subarchetype.name." + id),
+            Component.translatable(MOD_ID + ".subarchetype.description." + id),
+            entityType, displayItem, color, parent, List.of(abilities));
+   }
+   
+   public SubArchetype(String id, boolean builtIn, Component name, Component description, EntityType<?> entityType,
+                       ItemStackTemplate displayItem, int color, Archetype parent, Collection<ArchetypeAbility> abilities){
       this.id = id;
-      this.entityType = entityType;
-      this.parent = parent;
-      this.color = color;
-      this.abilities.addAll(List.of(abilities));
-      this.defaultAbilities.addAll(List.of(abilities));
-      this.displayItem = displayItem;
-   }
-   
-   public MutableComponent getName(){
-      return Component.translatable(MOD_ID + ".subarchetype.name." + id);
-   }
-   
-   public MutableComponent getDescription(){
-      return Component.translatable(MOD_ID + ".subarchetype.description." + id, getParentName());
+      this.builtIn = builtIn;
+      this.defaultName = name;
+      this.defaultDescription = description;
+      this.defaultEntityType = entityType;
+      this.defaultDisplayItem = displayItem;
+      this.defaultColor = color;
+      this.defaultParent = parent;
+      this.defaultAbilities.addAll(abilities);
+      this.abilities.addAll(abilities);
    }
 
-   public List<MutableComponent> getDescriptionLines(ServerPlayer player){
-      return ArchetypeUtils.translatedLines(player, MOD_ID + ".subarchetype.description." + id, getParentName());
-   }
-
-   private Component getParentName(){
-      return this.parent == null ? Component.translatable("text.ancestralarchetypes.archetype") : parent.getName();
-   }
-   
    public String getId(){
       return id;
    }
+
+   public boolean isBuiltIn(){
+      return builtIn;
+   }
+
+   public MutableComponent getName(){
+      return (name != null ? name : defaultName).copy();
+   }
+
+   public MutableComponent getDescription(){
+      Component desc = getRawDescription();
+      if(desc.getContents() instanceof TranslatableContents contents){
+         return Component.translatable(contents.getKey(), getParentName()).withStyle(desc.getStyle());
+      }
+      return desc.copy();
+   }
+
+   public List<MutableComponent> getDescriptionLines(ServerPlayer player){
+      return ArchetypeUtils.componentLines(player, getRawDescription(), getParentName());
+   }
    
+   public Component getRawDescription(){
+      return description != null ? description : defaultDescription;
+   }
+
+   private Component getParentName(){
+      Archetype archetype = getArchetype();
+      return archetype == null ? Component.translatable("text.ancestralarchetypes.archetype") : archetype.getName();
+   }
+
    public ItemStackTemplate getDisplayItem(){
-      return displayItem;
+      return displayItem != null ? displayItem : defaultDisplayItem;
    }
-   
+
    public int getColor(){
-      return color;
+      return color != null ? color : defaultColor;
+   }
+
+   public Archetype getArchetype(){
+      return parent != null ? parent : defaultParent;
+   }
+
+   public EntityType<?> getEntityType(){
+      return entityTypeOverridden ? entityType : defaultEntityType;
    }
    
-   public Archetype getArchetype(){
-      return parent;
+   public Component getNameOverride(){ return name; }
+   public Component getDescriptionOverride(){ return description; }
+   public ItemStackTemplate getDisplayItemOverride(){ return displayItem; }
+   public Integer getColorOverride(){ return color; }
+   public Archetype getArchetypeOverride(){ return parent; }
+   public boolean isEntityTypeOverridden(){ return entityTypeOverridden; }
+
+   public void setName(Component name){ this.name = name; }
+   public void setDescription(Component description){ this.description = description; }
+   public void setDisplayItem(ItemStackTemplate displayItem){ this.displayItem = displayItem; }
+   public void setColor(Integer color){ this.color = color; }
+   public void setArchetype(Archetype parent){ this.parent = parent; }
+   
+   public void setEntityType(EntityType<?> entityType){
+      this.entityTypeOverridden = true;
+      this.entityType = entityType;
+   }
+
+   public void resetEntityType(){
+      this.entityTypeOverridden = false;
+      this.entityType = null;
    }
    
    public Set<ArchetypeAbility> getRawAbilities(){
       return abilities;
    }
-   
+
    public Set<ArchetypeAbility> getDefaultAbilities(){
       return defaultAbilities;
    }
-   
+
    public void setAbilities(Set<ArchetypeAbility> archetypeAbilities){
       this.abilities.clear();
       this.abilities.addAll(archetypeAbilities);
    }
-   
+
    public void resetAbilities(){
       this.abilities.clear();
       this.abilities.addAll(this.defaultAbilities);
    }
-   
+
    public boolean addAbility(ArchetypeAbility ability){
       return this.abilities.add(ability);
    }
-   
+
    public boolean removeAbility(ArchetypeAbility ability){
       return this.abilities.remove(ability);
    }
-   
-   public EntityType<?> getEntityType(){
-      return entityType;
-   }
-   
+
    public Set<ArchetypeAbility> getActualAbilities(){
       HashSet<ArchetypeAbility> actualAbilities = new HashSet<>();
       for(ArchetypeAbility ability : abilities){
@@ -105,7 +166,21 @@ public class SubArchetype {
       }
       return actualAbilities;
    }
-   
+
+   public boolean isModified(){
+      return name != null || description != null || displayItem != null || color != null || parent != null || entityTypeOverridden || !abilities.equals(defaultAbilities);
+   }
+
+   public void resetToDefaults(){
+      this.name = null;
+      this.description = null;
+      this.displayItem = null;
+      this.color = null;
+      this.parent = null;
+      resetEntityType();
+      resetAbilities();
+   }
+
    @Override
    public boolean equals(Object o){
       if(this == o) return true;
@@ -113,7 +188,7 @@ public class SubArchetype {
       SubArchetype that = (SubArchetype) o;
       return id.equals(that.id);
    }
-   
+
    @Override
    public int hashCode(){
       return id.hashCode();

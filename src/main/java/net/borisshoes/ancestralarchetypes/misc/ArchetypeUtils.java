@@ -73,6 +73,14 @@ public class ArchetypeUtils {
       return Arrays.stream(text.split("\n")).map(Component::literal).toList();
    }
 
+   // Same as translatedLines, but for a component that is either a translation key or literal text (admin supplied names and descriptions)
+   public static List<MutableComponent> componentLines(ServerPlayer player, Component component, Component... args){
+      if(component.getContents() instanceof TranslatableContents contents){
+         return translatedLines(player, contents.getKey(), args);
+      }
+      return Arrays.stream(component.getString().split("\n")).map(Component::literal).toList();
+   }
+
    private static String translatedText(ServerPlayer player, Component component){
       if(component.getContents() instanceof TranslatableContents contents){
          String text = Localization.raw(contents.getKey(), player);

@@ -61,7 +61,7 @@ public class AncestralArchetypes implements ModInitializer, ClientModInitializer
       ServerPlayConnectionEvents.JOIN.register(PlayerConnectionCallback::onPlayerJoin);
       ServerPlayerEvents.AFTER_RESPAWN.register(PlayerRespawnCallback::onRespawn);
       AttackEntityCallback.EVENT.register(EntityAttackedCallback::attackedEntity);
-      ServerLifecycleEvents.SERVER_STARTED.register(ArchetypeAbilityStorage::loadAbilities);
+      ServerLifecycleEvents.SERVER_STARTED.register(ArchetypeServerData::load);
       ServerLivingEntityEvents.AFTER_DEATH.register(CreakingRespawnManager::onDeath);
       
       ArchetypeRegistry.initialize();

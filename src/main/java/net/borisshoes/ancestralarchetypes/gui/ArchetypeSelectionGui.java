@@ -31,7 +31,7 @@ public class ArchetypeSelectionGui extends SimpleGui {
    private boolean menuOnClose;
    private final HashMap<Integer, SubArchetype> map;
    private int page = 1;
-   private final int numPages = Math.max(1, (int) Math.ceil((float) ArchetypeRegistry.ARCHETYPES.size() / 7.0));
+   private final int numPages = Math.max(1, (int) Math.ceil((float) ArchetypeLookup.archetypes().size() / 7.0));
    
    public ArchetypeSelectionGui(ServerPlayer player, SubArchetype subArchetype, boolean showOnly){
       super(getScreenType(subArchetype), player, false);
@@ -176,7 +176,7 @@ public class ArchetypeSelectionGui extends SimpleGui {
          setSlot(9 + offset, archetypeItem);
          setSlot(18 + offset, GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.MENU_HORIZONTAL, archetype.color())).hideTooltip());
          
-         List<SubArchetype> subArchetypes = ArchetypeRegistry.SUBARCHETYPES.stream().filter(sub -> sub.getArchetype() == archetype).toList();
+         List<SubArchetype> subArchetypes = ArchetypeLookup.subArchetypesOf(archetype);
          for(int j = 0; j < 3; j++){
             GuiElementBuilder subArchetypeItem;
             if(j < subArchetypes.size()){
@@ -224,13 +224,10 @@ public class ArchetypeSelectionGui extends SimpleGui {
    }
    
    private List<Archetype> getArchetypesForPage(int page){
-      int lastInd = Math.min(7 * page - 1, ArchetypeRegistry.ARCHETYPES.size() - 1);
+      List<Archetype> allArchetypes = new ArrayList<>(ArchetypeLookup.archetypes());
+      int lastInd = Math.min(7 * page - 1, allArchetypes.size() - 1);
       int firstInd = Math.max(lastInd - 6, 0);
-      List<Archetype> archetypes = new ArrayList<>();
-      for(int i = firstInd; i <= lastInd; i++){
-         archetypes.add(ArchetypeRegistry.ARCHETYPES.byId(i));
-      }
-      return archetypes;
+      return new ArrayList<>(allArchetypes.subList(firstInd, lastInd + 1));
    }
    
    @Override

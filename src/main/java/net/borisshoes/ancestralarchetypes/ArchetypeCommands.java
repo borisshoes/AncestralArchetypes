@@ -45,7 +45,7 @@ public class ArchetypeCommands {
    public static CompletableFuture<Suggestions> getAbilitySuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder, String archetypeId, boolean curAbilities, boolean invert){
       String start = builder.getRemaining().toLowerCase(Locale.ROOT);
       Set<String> items = new HashSet<>();
-      SubArchetype subArchetype = ArchetypeRegistry.SUBARCHETYPES.getValue(archetypesId(archetypeId));
+      SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
       if(subArchetype != null && curAbilities){
          if(invert){
             ArchetypeRegistry.ABILITIES.stream().filter(key -> !subArchetype.getRawAbilities().contains(key)).forEach(key -> items.add(key.id().toLowerCase(Locale.ROOT)));
@@ -62,7 +62,7 @@ public class ArchetypeCommands {
    public static CompletableFuture<Suggestions> getSubArchetypeSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder){
       String start = builder.getRemaining().toLowerCase(Locale.ROOT);
       Set<String> items = new HashSet<>();
-      ArchetypeRegistry.SUBARCHETYPES.registryKeySet().forEach(key -> items.add(key.identifier().getPath().toLowerCase(Locale.ROOT)));
+      items.addAll(ArchetypeLookup.subArchetypeIds());
       items.add("none");
       items.stream().filter(s -> s.startsWith(start)).forEach(builder::suggest);
       return builder.buildFuture();
@@ -90,7 +90,7 @@ public class ArchetypeCommands {
    public static int setSubArchetype(CommandContext<CommandSourceStack> context, Collection<ServerPlayer> targets, String archetypeId){
       try{
          CommandSourceStack source = context.getSource();
-         SubArchetype subArchetype = ArchetypeRegistry.SUBARCHETYPES.getValue(archetypesId(archetypeId));
+         SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
          if(subArchetype == null && !archetypeId.equals("none")){
             source.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_archetype", archetypeId));
             return 0;
@@ -152,7 +152,7 @@ public class ArchetypeCommands {
                return 0;
             }
          }else{
-            subArchetype = ArchetypeRegistry.SUBARCHETYPES.getValue(archetypesId(archetypeId));
+            subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
             if(subArchetype == null){
                source.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_archetype", archetypeId));
                return 0;
@@ -564,7 +564,7 @@ public class ArchetypeCommands {
          CommandSourceStack src = context.getSource();
          
          HashMap<SubArchetype, Integer> archetypeCounter = new HashMap<>();
-         for(SubArchetype subarchetype : ArchetypeRegistry.SUBARCHETYPES){
+         for(SubArchetype subarchetype : ArchetypeLookup.subArchetypes()){
             archetypeCounter.put(subarchetype, 0);
          }
          archetypeCounter.put(null, 0);
@@ -627,7 +627,7 @@ public class ArchetypeCommands {
       try{
          CommandSourceStack src = context.getSource();
          
-         SubArchetype subArchetype = ArchetypeRegistry.SUBARCHETYPES.getValue(archetypesId(archetypeId));
+         SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
          if(subArchetype == null && !archetypeId.equals("none")){
             src.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_archetype", archetypeId));
             return 0;
@@ -691,13 +691,13 @@ public class ArchetypeCommands {
       try{
          CommandSourceStack src = context.getSource();
          
-         SubArchetype subArchetype = ArchetypeRegistry.SUBARCHETYPES.getValue(archetypesId(archetypeId));
+         SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
          if(subArchetype == null){
             src.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_archetype", archetypeId));
             return 0;
          }
          MutableComponent subName = subArchetype.getName();
-         ArchetypeAbilityStorage.resetAbilities(src.getServer(), subArchetype);
+         ArchetypeServerData.resetAbilities(src.getServer(), subArchetype);
          src.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.reset_abilities", subName), true);
          return 1;
       }catch(Exception e){
@@ -710,7 +710,7 @@ public class ArchetypeCommands {
       try{
          CommandSourceStack src = context.getSource();
          
-         SubArchetype subArchetype = ArchetypeRegistry.SUBARCHETYPES.getValue(archetypesId(archetypeId));
+         SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
          if(subArchetype == null){
             src.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_archetype", archetypeId));
             return 0;
@@ -722,7 +722,7 @@ public class ArchetypeCommands {
          }
          MutableComponent subName = subArchetype.getName();
          MutableComponent abilityName = ability.getName();
-         boolean succ = ArchetypeAbilityStorage.addAbility(src.getServer(), subArchetype, ability);
+         boolean succ = ArchetypeServerData.addAbility(src.getServer(), subArchetype, ability);
          if(succ){
             src.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.add_ability_succ", abilityName, subName), true);
             return 1;
@@ -740,7 +740,7 @@ public class ArchetypeCommands {
       try{
          CommandSourceStack src = context.getSource();
          
-         SubArchetype subArchetype = ArchetypeRegistry.SUBARCHETYPES.getValue(archetypesId(archetypeId));
+         SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
          if(subArchetype == null){
             src.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_archetype", archetypeId));
             return 0;
@@ -752,7 +752,7 @@ public class ArchetypeCommands {
          }
          MutableComponent subName = subArchetype.getName();
          MutableComponent abilityName = ability.getName();
-         boolean succ = ArchetypeAbilityStorage.removeAbility(src.getServer(), subArchetype, ability);
+         boolean succ = ArchetypeServerData.removeAbility(src.getServer(), subArchetype, ability);
          if(succ){
             src.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.remove_ability_succ", abilityName, subName), true);
             return 1;

@@ -71,8 +71,6 @@ import static net.borisshoes.borislib.utils.MinecraftUtils.makeEnchantComponent;
 
 public class ArchetypeRegistry {
    public static final Registry<ArchetypeAbility> ABILITIES = new MappedRegistry<>(ResourceKey.createRegistryKey(archetypesId("ability")), Lifecycle.stable());
-   public static final Registry<Archetype> ARCHETYPES = new MappedRegistry<>(ResourceKey.createRegistryKey(archetypesId("archetype")), Lifecycle.stable());
-   public static final Registry<SubArchetype> SUBARCHETYPES = new MappedRegistry<>(ResourceKey.createRegistryKey(archetypesId("subarchetype")), Lifecycle.stable());
    public static final Registry<Item> ITEMS = new MappedRegistry<>(ResourceKey.createRegistryKey(archetypesId("item")), Lifecycle.stable());
    public static final Registry<IConfigSetting<?>> CONFIG_SETTINGS = new MappedRegistry<>(ResourceKey.createRegistryKey(archetypesId("config_settings")), Lifecycle.stable());
    public static final HashMap<Item, Pair<Float, Integer>> TUFF_FOODS = new HashMap<>();
@@ -1307,13 +1305,11 @@ public class ArchetypeRegistry {
    }
    
    private static Archetype register(Archetype archetype){
-      Registry.register(ARCHETYPES, archetypesId(archetype.id()), archetype);
-      return archetype;
+      return ArchetypeLookup.registerBuiltIn(archetype);
    }
    
    private static SubArchetype register(SubArchetype subarchetype){
-      Registry.register(SUBARCHETYPES, archetypesId(subarchetype.getId()), subarchetype);
-      return subarchetype;
+      return ArchetypeLookup.registerBuiltIn(subarchetype);
    }
    
    private static Item registerItem(String id, Item item){
