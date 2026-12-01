@@ -400,6 +400,8 @@
   "command.ancestralarchetypes.daylight_weak_weakness.getter_setter": "Daylight Weak weakness modifier: %s",
   "command.ancestralarchetypes.deposit_cooldown.comment": "The cooldown of Search & Deposit's deposit, in ticks.",
   "command.ancestralarchetypes.deposit_cooldown.getter_setter": "Deposit cooldown: %s ticks",
+  "command.ancestralarchetypes.deposit_into_empty_containers.comment": "Whether Search & Deposit can put items into empty containers when no matching container has room for them.",
+  "command.ancestralarchetypes.deposit_into_empty_containers.getter_setter": "Deposit into empty containers: %s",
   "command.ancestralarchetypes.deposit_max_items.comment": "The maximum number of items that can be moved by a single use of Search & Deposit's deposit.",
   "command.ancestralarchetypes.deposit_max_items.getter_setter": "Deposit max items: %s",
   "command.ancestralarchetypes.deposit_range.comment": "The range of Search & Deposit's deposit, in blocks.",

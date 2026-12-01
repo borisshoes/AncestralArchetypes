@@ -69,6 +69,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
@@ -134,12 +135,17 @@ public class SearchAndDepositItem extends AbilityItem {
       return InteractionResult.SUCCESS;
    }
 
-   // Moves matching items into nearby containers, a container takes an item if it is empty or already holds that item, as with the Copper Golem
+   // Moves items into nearby containers that already hold them, empty containers are only used if the config allows it
    private boolean deposit(ServerLevel world, ServerPlayer player, double range, int maxItems){
       List<ContainerTarget> targets = findContainers(world, player, range, false);
       Inventory inventory = player.getInventory();
       ContainerStorage playerStorage = ContainerStorage.of(inventory, null);
       Vec3 origin = player.position();
+
+      // Decided before anything moves, so a container that starts empty keeps taking any item for this whole deposit
+      Set<ContainerTarget> emptyTargets = CONFIG.getBoolean(ArchetypeRegistry.DEPOSIT_INTO_EMPTY_CONTAINERS)
+            ? targets.stream().filter(target -> isEmpty(target.container())).collect(Collectors.toSet())
+            : Set.of();
 
       long remaining = maxItems;
       long totalMoved = 0;
@@ -149,7 +155,7 @@ public class SearchAndDepositItem extends AbilityItem {
          ItemStack stack = inventory.getItem(slot);
          if(stack.isEmpty() || stack.getItem() instanceof AbilityItem || slot == inventory.getSelectedSlot()) continue;
 
-         List<ContainerTarget> candidates = new ArrayList<>(targets.stream().filter(target -> accepts(target.container(), stack)).toList());
+         List<ContainerTarget> candidates = new ArrayList<>(targets.stream().filter(target -> emptyTargets.contains(target) || containsItem(target.container(), stack)).toList());
          // Containers that already hold the item come first, empty ones are the fallback
          candidates.sort(Comparator.comparingInt((ContainerTarget target) -> containsItem(target.container(), stack) ? 0 : 1)
                .thenComparingDouble(target -> target.pos().distToCenterSqr(origin)));
@@ -274,10 +280,6 @@ public class SearchAndDepositItem extends AbilityItem {
    private static boolean mayUse(ServerLevel world, ServerPlayer player, BlockPos pos){
       BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
       return UseBlockCallback.EVENT.invoker().interact(player, world, InteractionHand.MAIN_HAND, hit) != InteractionResult.FAIL;
-   }
-
-   private static boolean accepts(Container container, ItemStack stack){
-      return isEmpty(container) || containsItem(container, stack);
    }
 
    // The part of a container whose slots may take the item, partial stacks are filled before empty slots

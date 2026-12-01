@@ -804,6 +804,9 @@ public class ArchetypeRegistry {
    public static final IConfigSetting<?> DEPOSIT_MAX_ITEMS = registerConfigSetting(new ConfigSetting<>(
          new IntConfigValue("depositMaxItems", 512, new IntConfigValue.IntLimits(1))));
 
+   public static final IConfigSetting<?> DEPOSIT_INTO_EMPTY_CONTAINERS = registerConfigSetting(new ConfigSetting<>(
+         new BooleanConfigValue("depositIntoEmptyContainers", false)));
+
    public static final IConfigSetting<?> FISH_LOVER_REGENERATION = registerConfigSetting(new ConfigSetting<>(
          new DoubleConfigValue("fishLoverRegeneration", 0.0834, new DoubleConfigValue.DoubleLimits(0.0))));
 
@@ -968,7 +971,7 @@ public class ArchetypeRegistry {
    public static final ArchetypeAbility OXIDIZES = register(new ArchetypeAbility.ArchetypeAbilityBuilder("oxidizes").setReliantConfigs(OXIDATION_PERIOD, OXIDATION_HEALTH_BONUS, OXIDATION_RESET_ON_DEATH, WAX_OXIDATION_PAUSE_DURATION, WAX_SHIELD_OXIDATION_HEALTH_REDUCTION, WAX_SHIELD_OXIDATION_DURATION_REDUCTION, OXIDIZED_FOOD_RATE_MULTIPLIER, OXIDIZED_FOOD_RATE_DURATION, WEATHERED_FOOD_RATE_MULTIPLIER, WEATHERED_FOOD_RATE_DURATION, EXPOSED_FOOD_RATE_MULTIPLIER, EXPOSED_FOOD_RATE_DURATION, SCRAPE_OXIDATION_AMOUNT, SCRAPE_DURABILITY_COST, SCRAPE_OXIDATION_DURATION).setDisplayStack(new ItemStackTemplate(Items.CHISELED_COPPER.weathering().weathered())).build());
    public static final ArchetypeAbility STORM_CHARGED = register(new ArchetypeAbility.ArchetypeAbilityBuilder("storm_charged").setReliantConfigs(STORM_CHARGED_STRENGTH_MODIFIER, STORM_CHARGED_STRENGTH_DURATION, STORM_CHARGED_SPEED_MODIFIER, STORM_CHARGED_SPEED_DURATION, STORM_CHARGED_SHIELD_DURATION, STORM_CHARGED_ATTRACTION_RANGE, STORM_CHARGED_BOLTS_IGNITE).setDisplayStack(new ItemStackTemplate(Items.LIGHTNING_ROD.weathering().unaffected())).build());
    public static final ArchetypeAbility THIRD_RAIL = register(new ArchetypeAbility.ArchetypeAbilityBuilder("third_rail").setReliantConfigs(THIRD_RAIL_SPEED_BOOST, THIRD_RAIL_SPEED_BOOST_OXIDATION).setDisplayStack(new ItemStackTemplate(Items.CUT_COPPER.weathering().unaffected())).build());
-   public static final ArchetypeAbility SEARCH_AND_DEPOSIT = register(new ArchetypeAbility.ArchetypeAbilityBuilder("search_and_deposit").setReliantConfigs(SEARCH_RANGE, SEARCH_RANGE_OXIDIZED, DEPOSIT_RANGE, DEPOSIT_RANGE_OXIDIZED, SEARCH_COOLDOWN, DEPOSIT_COOLDOWN, DEPOSIT_MAX_ITEMS).setDisplayStack(new ItemStackTemplate(Items.COPPER_CHEST.weathering().unaffected())).setActive().build());
+   public static final ArchetypeAbility SEARCH_AND_DEPOSIT = register(new ArchetypeAbility.ArchetypeAbilityBuilder("search_and_deposit").setReliantConfigs(SEARCH_RANGE, SEARCH_RANGE_OXIDIZED, DEPOSIT_RANGE, DEPOSIT_RANGE_OXIDIZED, SEARCH_COOLDOWN, DEPOSIT_COOLDOWN, DEPOSIT_MAX_ITEMS, DEPOSIT_INTO_EMPTY_CONTAINERS).setDisplayStack(new ItemStackTemplate(Items.COPPER_CHEST.weathering().unaffected())).setActive().build());
    public static final ArchetypeAbility FISH_LOVER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("fish_lover").setReliantConfigs(FISH_LOVER_REGENERATION, FISH_LOVER_DURATION).setDisplayStack(new ItemStackTemplate(Items.COOKED_SALMON)).build());
    public static final ArchetypeAbility WINDRIDER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("windrider").setReliantConfigs(WINDRIDER_MODIFIER, WINDRIDER_LEVITY, WINDRIDER_ACTIVATION_TIME).setDisplayStack(new ItemStackTemplate(Items.PHANTOM_MEMBRANE)).build());
 

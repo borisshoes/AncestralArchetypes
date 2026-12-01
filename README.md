@@ -519,6 +519,7 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config damageStunDuration` The duration of the movement stun applied to Centaurs. (default: 15)
 * `/archetypes config daylightWeakWeakness` The weakness modifier applied by Daylight Weak in sunlight. (default: 0.25)
 * `/archetypes config depositCooldown` The cooldown of Search & Deposit's deposit, in ticks. (default: 100)
+* `/archetypes config depositIntoEmptyContainers` Whether Search & Deposit can put items into empty containers when no matching container has room for them. (default: false)
 * `/archetypes config depositMaxItems` The maximum number of items that can be moved by a single use of Search & Deposit's deposit. (default: 512)
 * `/archetypes config depositRange` The range of Search & Deposit's deposit, in blocks. (default: 16.0)
 * `/archetypes config depositRangeOxidized` The range of Search & Deposit's deposit when fully oxidized, in blocks. Scales linearly for lower oxidation. (default: 4.0)
