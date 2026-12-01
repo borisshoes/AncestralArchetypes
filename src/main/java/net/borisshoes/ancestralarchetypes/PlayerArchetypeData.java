@@ -20,18 +20,22 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -65,7 +69,18 @@ public class PlayerArchetypeData implements StorableData {
    
    public static final DataKey<PlayerArchetypeData> KEY = DataRegistry.register(DataKey.ofPlayer(archetypesId("playerdata"), PlayerArchetypeData::new));
    
-   private static final double OXIDATION_HEALTH_STEP = 0.005;
+   private static final double OXIDATION_HEALTH_STEP = 0.1;
+   private static final int OXIDATION_BAR_STEPS = 200;
+   private static final int MINI_BAR_LENGTH = 10;
+   private static final AtlasSprite[] OXIDATION_SPRITES = {
+         new AtlasSprite(AtlasIds.BLOCKS, Identifier.withDefaultNamespace("block/copper_block")),
+         new AtlasSprite(AtlasIds.BLOCKS, Identifier.withDefaultNamespace("block/exposed_copper")),
+         new AtlasSprite(AtlasIds.BLOCKS, Identifier.withDefaultNamespace("block/weathered_copper")),
+         new AtlasSprite(AtlasIds.BLOCKS, Identifier.withDefaultNamespace("block/oxidized_copper"))
+   };
+   private static final BossEvent.BossBarColor[] OXIDATION_BAR_COLORS = {
+         BossEvent.BossBarColor.RED, BossEvent.BossBarColor.RED, BossEvent.BossBarColor.YELLOW, BossEvent.BossBarColor.GREEN
+   };
 
    private final UUID playerID;
    private String username = "";
@@ -95,6 +110,10 @@ public class PlayerArchetypeData implements StorableData {
    private int oxidationBoostTicks;
    private double oxidationBoostMultiplier = 1.0;
    private double oxidationRemainder;
+   private int oxidationPauseDuration;
+   private int oxidationBoostDuration;
+   private boolean showOxidationBar = true;
+   private ServerBossEvent oxidationBar;
    private int meowCooldown;
    private UUID lastStormBolt;
    private int windriderAirTicks;
@@ -172,6 +191,9 @@ public class PlayerArchetypeData implements StorableData {
       this.oxidationPauseTicks = Math.max(0, view.getIntOr("oxidationPauseTicks", 0));
       this.oxidationBoostTicks = Math.max(0, view.getIntOr("oxidationBoostTicks", 0));
       this.oxidationBoostMultiplier = Math.max(1.0, view.getDoubleOr("oxidationBoostMultiplier", 1.0));
+      this.oxidationPauseDuration = Math.max(0, view.getIntOr("oxidationPauseDuration", 0));
+      this.oxidationBoostDuration = Math.max(0, view.getIntOr("oxidationBoostDuration", 0));
+      this.showOxidationBar = view.getBooleanOr("showOxidationBar", true);
       this.healthUpdate = view.getFloatOr("loginHealth", 20f);
       this.horseMarking = Markings.byId(view.getIntOr("horseMarking", 0));
       this.horseColor = Variant.byId(view.getIntOr("horseColor", 0));
@@ -292,6 +314,9 @@ public class PlayerArchetypeData implements StorableData {
       tag.putInt("oxidationPauseTicks", oxidationPauseTicks);
       tag.putInt("oxidationBoostTicks", oxidationBoostTicks);
       tag.putDouble("oxidationBoostMultiplier", oxidationBoostMultiplier);
+      tag.putInt("oxidationPauseDuration", oxidationPauseDuration);
+      tag.putInt("oxidationBoostDuration", oxidationBoostDuration);
+      tag.putBoolean("showOxidationBar", showOxidationBar);
       tag.putFloat("loginHealth", healthUpdate);
       tag.putInt("horseMarking", horseMarking.getId());
       tag.putInt("horseColor", horseColor.getId());
@@ -652,6 +677,7 @@ public class PlayerArchetypeData implements StorableData {
 
    public void setOxidationPauseTicks(int ticks){
       this.oxidationPauseTicks = Math.max(0, ticks);
+      this.oxidationPauseDuration = this.oxidationPauseTicks;
    }
 
    public boolean isOxidationPaused(){
@@ -690,6 +716,7 @@ public class PlayerArchetypeData implements StorableData {
       if(ticks <= 0 || (this.oxidationBoostTicks > 0 && multiplier < this.oxidationBoostMultiplier)) return;
       this.oxidationBoostMultiplier = multiplier;
       this.oxidationBoostTicks += ticks;
+      this.oxidationBoostDuration = this.oxidationBoostTicks;
    }
 
    public UUID getLastStormBolt(){
@@ -721,6 +748,84 @@ public class PlayerArchetypeData implements StorableData {
       return Math.max(1, CONFIG.getInt(ArchetypeRegistry.OXIDATION_PERIOD));
    }
 
+   // Ends any wax pause or food boost, the oxidation level itself is kept
+   public void clearOxidationTimers(){
+      this.oxidationPauseTicks = 0;
+      this.oxidationPauseDuration = 0;
+      this.oxidationBoostTicks = 0;
+      this.oxidationBoostDuration = 0;
+      this.oxidationBoostMultiplier = 1.0;
+   }
+
+   public boolean showOxidationBar(){
+      return this.showOxidationBar;
+   }
+
+   public void setShowOxidationBar(boolean show){
+      this.showOxidationBar = show;
+   }
+
+   public void removeOxidationBar(){
+      if(this.oxidationBar == null) return;
+      this.oxidationBar.removeAllPlayers();
+      this.oxidationBar = null;
+   }
+
+   private void handleOxidationBar(ServerPlayer player){
+      if(!this.showOxidationBar || !hasAbility(ArchetypeRegistry.OXIDIZES)){
+         removeOxidationBar();
+         return;
+      }
+
+      double oxidation = getOxidation();
+      int stage = (int) Math.round(oxidation * (OXIDATION_SPRITES.length - 1));
+      Component title = oxidationBarTitle(stage);
+      BossEvent.BossBarColor color = OXIDATION_BAR_COLORS[stage];
+      if(this.oxidationBar == null){
+         this.oxidationBar = new ServerBossEvent(UUID.randomUUID(), title, color, BossEvent.BossBarOverlay.PROGRESS);
+      }
+      // The boss event only sends a packet when a value changes, progress is stepped so it doesn't change every tick
+      this.oxidationBar.setName(title);
+      this.oxidationBar.setColor(color);
+      this.oxidationBar.setProgress(Math.round(oxidation * OXIDATION_BAR_STEPS) / (float) OXIDATION_BAR_STEPS);
+
+      // A respawned or rejoined player is a new object
+      if(this.oxidationBar.getPlayers().stream().noneMatch(viewer -> viewer == player)){
+         this.oxidationBar.removeAllPlayers();
+         this.oxidationBar.addPlayer(player);
+      }
+   }
+
+   // The title between two copper block icons, a pause is shown over a boost when both are running
+   private Component oxidationBarTitle(int stage){
+      MutableComponent text;
+      if(this.oxidationPauseTicks > 0){
+         text = Component.translatable("text.ancestralarchetypes.oxidation_bar_paused")
+               .append(Component.literal(" " + miniBar(this.oxidationPauseTicks, this.oxidationPauseDuration)))
+               .withColor(0xF9B233);
+      }else if(this.oxidationBoostTicks > 0){
+         text = Component.translatable("text.ancestralarchetypes.oxidation_bar_accelerated")
+               .append(Component.literal(" " + miniBar(this.oxidationBoostTicks, this.oxidationBoostDuration)))
+               .withColor(0x4FD1A5);
+      }else{
+         text = Component.translatable("text.ancestralarchetypes.oxidation_bar").withColor(0xE27D4F);
+      }
+      // Only the text is colored, a color on the parent would tint the icons
+      AtlasSprite sprite = OXIDATION_SPRITES[stage];
+      return Component.literal("")
+            .append(Component.object(sprite))
+            .append(Component.literal(" "))
+            .append(text)
+            .append(Component.literal(" "))
+            .append(Component.object(sprite));
+   }
+
+   // The time remaining as pipes on the right, '.' and '|' are the same width so the title doesn't shift
+   private static String miniBar(int remaining, int duration){
+      int filled = Mth.clamp(Mth.ceil((double) remaining * MINI_BAR_LENGTH / Math.max(1, Math.max(remaining, duration))), 0, MINI_BAR_LENGTH);
+      return "[" + ".".repeat(MINI_BAR_LENGTH - filled) + "|".repeat(filled) + "]";
+   }
+   
    // Item tooltips are built when a stack is sent, so they are resent when the text they show would change
    private void handleTooltips(ServerPlayer player){
       if(player.tickCount % 10 != 0) return;
@@ -777,6 +882,7 @@ public class PlayerArchetypeData implements StorableData {
 
 
       handleOxidation();
+      handleOxidationBar(player);
       handleTooltips(player);
       handleGlider(player);
       handleHover(player);

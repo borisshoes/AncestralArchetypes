@@ -55,27 +55,11 @@ public abstract class AbilityItem extends Item implements PolymerItem {
                if(!player.getCooldowns().isOnCooldown(stack) || player.level().getServer().getTickCount() % 20 == 0){
                   player.getCooldowns().addCooldown(stack, 100000000);
                }
-               if((slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND) && player.level().getServer().getTickCount() % 2 == 0){
+               if((slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND) && player.level().getServer().getTickCount() % 2 == 0 && showsCooldownBar(player)){
                   TextUtils.energyBar(player, 1.0 - profile.getAbilityCooldownPercent(this.ability), 10,
                         Component.literal(textCharacter + " ").withColor(profile.getSubArchetype().getColor()),
                         Component.literal(" " + textCharacter).withColor(profile.getSubArchetype().getColor()),
                         (style) -> style.withColor(profile.getSubArchetype().getColor()));
-//                  StringBuilder builder = new StringBuilder(textCharacter+" ");
-//                  int value = (int) ((1.0-profile.getAbilityCooldownPercent(this.ability)) * 100);
-//                  char[] unicodeChars = {'▁', '▂', '▃', '▅', '▆', '▇', '▌'};
-//                  for (int i = 0; i < 10; i++) {
-//                     int segmentValue = value - (i * 10);
-//                     if (segmentValue <= 0) {
-//                        builder.append(unicodeChars[0]);
-//                     } else if (segmentValue >= 10) {
-//                        builder.append(unicodeChars[unicodeChars.length - 1]);
-//                     } else {
-//                        int charIndex = (int) ((double) segmentValue / 10 * (unicodeChars.length - 1));
-//                        builder.append(unicodeChars[charIndex]);
-//                     }
-//                  }
-//                  builder.append(" ").append(textCharacter);
-//                  player.sendSystemMessage(Component.literal(builder.toString()).withColor(profile.getSubArchetype().getColor()),true);
                }
             }else{
                if(player.getCooldowns().isOnCooldown(stack)){
@@ -90,6 +74,10 @@ public abstract class AbilityItem extends Item implements PolymerItem {
       }
    }
    
+   protected boolean showsCooldownBar(ServerPlayer player){
+      return true;
+   }
+
    @Override
    public @Nullable Identifier getPolymerItemModel(ItemStack stack, PacketContext context, HolderLookup.Provider lookup){
       if(PolymerResourcePackUtils.hasMainPack(context)){

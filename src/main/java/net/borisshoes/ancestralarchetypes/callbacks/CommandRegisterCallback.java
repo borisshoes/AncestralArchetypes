@@ -50,6 +50,7 @@ public class CommandRegisterCallback {
                               .executes(context -> ArchetypeCommands.setHorseVariant(context, getString(context, "color"), getString(context, "markings"))))))
             .then(literal("items").executes(ArchetypeCommands::getItems))
             .then(literal("toggleReminders").executes(ArchetypeCommands::toggleReminders))
+            .then(literal("toggleOxidationBar").executes(ArchetypeCommands::toggleOxidationBar))
             .then(literal("changeArchetype").executes(ArchetypeCommands::changeArchetype))
             .then(literal("abilities").requires(Permissions.require(MOD_ID + ".abilities", PermissionLevel.ALL))
                   .executes(context -> ArchetypeCommands.getAbilities(context, null))

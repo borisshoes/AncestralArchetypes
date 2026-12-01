@@ -1,13 +1,17 @@
 package net.borisshoes.ancestralarchetypes;
 
+import net.borisshoes.ancestralarchetypes.misc.ArchetypeUtils;
 import net.borisshoes.borislib.config.IConfigSetting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.TooltipDisplay;
+
+import java.util.List;
 
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.MOD_ID;
 
@@ -29,6 +33,10 @@ public record ArchetypeAbility(String id, boolean active, ItemStackTemplate disp
    
    public MutableComponent getDescription(){
       return Component.translatable(MOD_ID + ".ability.description." + id);
+   }
+   
+   public List<MutableComponent> getDescriptionLines(ServerPlayer player){
+      return ArchetypeUtils.translatedLines(player, MOD_ID + ".ability.description." + id);
    }
    
    public ItemStack getDisplayItemStack(){

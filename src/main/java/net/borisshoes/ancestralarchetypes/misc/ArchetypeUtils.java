@@ -26,6 +26,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -40,22 +41,46 @@ import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.TeamColor;
+import xyz.nucleoid.server.translations.api.Localization;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Matcher;
 
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.archetypes$ITEM_DATA;
 import static net.borisshoes.ancestralarchetypes.items.MetamorphHeadItem.*;
 
 public class ArchetypeUtils {
-   // The share of base max health that Half-Sized removes
    public static final double HALF_SIZED_HEALTH_REDUCTION = 0.5;
-   // Slows to a crawl without the full root of an infinite Torpor, so jumping still works
-   public static final float STUN_TORPOR = 999f;
+   public static final float STUN_TORPOR = Float.POSITIVE_INFINITY;
 
    // Condition names take the color of the source's subarchetype, an uncolored name is used when it has none
+   // Lore doesn't render line breaks, so translate in the viewer's language and split into one component per line
+   public static List<MutableComponent> translatedLines(ServerPlayer player, String key, Component... args){
+      String text = Localization.raw(key, player);
+      if(text == null){
+         text = Component.translatable(key, (Object[]) args).getString();
+      }else{
+         for(int i = 0; i < args.length; i++){
+            String value = translatedText(player, args[i]);
+            text = text.replace("%" + (i + 1) + "$s", value).replaceFirst("%s", Matcher.quoteReplacement(value));
+         }
+         text = text.replace("%%", "%");
+      }
+      return Arrays.stream(text.split("\n")).map(Component::literal).toList();
+   }
+
+   private static String translatedText(ServerPlayer player, Component component){
+      if(component.getContents() instanceof TranslatableContents contents){
+         String text = Localization.raw(contents.getKey(), player);
+         if(text != null) return text;
+      }
+      return component.getString();
+   }
+
    public static Component conditionName(String key, Entity source){
       MutableComponent name = Component.translatable("text.ancestralarchetypes.condition." + key);
       if(source instanceof ServerPlayer player){

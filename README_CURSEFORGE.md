@@ -63,6 +63,7 @@ The mod works without the resource pack, but Ability Items will show as vanilla 
 * `/archetypes list` Opens a menu to browse all Archetypes.
 * `/archetypes abilities [<archetype>]` Shows the abilities of your Archetype, or the one given, with their config values.
 * `/archetypes items` Gives you the Ability Items for your Archetype (1 minute cooldown).
+* `/archetypes toggleOxidationBar` Toggles the Copper Oxidation boss bar shown to Copper Golems.
 * `/archetypes toggleReminders` Toggles the reminders about a missing Archetype or Ability Item.
 
 Players can also customize their Spirit Mount, glider wings and helmet colors. Admins have commands for setting Archetypes, granting Archetype changes, viewing the server's Archetype distribution, and adding or removing abilities on any Archetype. Every config value can be viewed and changed in game with `/archetypes config <setting>`, and every command has a [Fabric Permissions API](https://github.com/lucko/fabric-permissions-api) node with a vanilla permission level fallback.

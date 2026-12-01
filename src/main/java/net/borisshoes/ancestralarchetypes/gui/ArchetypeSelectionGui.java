@@ -10,6 +10,7 @@ import net.borisshoes.borislib.gui.GuiHelper;
 import net.borisshoes.borislib.utils.TextUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.ContainerInput;
@@ -99,7 +100,9 @@ public class ArchetypeSelectionGui extends SimpleGui {
       
       GuiElementBuilder subArchetypeItem = GuiElementBuilder.from(subArchetype.getDisplayItem().create()).hideDefaultTooltip();
       subArchetypeItem.setName(subArchetype.getName().withColor(subArchetype.getColor()));
-      subArchetypeItem.addLoreLine(subArchetype.getDescription().withColor(TextUtils.getClosestFormatting(subArchetype.getColor())));
+      for(MutableComponent line : subArchetype.getDescriptionLines(player)){
+         subArchetypeItem.addLoreLine(line.withColor(TextUtils.getClosestFormatting(subArchetype.getColor())));
+      }
       setSlot(4, subArchetypeItem);
       
       ArrayList<ArchetypeAbility> abilities = new ArrayList<>(subArchetype.getActualAbilities());
@@ -116,7 +119,9 @@ public class ArchetypeSelectionGui extends SimpleGui {
             ArchetypeAbility ability = abilities.get(index);
             GuiElementBuilder abilityItem = GuiElementBuilder.from(ability.getDisplayItemStack()).hideDefaultTooltip();
             abilityItem.setName(ability.getName().withColor(subArchetype.getColor()));
-            abilityItem.addLoreLine(ability.getDescription().withColor(TextUtils.getClosestFormatting(subArchetype.getColor())));
+            for(MutableComponent line : ability.getDescriptionLines(player)){
+               abilityItem.addLoreLine(line.withColor(TextUtils.getClosestFormatting(subArchetype.getColor())));
+            }
             setSlot((i + 1) * 9 + offset, abilityItem);
          }
       }
@@ -165,7 +170,9 @@ public class ArchetypeSelectionGui extends SimpleGui {
          Archetype archetype = archetypes.get(i);
          GuiElementBuilder archetypeItem = GuiElementBuilder.from(archetype.displayItem().create()).hideDefaultTooltip();
          archetypeItem.setName(archetype.getName().withColor(archetype.color()));
-         archetypeItem.addLoreLine(archetype.getDescription().withColor(TextUtils.getClosestFormatting(archetype.color())));
+         for(MutableComponent line : archetype.getDescriptionLines(player)){
+            archetypeItem.addLoreLine(line.withColor(TextUtils.getClosestFormatting(archetype.color())));
+         }
          setSlot(9 + offset, archetypeItem);
          setSlot(18 + offset, GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.MENU_HORIZONTAL, archetype.color())).hideTooltip());
          
@@ -176,7 +183,9 @@ public class ArchetypeSelectionGui extends SimpleGui {
                SubArchetype subArchetype = subArchetypes.get(j);
                subArchetypeItem = GuiElementBuilder.from(subArchetype.getDisplayItem().create()).hideDefaultTooltip();
                subArchetypeItem.setName(subArchetype.getName().withColor(subArchetype.getColor()));
-               subArchetypeItem.addLoreLine(subArchetype.getDescription().withColor(TextUtils.getClosestFormatting(subArchetype.getColor())));
+               for(MutableComponent line : subArchetype.getDescriptionLines(player)){
+                  subArchetypeItem.addLoreLine(line.withColor(TextUtils.getClosestFormatting(subArchetype.getColor())));
+               }
                subArchetypeItem.addLoreLine(Component.literal(""));
                subArchetypeItem.addLoreLine(Component.translatable("text.ancestralarchetypes.gui_subtitle_1").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
                this.map.put(27 + offset + (9 * j), subArchetype);

@@ -1,7 +1,9 @@
 package net.borisshoes.ancestralarchetypes;
 
+import net.borisshoes.ancestralarchetypes.misc.ArchetypeUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStackTemplate;
 
@@ -35,7 +37,15 @@ public class SubArchetype {
    }
    
    public MutableComponent getDescription(){
-      return Component.translatable(MOD_ID + ".subarchetype.description." + id, this.parent == null ? Component.translatable("text.ancestralarchetypes.archetype") : parent.getName());
+      return Component.translatable(MOD_ID + ".subarchetype.description." + id, getParentName());
+   }
+
+   public List<MutableComponent> getDescriptionLines(ServerPlayer player){
+      return ArchetypeUtils.translatedLines(player, MOD_ID + ".subarchetype.description." + id, getParentName());
+   }
+
+   private Component getParentName(){
+      return this.parent == null ? Component.translatable("text.ancestralarchetypes.archetype") : parent.getName();
    }
    
    public String getId(){

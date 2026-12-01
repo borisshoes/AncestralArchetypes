@@ -1,5 +1,6 @@
 package net.borisshoes.ancestralarchetypes;
 
+import eu.pb4.polymer.common.api.PolymerCommonUtils;
 import net.borisshoes.ancestralarchetypes.callbacks.*;
 import net.borisshoes.ancestralarchetypes.misc.CreakingRespawnManager;
 import net.borisshoes.ancestralarchetypes.misc.SpyglassRevealEvent;
@@ -99,6 +100,9 @@ public class AncestralArchetypes implements ModInitializer, ClientModInitializer
       try{
          if(playerId == null){
             log(3, "Tried to get Archetype Profile for null UUID, returning default entry");
+            return new PlayerArchetypeData(AlgoUtils.getUUID(BorisLib.BLANK_UUID));
+         }
+         if(PolymerCommonUtils.isClientNetworkingThread()){
             return new PlayerArchetypeData(AlgoUtils.getUUID(BorisLib.BLANK_UUID));
          }
          PlayerArchetypeData profile = DataAccess.getPlayer(playerId, PlayerArchetypeData.KEY);

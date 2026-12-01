@@ -1,8 +1,12 @@
 package net.borisshoes.ancestralarchetypes;
 
+import net.borisshoes.ancestralarchetypes.misc.ArchetypeUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStackTemplate;
+
+import java.util.List;
 
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.MOD_ID;
 
@@ -14,6 +18,10 @@ public record Archetype(String id, ItemStackTemplate displayItem, int color) {
    
    public MutableComponent getDescription(){
       return Component.translatable(MOD_ID + ".archetype.description." + id);
+   }
+
+   public List<MutableComponent> getDescriptionLines(ServerPlayer player){
+      return ArchetypeUtils.translatedLines(player, MOD_ID + ".archetype.description." + id);
    }
    
    @Override

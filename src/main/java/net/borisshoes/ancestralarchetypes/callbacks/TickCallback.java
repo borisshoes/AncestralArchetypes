@@ -563,7 +563,7 @@ public class TickCallback {
          float speed = (float) Mth.lerp(profile.getOxidation(), CONFIG.getDouble(ArchetypeRegistry.THIRD_RAIL_SPEED_BOOST), CONFIG.getDouble(ArchetypeRegistry.THIRD_RAIL_SPEED_BOOST_OXIDATION));
          if(onCopper && speed > 0){
             Conditions.addCondition(player.level().getServer(), player, new ConditionInstance(
-                  Conditions.CELERITY, archetypesId("third_rail"), 50,
+                  Conditions.CELERITY, archetypesId("third_rail"), 30,
                   speed, true, ArchetypeUtils.particles(false), true,
                   AttributeModifier.Operation.ADD_VALUE, null, ArchetypeUtils.conditionName("third_rail", player)));
          }

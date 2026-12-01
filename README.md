@@ -247,13 +247,13 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 
 **Copper Golem**
 - ➕ Can apply Honeycomb for absorption
-- ➕ Can deposit items into nearby chests and search for items in them
+- ➕ Can deposit items into nearby chests, barrels, shulker boxes, and Arcana Novum Ender Crates, and search for items in them
 - ➕ Faster while standing on copper
 - ➕ Immune to lightning, which is drawn to them and grants a combat buff
 - ➕ Resistant to projectiles
 - ➕ Can fall safely from higher
 - ➕ Can walk over crops, magma blocks and sculk safely
-- 🔹 Slowly oxidizes, regaining max health but shrinking chest range and copper speed and weakening Wax Shield
+- 🔹 Slowly oxidizes, regaining max health but shrinking deposit and search range and copper speed and weakening Wax Shield
 - 🔹 1 block tall
 - 🔹 Eats Copper items to heal directly
 - 🔹 Honeycomb pauses oxidation, an iron axe scrapes it off and oxidized copper speeds it up
@@ -449,6 +449,7 @@ There are a few variants of abilities that are not used by any Archetype by defa
 * `/archetypes abilities` Shows the abilities and descriptions for your Archetype, as well as any relevant config values.
 * `/archetypes abilities <archetype>` Shows the above command for the specified Archetype.
 * `/archetypes items` Gives a user the Ability Items for their Archetype, has a 1 minute cooldown.
+* `/archetypes toggleOxidationBar` Toggles the Copper Oxidation boss bar shown to Copper Golems.
 * `/archetypes toggleReminders` Toggles the periodic reminders for players that are missing an Archetype or an Ability Item.
 * `/archetypes setHorseVariant <color> <markings>` Sets the color of your Spirit Horse as a Horse Archetype.
 * `/archetypes setMountName <name>` Sets the name of your Spirit Mount as a Centaur Archetype.
@@ -613,6 +614,7 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config nearsightRange` The maximum clear-sight range of Nearsighted, in blocks. (default: 5.0)
 * `/archetypes config oxidationHealthBonus` The extra max health granted by being fully oxidized, as a fraction of the Copper Golem's reduced max health (1.0 doubles it). Scales linearly for lower oxidation. (default: 1.0)
 * `/archetypes config oxidationPeriod` The time it takes to fully oxidize, in ticks. (default: 72000)
+* `/archetypes config oxidationResetOnDeath` Whether a player's oxidation is reset when they die. (default: true)
 * `/archetypes config oxidizedFoodRateDuration` How long each oxidized copper food speeds up oxidation, in ticks. Eating more of the same extends it. (default: 1200)
 * `/archetypes config oxidizedFoodRateMultiplier` How many times faster oxidation runs after eating oxidized copper. (default: 4.0)
 * `/archetypes config packHunterAllyTeamedWithRogue` Whether Pack Hunter counts someone without a team as an ally when you are on a team. (default: true)
@@ -684,8 +686,8 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config stormChargedSpeedModifier` The extra speed modifier granted by Storm Charged after being struck by lightning. (default: 0.5)
 * `/archetypes config stormChargedStrengthDuration` The duration of the strength buff granted by Storm Charged, in ticks. (default: 2400)
 * `/archetypes config stormChargedStrengthModifier` The extra damage modifier granted by Storm Charged after being struck by lightning. (default: 0.5)
-* `/archetypes config thirdRailSpeedBoost` The extra speed granted by Third Rail while standing on copper. (default: 0.25)
-* `/archetypes config thirdRailSpeedBoostOxidation` The extra speed granted by Third Rail while standing on copper when fully oxidized. Scales linearly for lower oxidation. (default: 0.1)
+* `/archetypes config thirdRailSpeedBoost` The extra speed granted by Third Rail while standing on copper. (default: 0.5)
+* `/archetypes config thirdRailSpeedBoostOxidation` The extra speed granted by Third Rail while standing on copper when fully oxidized. Scales linearly for lower oxidation. (default: 0.2)
 * `/archetypes config thornyReflectionCap` The maximum damage reflected by those with Thorny. (default: 20.0)
 * `/archetypes config thornyReflectionModifier` The fraction of health reflected by those with Thorny. (default: 0.33)
 * `/archetypes config tongueCooldown` The cooldown of Tongue, in ticks. (default: 100)
@@ -730,6 +732,7 @@ These permissions default to being available to all players.
 | `ancestralarchetypes.sethelmetcolor` | Set the color of your helmet |
 | `ancestralarchetypes.sethorsevariant` | Set the variant of your spirit horse |
 | `ancestralarchetypes.setmountname` | Set the name of your spirit mount |
+| `ancestralarchetypes.toggleoxidationbar` | Toggle the Copper Oxidation boss bar |
 | `ancestralarchetypes.togglereminders` | Toggle ability reminder messages |
 
 ### Admin Command Permissions

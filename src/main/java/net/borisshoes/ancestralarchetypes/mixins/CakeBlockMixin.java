@@ -25,7 +25,7 @@ public class CakeBlockMixin {
    
    @ModifyExpressionValue(method = "eat", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;canEat(Z)Z"))
    private static boolean archetypes$cakeBlockEat(boolean original, LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, Player player){
-      if(!original || !(player instanceof ServerPlayer serverPlayer)) return false;
+      if(!original || !(player instanceof ServerPlayer serverPlayer)) return original;
       PlayerArchetypeData data = AncestralArchetypes.profile(player.getUUID());
       if(data.hasAbility(ArchetypeRegistry.COPPER_EATER) || data.hasAbility(ArchetypeRegistry.TUFF_EATER) || data.hasAbility(ArchetypeRegistry.IRON_EATER)){
          serverPlayer.connection.send(new ClientboundSetHealthPacket(serverPlayer.getHealth(), serverPlayer.getFoodData().getFoodLevel(), serverPlayer.getFoodData().getSaturationLevel()));

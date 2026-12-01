@@ -2,6 +2,7 @@ package net.borisshoes.ancestralarchetypes;
 
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Lifecycle;
+import eu.pb4.polymer.common.api.PolymerCommonUtils;
 import eu.pb4.polymer.core.api.entity.PolymerEntityUtils;
 import eu.pb4.polymer.core.api.item.PolymerCreativeModeTabUtils;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
@@ -771,10 +772,10 @@ public class ArchetypeRegistry {
          new IntConfigValue("stormChargedShieldDuration", 2400, new IntConfigValue.IntLimits(0))));
 
    public static final IConfigSetting<?> THIRD_RAIL_SPEED_BOOST = registerConfigSetting(new ConfigSetting<>(
-         new DoubleConfigValue("thirdRailSpeedBoost", 0.25, new DoubleConfigValue.DoubleLimits(0.0))));
+         new DoubleConfigValue("thirdRailSpeedBoost", 0.5, new DoubleConfigValue.DoubleLimits(0.0))));
 
    public static final IConfigSetting<?> THIRD_RAIL_SPEED_BOOST_OXIDATION = registerConfigSetting(new ConfigSetting<>(
-         new DoubleConfigValue("thirdRailSpeedBoostOxidation", 0.1, new DoubleConfigValue.DoubleLimits(0.0))));
+         new DoubleConfigValue("thirdRailSpeedBoostOxidation", 0.2, new DoubleConfigValue.DoubleLimits(0.0))));
 
    public static final IConfigSetting<?> WAX_SHIELD_OXIDATION_HEALTH_REDUCTION = registerConfigSetting(new ConfigSetting<>(
          new DoubleConfigValue("waxShieldOxidationHealthReduction", 0.5, new DoubleConfigValue.DoubleLimits(0.0, 1.0))));
@@ -841,6 +842,9 @@ public class ArchetypeRegistry {
 
    public static final IConfigSetting<?> EXPOSED_FOOD_RATE_DURATION = registerConfigSetting(new ConfigSetting<>(
          new IntConfigValue("exposedFoodRateDuration", 400, new IntConfigValue.IntLimits(0))));
+
+   public static final IConfigSetting<?> OXIDATION_RESET_ON_DEATH = registerConfigSetting(new ConfigSetting<>(
+         new BooleanConfigValue("oxidationResetOnDeath", true)));
 
    public static final IConfigSetting<?> SCRAPE_OXIDATION_AMOUNT = registerConfigSetting(new ConfigSetting<>(
          new DoubleConfigValue("scrapeOxidationAmount", 0.25, new DoubleConfigValue.DoubleLimits(0.0, 1.0))));
@@ -961,7 +965,7 @@ public class ArchetypeRegistry {
                METAMORPH_TNT_DEATH_FUSE_TIME, METAMORPH_TNT_DEATH_ABSORPTION_HP, METAMORPH_TNT_EXPLOSION_FUSE_TIME, METAMORPH_GOLD_REGEN_RATE,
                METAMORPH_MAGMA_RANGE, METAMORPH_MAGMA_FIRE_DURATION)
          .setDisplayStack(new ItemStackTemplate(Items.SULFUR)).build());
-   public static final ArchetypeAbility OXIDIZES = register(new ArchetypeAbility.ArchetypeAbilityBuilder("oxidizes").setReliantConfigs(OXIDATION_PERIOD, OXIDATION_HEALTH_BONUS, WAX_OXIDATION_PAUSE_DURATION, WAX_SHIELD_OXIDATION_HEALTH_REDUCTION, WAX_SHIELD_OXIDATION_DURATION_REDUCTION, OXIDIZED_FOOD_RATE_MULTIPLIER, OXIDIZED_FOOD_RATE_DURATION, WEATHERED_FOOD_RATE_MULTIPLIER, WEATHERED_FOOD_RATE_DURATION, EXPOSED_FOOD_RATE_MULTIPLIER, EXPOSED_FOOD_RATE_DURATION, SCRAPE_OXIDATION_AMOUNT, SCRAPE_DURABILITY_COST, SCRAPE_OXIDATION_DURATION).setDisplayStack(new ItemStackTemplate(Items.CHISELED_COPPER.weathering().weathered())).build());
+   public static final ArchetypeAbility OXIDIZES = register(new ArchetypeAbility.ArchetypeAbilityBuilder("oxidizes").setReliantConfigs(OXIDATION_PERIOD, OXIDATION_HEALTH_BONUS, OXIDATION_RESET_ON_DEATH, WAX_OXIDATION_PAUSE_DURATION, WAX_SHIELD_OXIDATION_HEALTH_REDUCTION, WAX_SHIELD_OXIDATION_DURATION_REDUCTION, OXIDIZED_FOOD_RATE_MULTIPLIER, OXIDIZED_FOOD_RATE_DURATION, WEATHERED_FOOD_RATE_MULTIPLIER, WEATHERED_FOOD_RATE_DURATION, EXPOSED_FOOD_RATE_MULTIPLIER, EXPOSED_FOOD_RATE_DURATION, SCRAPE_OXIDATION_AMOUNT, SCRAPE_DURABILITY_COST, SCRAPE_OXIDATION_DURATION).setDisplayStack(new ItemStackTemplate(Items.CHISELED_COPPER.weathering().weathered())).build());
    public static final ArchetypeAbility STORM_CHARGED = register(new ArchetypeAbility.ArchetypeAbilityBuilder("storm_charged").setReliantConfigs(STORM_CHARGED_STRENGTH_MODIFIER, STORM_CHARGED_STRENGTH_DURATION, STORM_CHARGED_SPEED_MODIFIER, STORM_CHARGED_SPEED_DURATION, STORM_CHARGED_SHIELD_DURATION, STORM_CHARGED_ATTRACTION_RANGE, STORM_CHARGED_BOLTS_IGNITE).setDisplayStack(new ItemStackTemplate(Items.LIGHTNING_ROD.weathering().unaffected())).build());
    public static final ArchetypeAbility THIRD_RAIL = register(new ArchetypeAbility.ArchetypeAbilityBuilder("third_rail").setReliantConfigs(THIRD_RAIL_SPEED_BOOST, THIRD_RAIL_SPEED_BOOST_OXIDATION).setDisplayStack(new ItemStackTemplate(Items.CUT_COPPER.weathering().unaffected())).build());
    public static final ArchetypeAbility SEARCH_AND_DEPOSIT = register(new ArchetypeAbility.ArchetypeAbilityBuilder("search_and_deposit").setReliantConfigs(SEARCH_RANGE, SEARCH_RANGE_OXIDIZED, DEPOSIT_RANGE, DEPOSIT_RANGE_OXIDIZED, SEARCH_COOLDOWN, DEPOSIT_COOLDOWN, DEPOSIT_MAX_ITEMS).setDisplayStack(new ItemStackTemplate(Items.COPPER_CHEST.weathering().unaffected())).setActive().build());
@@ -1342,7 +1346,8 @@ public class ArchetypeRegistry {
       
       PolymerItemUtils.CONTEXT_ITEM_CHECK.register(
             (itemInstance, context) -> {
-               if(context == null || context.get(PacketContext.GAME_PROFILE) == null) return false;
+               // Polymer also runs this on the client when encoding serverbound packets (creative inventory), where no server-side player data exists
+               if(context == null || PolymerCommonUtils.isClientNetworkingThread() || context.get(PacketContext.GAME_PROFILE) == null) return false;
                UUID player = context.get(PacketContext.GAME_PROFILE).id();
                if(player == null) return false;
                PlayerArchetypeData profile = profile(player);
@@ -1377,7 +1382,7 @@ public class ArchetypeRegistry {
       
       PolymerItemUtils.ITEM_MODIFICATION_EVENT.register(
             (original, client, context) -> {
-               if(context == null || context.get(PacketContext.GAME_PROFILE) == null) return client;
+               if(context == null || PolymerCommonUtils.isClientNetworkingThread() || context.get(PacketContext.GAME_PROFILE) == null) return client;
                String metamorphHelmet = archetypes$ITEM_DATA.getStringProperty(original, METAMORPH_HELMET_TYPE);
                if(!metamorphHelmet.isEmpty()){
                   ArchetypeUtils.addMetamorphHelmetTags(client, MetamorphTypes.fromString(metamorphHelmet));

@@ -447,6 +447,32 @@ public class ArchetypeCommands {
       }
    }
    
+   public static int toggleOxidationBar(CommandContext<CommandSourceStack> context){
+      try{
+         CommandSourceStack source = context.getSource();
+         if(!Permissions.check(source, MOD_ID + ".toggleoxidationbar", PermissionLevel.ALL)){
+            source.sendFailure(Component.translatable("command.ancestralarchetypes.no_permission").withStyle(ChatFormatting.RED));
+            return -1;
+         }
+         if(!source.isPlayer() || source.getPlayer() == null){
+            source.sendFailure(Component.translatable("command.ancestralarchetypes.not_player_error"));
+            return -1;
+         }
+
+         ServerPlayer player = context.getSource().getPlayerOrException();
+         PlayerArchetypeData profile = profile(player);
+
+         boolean showBar = !profile.showOxidationBar();
+         profile.setShowOxidationBar(showBar);
+         source.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.oxidation_bar", Boolean.toString(showBar)), false);
+         logCommandSuccess(context);
+         return 1;
+      }catch(Exception e){
+         log(2, e.toString());
+         return -1;
+      }
+   }
+
    public static int toggleReminders(CommandContext<CommandSourceStack> context){
       try{
          CommandSourceStack source = context.getSource();
