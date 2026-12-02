@@ -1,14 +1,20 @@
 package net.borisshoes.ancestralarchetypes.callbacks;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.ArgumentBuilder;
 import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
+import net.borisshoes.ancestralarchetypes.Archetype;
 import net.borisshoes.ancestralarchetypes.ArchetypeCommands;
 import net.borisshoes.ancestralarchetypes.SubArchetype;
 import net.borisshoes.borislib.utils.MinecraftUtils;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.ComponentArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.commands.arguments.item.ItemArgument;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.animal.equine.Markings;
 import net.minecraft.world.entity.animal.equine.Variant;
@@ -85,6 +91,94 @@ public class CommandRegisterCallback {
                   .then(argument("archetype_id", word()).suggests(ArchetypeCommands::getSubArchetypeSuggestions)
                         .then(argument("ability_id", word()).suggests((context, builder) -> ArchetypeCommands.getAbilitySuggestions(context, builder, getString(context, "archetype_id"), true, false))
                               .executes(context -> ArchetypeCommands.removeAbility(context, getString(context, "archetype_id"), getString(context, "ability_id"))))))
+            .then(literal("customClass").requires(Permissions.require(MOD_ID + ".customclass", PermissionLevel.GAMEMASTERS))
+                  .then(literal("create")
+                        .then(argument("class_id", word())
+                              .then(argument("name", ComponentArgument.textComponent(commandRegistryAccess))
+                                    .then(argument("color", string()).suggests(ArchetypeCommands::suggestColors)
+                                          .then(argument("item", ItemArgument.item(commandRegistryAccess)).executes(ctx -> ArchetypeCommands.createClass(ctx, false)))
+                                          .then(literal("hand").executes(ctx -> ArchetypeCommands.createClass(ctx, true)))))))
+                  .then(literal("modify")
+                        .then(argument("class_id", word()).suggests((ctx, builder) -> ArchetypeCommands.suggestClasses(builder, archetype -> true))
+                              .then(literal("name").then(argument("name", ComponentArgument.textComponent(commandRegistryAccess))
+                                    .executes(ctx -> ArchetypeCommands.modifyClass(ctx, "name", archetype -> {
+                                       archetype.setName(ComponentArgument.getRawComponent(ctx, "name"));
+                                       return true;
+                                    }))))
+                              .then(literal("description").then(argument("description", ComponentArgument.textComponent(commandRegistryAccess))
+                                    .executes(ctx -> ArchetypeCommands.modifyClass(ctx, "description", archetype -> {
+                                       archetype.setDescription(ComponentArgument.getRawComponent(ctx, "description"));
+                                       return true;
+                                    }))))
+                              .then(literal("color").then(argument("color", string()).suggests(ArchetypeCommands::suggestColors)
+                                    .executes(ctx -> ArchetypeCommands.modifyClass(ctx, "color", archetype -> {
+                                       Integer color = ArchetypeCommands.parseColor(ctx);
+                                       if(color == null) return false;
+                                       archetype.setColor(color);
+                                       return true;
+                                    }))))
+                              .then(literal("item")
+                                    .then(argument("item", ItemArgument.item(commandRegistryAccess)).executes(ctx -> ArchetypeCommands.modifyClassItem(ctx, false)))
+                                    .then(literal("hand").executes(ctx -> ArchetypeCommands.modifyClassItem(ctx, true))))))
+                  .then(literal("delete")
+                        .then(argument("class_id", word()).suggests((ctx, builder) -> ArchetypeCommands.suggestClasses(builder, archetype -> !archetype.isBuiltIn()))
+                              .executes(ArchetypeCommands::deleteClass)))
+                  .then(literal("reset")
+                        .then(argument("class_id", word()).suggests((ctx, builder) -> ArchetypeCommands.suggestClasses(builder, Archetype::isBuiltIn))
+                              .executes(ArchetypeCommands::resetClass))))
+            .then(literal("customArchetype").requires(Permissions.require(MOD_ID + ".customarchetype", PermissionLevel.GAMEMASTERS))
+                  .then(literal("create")
+                        .then(argument("archetype_id", word())
+                              .then(argument("name", ComponentArgument.textComponent(commandRegistryAccess))
+                                    .then(argument("class_id", word()).suggests((ctx, builder) -> ArchetypeCommands.suggestClasses(builder, archetype -> true))
+                                          .then(argument("color", string()).suggests(ArchetypeCommands::suggestColors)
+                                                .then(withEntityType(argument("item", ItemArgument.item(commandRegistryAccess)), commandRegistryAccess, false))
+                                                .then(withEntityType(literal("hand"), commandRegistryAccess, true)))))))
+                  .then(literal("modify")
+                        .then(argument("archetype_id", word()).suggests((ctx, builder) -> ArchetypeCommands.getSubArchetypeSuggestions(builder, sub -> true, false))
+                              .then(literal("name").then(argument("name", ComponentArgument.textComponent(commandRegistryAccess))
+                                    .executes(ctx -> ArchetypeCommands.modifyArchetype(ctx, "name", sub -> {
+                                       sub.setName(ComponentArgument.getRawComponent(ctx, "name"));
+                                       return true;
+                                    }))))
+                              .then(literal("description").then(argument("description", ComponentArgument.textComponent(commandRegistryAccess))
+                                    .executes(ctx -> ArchetypeCommands.modifyArchetype(ctx, "description", sub -> {
+                                       sub.setDescription(ComponentArgument.getRawComponent(ctx, "description"));
+                                       return true;
+                                    }))))
+                              .then(literal("color").then(argument("color", string()).suggests(ArchetypeCommands::suggestColors)
+                                    .executes(ctx -> ArchetypeCommands.modifyArchetype(ctx, "color", sub -> {
+                                       Integer color = ArchetypeCommands.parseColor(ctx);
+                                       if(color == null) return false;
+                                       sub.setColor(color);
+                                       return true;
+                                    }))))
+                              .then(literal("item")
+                                    .then(argument("item", ItemArgument.item(commandRegistryAccess)).executes(ctx -> ArchetypeCommands.modifyArchetypeItem(ctx, false)))
+                                    .then(literal("hand").executes(ctx -> ArchetypeCommands.modifyArchetypeItem(ctx, true))))
+                              .then(literal("class").then(argument("class_id", word()).suggests((ctx, builder) -> ArchetypeCommands.suggestClasses(builder, archetype -> true))
+                                    .executes(ctx -> ArchetypeCommands.modifyArchetype(ctx, "class", sub -> {
+                                       Archetype archetype = ArchetypeCommands.findClass(ctx.getSource(), getString(ctx, "class_id"));
+                                       if(archetype == null) return false;
+                                       sub.setArchetype(archetype);
+                                       return true;
+                                    }))))
+                              .then(literal("entityType")
+                                    .then(argument("entity_type", ResourceArgument.resource(commandRegistryAccess, Registries.ENTITY_TYPE))
+                                          .executes(ctx -> ArchetypeCommands.modifyArchetype(ctx, "entity_type", sub -> {
+                                             sub.setEntityType(ResourceArgument.getResource(ctx, "entity_type", Registries.ENTITY_TYPE).value());
+                                             return true;
+                                          })))
+                                    .then(literal("none").executes(ctx -> ArchetypeCommands.modifyArchetype(ctx, "entity_type", sub -> {
+                                       sub.setEntityType(null);
+                                       return true;
+                                    }))))))
+                  .then(literal("delete")
+                        .then(argument("archetype_id", word()).suggests((ctx, builder) -> ArchetypeCommands.getSubArchetypeSuggestions(builder, sub -> !sub.isBuiltIn(), false))
+                              .executes(ArchetypeCommands::deleteArchetype)))
+                  .then(literal("reset")
+                        .then(argument("archetype_id", word()).suggests((ctx, builder) -> ArchetypeCommands.getSubArchetypeSuggestions(builder, SubArchetype::isBuiltIn, false))
+                              .executes(ArchetypeCommands::resetArchetype))))
       );
       
       dispatcher.register(AncestralArchetypes.CONFIG.generateCommand("archetypes", "config"));
@@ -110,5 +204,11 @@ public class CommandRegisterCallback {
                .then(literal("test").requires(Permissions.require(MOD_ID + ".test", PermissionLevel.GAMEMASTERS)).executes(ArchetypeCommands::test))
          );
       }
+   }
+   
+   private static <T extends ArgumentBuilder<CommandSourceStack, T>> T withEntityType(T node, CommandBuildContext context, boolean hand){
+      return node.executes(ctx -> ArchetypeCommands.createArchetype(ctx, hand, null))
+            .then(argument("entity_type", ResourceArgument.resource(context, Registries.ENTITY_TYPE))
+                  .executes(ctx -> ArchetypeCommands.createArchetype(ctx, hand, ResourceArgument.getResource(ctx, "entity_type", Registries.ENTITY_TYPE).value())));
    }
 }

@@ -1,12 +1,17 @@
 package net.borisshoes.ancestralarchetypes;
 
+import net.borisshoes.borislib.config.ConfigValue;
+
 import java.util.*;
+import java.util.regex.Pattern;
 
 public final class ArchetypeLookup {
 
    private static final Map<String, Archetype> ARCHETYPES = new LinkedHashMap<>();
    private static final Map<String, SubArchetype> SUBARCHETYPES = new LinkedHashMap<>();
    private static volatile int generation = 0;
+   private static final Pattern ID_PATTERN = Pattern.compile("[a-z0-9_]{1,32}");
+   private static final Set<String> RESERVED_IDS = Set.of("all", "none", "reset", "resetall", "hand");
 
    private ArchetypeLookup(){}
    
@@ -50,6 +55,15 @@ public final class ArchetypeLookup {
       SUBARCHETYPES.remove(subArchetype.getId());
       invalidate();
       return true;
+   }
+   
+   public static String idError(String id){
+      if(!ID_PATTERN.matcher(id).matches()) return "command.ancestralarchetypes.id_invalid";
+      if(RESERVED_IDS.contains(id)) return "command.ancestralarchetypes.id_reserved";
+      for(Object value : AncestralArchetypes.CONFIG.values){
+         if(((ConfigValue<?>) value).getName().equalsIgnoreCase(id)) return "command.ancestralarchetypes.id_reserved";
+      }
+      return null;
    }
    
    public static void resetToDefaults(){

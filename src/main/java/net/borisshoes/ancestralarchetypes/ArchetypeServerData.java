@@ -74,12 +74,7 @@ public class ArchetypeServerData implements StorableData {
       }
       tag.put("data", encode(ops(BorisLib.SERVER)));
    }
-
-   // Lifecycle
-
-   /**
-    * Resets the lookup to its defaults and applies this world's saved data. Runs when the server starts.
-    */
+   
    public static void load(MinecraftServer server){
       ArchetypeServerData data = DataAccess.getGlobal(KEY);
       ArchetypeLookup.resetToDefaults();
@@ -98,8 +93,6 @@ public class ArchetypeServerData implements StorableData {
          pushUpdateToPlayers(server, subArchetype);
       }
    }
-
-   // Mutations
 
    public static boolean addAbility(MinecraftServer server, SubArchetype subArchetype, ArchetypeAbility ability){
       boolean changed = subArchetype.addAbility(ability);
@@ -143,23 +136,60 @@ public class ArchetypeServerData implements StorableData {
       return changed;
    }
    
+   public static boolean createClass(Archetype archetype){
+      if(!ArchetypeLookup.addCustom(archetype)) return false;
+      DataAccess.markGlobalDirty();
+      return true;
+   }
+   
+   public static boolean createArchetype(SubArchetype subArchetype){
+      if(!ArchetypeLookup.addCustom(subArchetype)) return false;
+      DataAccess.markGlobalDirty();
+      return true;
+   }
+   
+   public static boolean deleteClass(Archetype archetype){
+      if(!ArchetypeLookup.subArchetypesOf(archetype).isEmpty()) return false;
+      if(!ArchetypeLookup.removeCustom(archetype)) return false;
+      DataAccess.markGlobalDirty();
+      return true;
+   }
+   
+   public static int deleteArchetype(MinecraftServer server, SubArchetype subArchetype){
+      int reverted = revokeFromPlayers(server, subArchetype);
+      if(!ArchetypeLookup.removeCustom(subArchetype)) return -1;
+      DataAccess.markGlobalDirty();
+      return reverted;
+   }
+   
+   public static void edited(){
+      DataAccess.markGlobalDirty();
+      ArchetypeLookup.invalidate();
+   }
+   
+   public static void resetToDefaults(MinecraftServer server, SubArchetype subArchetype){
+      boolean enabled = subArchetype.isEnabled();
+      subArchetype.resetToDefaults();
+      subArchetype.setEnabled(enabled);
+      changed(server, subArchetype);
+   }
+   
+   public static void resetToDefaults(MinecraftServer server, Archetype archetype){
+      archetype.resetToDefaults();
+      changed(server, archetype);
+   }
+   
    public static void resetAbilities(MinecraftServer server, SubArchetype subArchetype){
       subArchetype.resetAbilities();
       changed(server, subArchetype);
    }
-
-   /**
-    * Call after editing an archetype: saves the change and refreshes the players who have it.
-    */
+   
    public static void changed(MinecraftServer server, SubArchetype subArchetype){
       DataAccess.markGlobalDirty();
       ArchetypeLookup.invalidate();
       pushUpdateToPlayers(server, subArchetype);
    }
-
-   /**
-    * Call after editing a class: saves the change and refreshes the players in it.
-    */
+   
    public static void changed(MinecraftServer server, Archetype archetype){
       DataAccess.markGlobalDirty();
       ArchetypeLookup.invalidate();
@@ -175,9 +205,7 @@ public class ArchetypeServerData implements StorableData {
          data.changeArchetype(player, data.getSubArchetype(), true);
       }
    }
-
-   // Encoding
-
+   
    private static RegistryOps<Tag> ops(MinecraftServer server){
       return server.registryAccess().createSerializationContext(NbtOps.INSTANCE);
    }

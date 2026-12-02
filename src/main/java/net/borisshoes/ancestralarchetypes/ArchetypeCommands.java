@@ -11,12 +11,15 @@ import net.borisshoes.borislib.config.IConfigSetting;
 import net.borisshoes.borislib.datastorage.DataAccess;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.ComponentArgument;
+import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -24,15 +27,18 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.StringUtil;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.equine.Markings;
 import net.minecraft.world.entity.animal.equine.Variant;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 
+import static com.mojang.brigadier.arguments.StringArgumentType.getString;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.*;
 
 public class ArchetypeCommands {
@@ -963,5 +969,230 @@ public class ArchetypeCommands {
          log(2, e.toString());
          return -1;
       }
+   }
+   
+   private static final List<String> COLOR_NAMES = List.of("black", "dark_blue", "dark_green", "dark_aqua", "dark_red", "dark_purple", "gold", "gray", "dark_gray", "blue", "green", "aqua", "red", "light_purple", "yellow", "white");
+
+   @FunctionalInterface
+   public interface Edit<T> {
+      boolean apply(T target) throws CommandSyntaxException;
+   }
+   
+   public static CompletableFuture<Suggestions> suggestClasses(SuggestionsBuilder builder, Predicate<Archetype> filter){
+      String start = builder.getRemaining().toLowerCase(Locale.ROOT);
+      ArchetypeLookup.archetypes().stream().filter(filter).map(Archetype::id).filter(id -> id.startsWith(start)).forEach(builder::suggest);
+      return builder.buildFuture();
+   }
+
+   public static CompletableFuture<Suggestions> suggestColors(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder){
+      String start = builder.getRemaining().toLowerCase(Locale.ROOT);
+      COLOR_NAMES.stream().filter(name -> name.startsWith(start)).forEach(builder::suggest);
+      return builder.buildFuture();
+   }
+
+   // Accepts #RRGGBB, RRGGBB or a chat color name such as gold
+   public static Integer parseColor(CommandContext<CommandSourceStack> context){
+      String input = getString(context, "color").trim();
+      String normalized = input.matches("[0-9a-fA-F]{6}") ? "#" + input : input;
+      Optional<TextColor> color = TextColor.parseColor(normalized.toLowerCase(Locale.ROOT)).result();
+      if(color.isEmpty()){
+         context.getSource().sendFailure(Component.translatable("command.ancestralarchetypes.invalid_color", input));
+         return null;
+      }
+      return color.get().getValue();
+   }
+
+   private static ItemStackTemplate displayItem(CommandContext<CommandSourceStack> context, boolean hand) throws CommandSyntaxException{
+      ItemStack stack = hand ? context.getSource().getPlayerOrException().getMainHandItem() : ItemArgument.getItem(context, "item").createItemStack(1);
+      if(stack.isEmpty()){
+         context.getSource().sendFailure(Component.translatable("command.ancestralarchetypes.invalid_display_item"));
+         return null;
+      }
+      return ItemStackTemplate.fromNonEmptyStack(stack.copyWithCount(1));
+   }
+
+   private static boolean checkNewId(CommandSourceStack source, String id){
+      String error = ArchetypeLookup.idError(id);
+      if(error != null) source.sendFailure(Component.translatable(error, id));
+      return error == null;
+   }
+
+   public static Archetype findClass(CommandSourceStack source, String classId){
+      Archetype archetype = ArchetypeLookup.getArchetype(classId);
+      if(archetype == null) source.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_class", classId));
+      return archetype;
+   }
+
+   private static SubArchetype findArchetype(CommandSourceStack source, String archetypeId){
+      SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
+      if(subArchetype == null) source.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_archetype", archetypeId));
+      return subArchetype;
+   }
+
+   private static MutableComponent field(String field){
+      return Component.translatable("text.ancestralarchetypes.field." + field);
+   }
+
+   public static int createClass(CommandContext<CommandSourceStack> context, boolean hand) throws CommandSyntaxException{
+      CommandSourceStack source = context.getSource();
+      String id = getString(context, "class_id");
+      if(!checkNewId(source, id)) return 0;
+      if(ArchetypeLookup.getArchetype(id) != null){
+         source.sendFailure(Component.translatable("command.ancestralarchetypes.class_exists", id));
+         return 0;
+      }
+      Integer color = parseColor(context);
+      if(color == null) return 0;
+      ItemStackTemplate item = displayItem(context, hand);
+      if(item == null) return 0;
+
+      Archetype archetype = new Archetype(id, false, ComponentArgument.getRawComponent(context, "name"), Component.empty(), item, color);
+      if(!ArchetypeServerData.createClass(archetype)){
+         source.sendFailure(Component.translatable("command.ancestralarchetypes.class_exists", id));
+         return 0;
+      }
+      source.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.class_created", archetype.getName().withColor(archetype.color()), id).withStyle(ChatFormatting.AQUA), true);
+      logCommandSuccess(context);
+      return 1;
+   }
+
+   public static int modifyClass(CommandContext<CommandSourceStack> context, String fieldName, Edit<Archetype> edit) throws CommandSyntaxException{
+      CommandSourceStack source = context.getSource();
+      Archetype archetype = findClass(source, getString(context, "class_id"));
+      if(archetype == null || !edit.apply(archetype)) return 0;
+      ArchetypeServerData.edited();
+      source.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.class_modified", field(fieldName), archetype.getName().withColor(archetype.color())).withStyle(ChatFormatting.AQUA), true);
+      logCommandSuccess(context);
+      return 1;
+   }
+
+   public static int modifyClassItem(CommandContext<CommandSourceStack> context, boolean hand) throws CommandSyntaxException{
+      ItemStackTemplate item = displayItem(context, hand);
+      if(item == null) return 0;
+      return modifyClass(context, "display_item", archetype -> {
+         archetype.setDisplayItem(item);
+         return true;
+      });
+   }
+
+   public static int deleteClass(CommandContext<CommandSourceStack> context){
+      CommandSourceStack source = context.getSource();
+      Archetype archetype = findClass(source, getString(context, "class_id"));
+      if(archetype == null) return 0;
+      MutableComponent name = archetype.getName().withColor(archetype.color());
+      if(archetype.isBuiltIn()){
+         source.sendFailure(Component.translatable("command.ancestralarchetypes.class_builtin_delete", name));
+         return 0;
+      }
+      List<SubArchetype> members = ArchetypeLookup.subArchetypesOf(archetype);
+      if(!members.isEmpty()){
+         source.sendFailure(Component.translatable("command.ancestralarchetypes.class_not_empty", name,
+               ComponentUtils.formatList(members, sub -> Component.literal(sub.getId()))));
+         return 0;
+      }
+      if(!ArchetypeServerData.deleteClass(archetype)) return 0;
+      source.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.class_deleted", name).withStyle(ChatFormatting.AQUA), true);
+      logCommandSuccess(context);
+      return 1;
+   }
+
+   public static int resetClass(CommandContext<CommandSourceStack> context){
+      CommandSourceStack source = context.getSource();
+      Archetype archetype = findClass(source, getString(context, "class_id"));
+      if(archetype == null) return 0;
+      if(!archetype.isBuiltIn()){
+         source.sendFailure(Component.translatable("command.ancestralarchetypes.class_custom_reset", archetype.getName()));
+         return 0;
+      }
+      if(!archetype.isModified()){
+         source.sendFailure(Component.translatable("command.ancestralarchetypes.nothing_to_reset", archetype.getName()));
+         return 0;
+      }
+      ArchetypeServerData.resetToDefaults(source.getServer(), archetype);
+      source.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.class_reset", archetype.getName().withColor(archetype.color())).withStyle(ChatFormatting.AQUA), true);
+      logCommandSuccess(context);
+      return 1;
+   }
+
+   // Archetypes
+
+   public static int createArchetype(CommandContext<CommandSourceStack> context, boolean hand, EntityType<?> entityType) throws CommandSyntaxException{
+      CommandSourceStack source = context.getSource();
+      String id = getString(context, "archetype_id");
+      if(!checkNewId(source, id)) return 0;
+      if(ArchetypeLookup.getSubArchetype(id) != null){
+         source.sendFailure(Component.translatable("command.ancestralarchetypes.archetype_exists", id));
+         return 0;
+      }
+      Archetype archetype = findClass(source, getString(context, "class_id"));
+      if(archetype == null) return 0;
+      Integer color = parseColor(context);
+      if(color == null) return 0;
+      ItemStackTemplate item = displayItem(context, hand);
+      if(item == null) return 0;
+
+      SubArchetype subArchetype = new SubArchetype(id, false, ComponentArgument.getRawComponent(context, "name"), Component.empty(),
+            entityType, item, color, archetype, List.of());
+      if(!ArchetypeServerData.createArchetype(subArchetype)){
+         source.sendFailure(Component.translatable("command.ancestralarchetypes.archetype_exists", id));
+         return 0;
+      }
+      source.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.archetype_created",
+            subArchetype.getName().withColor(subArchetype.getColor()), archetype.getName().withColor(archetype.color()), id).withStyle(ChatFormatting.AQUA), true);
+      logCommandSuccess(context);
+      return 1;
+   }
+
+   public static int modifyArchetype(CommandContext<CommandSourceStack> context, String fieldName, Edit<SubArchetype> edit) throws CommandSyntaxException{
+      CommandSourceStack source = context.getSource();
+      SubArchetype subArchetype = findArchetype(source, getString(context, "archetype_id"));
+      if(subArchetype == null || !edit.apply(subArchetype)) return 0;
+      ArchetypeServerData.edited();
+      source.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.archetype_modified", field(fieldName), subArchetype.getName().withColor(subArchetype.getColor())).withStyle(ChatFormatting.AQUA), true);
+      logCommandSuccess(context);
+      return 1;
+   }
+
+   public static int modifyArchetypeItem(CommandContext<CommandSourceStack> context, boolean hand) throws CommandSyntaxException{
+      ItemStackTemplate item = displayItem(context, hand);
+      if(item == null) return 0;
+      return modifyArchetype(context, "display_item", sub -> {
+         sub.setDisplayItem(item);
+         return true;
+      });
+   }
+
+   public static int deleteArchetype(CommandContext<CommandSourceStack> context){
+      CommandSourceStack source = context.getSource();
+      SubArchetype subArchetype = findArchetype(source, getString(context, "archetype_id"));
+      if(subArchetype == null) return 0;
+      MutableComponent name = subArchetype.getName().withColor(subArchetype.getColor());
+      if(subArchetype.isBuiltIn()){
+         source.sendFailure(Component.translatable("command.ancestralarchetypes.archetype_builtin_delete", name));
+         return 0;
+      }
+      int reverted = ArchetypeServerData.deleteArchetype(source.getServer(), subArchetype);
+      if(reverted < 0) return 0;
+      source.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.archetype_deleted", name, reverted).withStyle(ChatFormatting.AQUA), true);
+      logCommandSuccess(context);
+      return 1;
+   }
+
+   public static int resetArchetype(CommandContext<CommandSourceStack> context){
+      CommandSourceStack source = context.getSource();
+      SubArchetype subArchetype = findArchetype(source, getString(context, "archetype_id"));
+      if(subArchetype == null) return 0;
+      if(!subArchetype.isBuiltIn()){
+         source.sendFailure(Component.translatable("command.ancestralarchetypes.archetype_custom_reset", subArchetype.getName()));
+         return 0;
+      }
+      if(!subArchetype.hasEdits()){
+         source.sendFailure(Component.translatable("command.ancestralarchetypes.nothing_to_reset", subArchetype.getName()));
+         return 0;
+      }
+      ArchetypeServerData.resetToDefaults(source.getServer(), subArchetype);
+      source.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.archetype_reset", subArchetype.getName().withColor(subArchetype.getColor())).withStyle(ChatFormatting.AQUA), true);
+      logCommandSuccess(context);
+      return 1;
    }
 }

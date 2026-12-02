@@ -210,7 +210,11 @@ public class SubArchetype {
    }
 
    public boolean isModified(){
-      return name != null || description != null || displayItem != null || color != null || parent != null || entityTypeOverridden || !abilities.equals(defaultAbilities) || !enabled || !configs.isEmpty();
+      return hasEdits() || !enabled;
+   }
+   
+   public boolean hasEdits(){
+      return name != null || description != null || displayItem != null || color != null || parent != null || entityTypeOverridden || !abilities.equals(defaultAbilities) || !configs.isEmpty();
    }
 
    public void resetToDefaults(){

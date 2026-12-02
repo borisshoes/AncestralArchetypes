@@ -444,6 +444,16 @@ Ability configs can also be set for a single Archetype, leaving every other Arch
 
 Only configs that belong to an ability can be overridden; server-wide settings such as `archetypeChangeCooldown` can't.
 
+### Custom Classes and Archetypes
+Admins can add their own classes and Archetypes, and edit the built-in ones:
+* `/archetypes customClass create <id> <name> <color> <item|hand>` creates a class.
+* `/archetypes customArchetype create <id> <name> <class> <color> <item|hand> [entity_type]` creates an Archetype with no abilities. Add them with `/archetypes addArchetypeAbility`.
+* `/archetypes customClass modify <class> name|description|color|item <value>` and `/archetypes customArchetype modify <subarchetype> name|description|color|item|class|entityType <value>` edit any class or Archetype, built-in ones included.
+* `/archetypes customClass delete <class>` and `/archetypes customArchetype delete <subarchetype>` remove custom entries. A class can only be deleted once it has no Archetypes, and deleting an Archetype reverts its players to human with a refunded change, like disabling it.
+* `/archetypes customClass reset <class>` and `/archetypes customArchetype reset <subarchetype>` undo every edit to a built-in entry (an Archetype keeps its enabled state).
+
+Ids use 1 to 32 lowercase letters, numbers and underscores. Names and descriptions are text components, so `"Fire Toad"` gives a plain name and `{translate:"myserver.archetype.fire_toad"}` uses a translation key from your own resource pack. Colors can be a hex code (`"#ff8800"` or `ff8800`) or a chat color name like `gold`. Items use the same format as `/give`, or `hand` for the item you're holding. The entity type is optional: while `ignoredByMobType` is on, mobs of that type mostly ignore the Archetype. Use `none` to clear it.
+
 ### Variant Abilities
 There are a few variants of abilities that are not used by any Archetype by default, but can be added with the commands above. These are:
 * `Short-Legged` Reduces player step height by 0.5 blocks.
@@ -481,6 +491,8 @@ There are a few variants of abilities that are not used by any Archetype by defa
 * `/archetypes enableArchetype <subarchetype>` Re-enables a disabled Archetype.
 * `/archetypes config <subarchetype> [config] [value|reset]` Lists, gets, sets or removes an Archetype's ability config overrides.
 * `/archetypes resetArchetypeConfigs <subarchetype|all>` Removes every config override from an Archetype, or from all of them.
+* `/archetypes customClass create|modify|delete|reset ...` Creates, edits, deletes or resets a class. See [Custom Classes and Archetypes](#custom-classes-and-archetypes).
+* `/archetypes customArchetype create|modify|delete|reset ...` Creates, edits, deletes or resets an Archetype. See [Custom Classes and Archetypes](#custom-classes-and-archetypes).
 
 ## Admin Configuration Commands
 The following commands can be used to adjust configurable settings in the AncestralArchetypes.properties file without a server reboot. These commands can be suffixed with "get" or "set" followed by a value to get or set the current setting. Durations and cooldowns are in ticks (20 ticks = 1 second) unless stated otherwise.
