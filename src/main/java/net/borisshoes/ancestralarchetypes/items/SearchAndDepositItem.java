@@ -5,6 +5,7 @@ import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.attachment.ManualAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.BlockDisplayElement;
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.ancestralarchetypes.callbacks.ChestHighlightCallback;
@@ -71,7 +72,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 
 public class SearchAndDepositItem extends AbilityItem {
@@ -117,13 +117,13 @@ public class SearchAndDepositItem extends AbilityItem {
       boolean succeeded;
       int cooldown;
       if(player.isShiftKeyDown() && !searchStack.isEmpty() && !(searchStack.getItem() instanceof AbilityItem)){
-         double range = Mth.lerp(oxidation, CONFIG.getDouble(ArchetypeRegistry.SEARCH_RANGE), CONFIG.getDouble(ArchetypeRegistry.SEARCH_RANGE_OXIDIZED));
+         double range = Mth.lerp(oxidation, ArchetypeConfig.getDouble(player, ArchetypeRegistry.SEARCH_RANGE), ArchetypeConfig.getDouble(player, ArchetypeRegistry.SEARCH_RANGE_OXIDIZED));
          succeeded = search(serverWorld, player, searchStack, range);
-         cooldown = CONFIG.getInt(ArchetypeRegistry.SEARCH_COOLDOWN);
+         cooldown = ArchetypeConfig.getInt(player, ArchetypeRegistry.SEARCH_COOLDOWN);
       }else{
-         double range = Mth.lerp(oxidation, CONFIG.getDouble(ArchetypeRegistry.DEPOSIT_RANGE), CONFIG.getDouble(ArchetypeRegistry.DEPOSIT_RANGE_OXIDIZED));
-         succeeded = deposit(serverWorld, player, range, CONFIG.getInt(ArchetypeRegistry.DEPOSIT_MAX_ITEMS));
-         cooldown = CONFIG.getInt(ArchetypeRegistry.DEPOSIT_COOLDOWN);
+         double range = Mth.lerp(oxidation, ArchetypeConfig.getDouble(player, ArchetypeRegistry.DEPOSIT_RANGE), ArchetypeConfig.getDouble(player, ArchetypeRegistry.DEPOSIT_RANGE_OXIDIZED));
+         succeeded = deposit(serverWorld, player, range, ArchetypeConfig.getInt(player, ArchetypeRegistry.DEPOSIT_MAX_ITEMS));
+         cooldown = ArchetypeConfig.getInt(player, ArchetypeRegistry.DEPOSIT_COOLDOWN);
       }
       if(!succeeded){
          cooldown = FAIL_COOLDOWN;
@@ -143,7 +143,7 @@ public class SearchAndDepositItem extends AbilityItem {
       Vec3 origin = player.position();
 
       // Decided before anything moves, so a container that starts empty keeps taking any item for this whole deposit
-      Set<ContainerTarget> emptyTargets = CONFIG.getBoolean(ArchetypeRegistry.DEPOSIT_INTO_EMPTY_CONTAINERS)
+      Set<ContainerTarget> emptyTargets = ArchetypeConfig.getBoolean(player, ArchetypeRegistry.DEPOSIT_INTO_EMPTY_CONTAINERS)
             ? targets.stream().filter(target -> isEmpty(target.container())).collect(Collectors.toSet())
             : Set.of();
 

@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes.mixins;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.misc.EcholocationVibrationSystem;
 import net.minecraft.core.BlockPos;
@@ -14,7 +15,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 
 @Mixin(ServerLevel.class)
@@ -29,9 +29,8 @@ public class ServerLevelMixin {
    private BlockPos archetypes$stormChargedAttraction(BlockPos original){
       ServerLevel world = (ServerLevel) (Object) this;
 
-      double range = CONFIG.getDouble(ArchetypeRegistry.STORM_CHARGED_ATTRACTION_RANGE);
       ServerPlayer closest = null;
-      double closestDistance = range * range;
+      double closestDistance = Double.MAX_VALUE;
       for(ServerPlayer player : world.players()){
          if(!player.isAlive() || player.isSpectator()) continue;
          if(!profile(player).hasAbility(ArchetypeRegistry.STORM_CHARGED)) continue;
@@ -40,6 +39,8 @@ public class ServerLevelMixin {
          double dx = player.getX() - original.getX();
          double dz = player.getZ() - original.getZ();
          double distance = dx * dx + dz * dz;
+         double range = ArchetypeConfig.getDouble(player, ArchetypeRegistry.STORM_CHARGED_ATTRACTION_RANGE);
+         if(distance > range * range) continue;
          if(distance <= closestDistance){
             closest = player;
             closestDistance = distance;

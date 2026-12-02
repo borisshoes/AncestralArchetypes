@@ -2,6 +2,7 @@ package net.borisshoes.ancestralarchetypes.items;
 
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.ancestralarchetypes.misc.ArchetypeUtils;
@@ -70,7 +71,7 @@ public class TongueItem extends AbilityItem {
          return InteractionResult.PASS;
       }
       
-      double baseLength = AncestralArchetypes.CONFIG.getDouble(ArchetypeRegistry.TONGUE_RANGE);
+      double baseLength = ArchetypeConfig.getDouble(player, ArchetypeRegistry.TONGUE_RANGE);
       Vec3 playerPos = player.getEyePosition();
       Vec3 view = player.getForward();
       MinecraftUtils.LasercastResult result = MinecraftUtils.lasercast(world, playerPos, view, baseLength, true, user);
@@ -91,7 +92,7 @@ public class TongueItem extends AbilityItem {
                   targetPlayer.connection.send(new ClientboundSetEntityMotionPacket(targetPlayer));
             }));
             
-            float damage = AncestralArchetypes.CONFIG.getFloat(ArchetypeRegistry.TONGUE_DAMAGE);
+            float damage = ArchetypeConfig.getFloat(player, ArchetypeRegistry.TONGUE_DAMAGE);
             livingHit.hurtServer(player.level(), world.damageSources().playerAttack(player), damage);
             
             if(profile.hasAbility(ArchetypeRegistry.BIOME_ADAPTIVE)){
@@ -104,19 +105,19 @@ public class TongueItem extends AbilityItem {
                if(biome.is(BiomeTags.SPAWNS_COLD_VARIANT_FROGS)){
                   conditionType = Conditions.TORPOR;
                   nameKey = "tongue_frigid";
-                  value = AncestralArchetypes.CONFIG.getFloat(ArchetypeRegistry.BIOME_ADAPTIVE_COLD_SLOWNESS_AMPLIFIER);
-                  duration = AncestralArchetypes.CONFIG.getInt(ArchetypeRegistry.BIOME_ADAPTIVE_COLD_SLOWNESS_DURATION);
+                  value = ArchetypeConfig.getFloat(player, ArchetypeRegistry.BIOME_ADAPTIVE_COLD_SLOWNESS_AMPLIFIER);
+                  duration = ArchetypeConfig.getInt(player, ArchetypeRegistry.BIOME_ADAPTIVE_COLD_SLOWNESS_DURATION);
                }else if(biome.is(BiomeTags.SPAWNS_WARM_VARIANT_FROGS)){
                   conditionType = Conditions.VULNERABILITY;
                   nameKey = "tongue_barbed";
                   operation = AttributeModifier.Operation.ADD_VALUE;
-                  value = AncestralArchetypes.CONFIG.getFloat(ArchetypeRegistry.BIOME_ADAPTIVE_HOT_VULNERABILITY);
-                  duration = AncestralArchetypes.CONFIG.getInt(ArchetypeRegistry.BIOME_ADAPTIVE_HOT_VULNERABILITY_DURATION);
+                  value = ArchetypeConfig.getFloat(player, ArchetypeRegistry.BIOME_ADAPTIVE_HOT_VULNERABILITY);
+                  duration = ArchetypeConfig.getInt(player, ArchetypeRegistry.BIOME_ADAPTIVE_HOT_VULNERABILITY_DURATION);
                }else{
                   conditionType = Conditions.FEEBLE;
                   nameKey = "tongue_enfeebling";
-                  value = AncestralArchetypes.CONFIG.getFloat(ArchetypeRegistry.BIOME_ADAPTIVE_TEMPERATE_FEEBLE);
-                  duration = AncestralArchetypes.CONFIG.getInt(ArchetypeRegistry.BIOME_ADAPTIVE_TEMPERATE_FEEBLE_DURATION);
+                  value = ArchetypeConfig.getFloat(player, ArchetypeRegistry.BIOME_ADAPTIVE_TEMPERATE_FEEBLE);
+                  duration = ArchetypeConfig.getInt(player, ArchetypeRegistry.BIOME_ADAPTIVE_TEMPERATE_FEEBLE_DURATION);
                }
                
                if(duration > 0){
@@ -157,7 +158,7 @@ public class TongueItem extends AbilityItem {
       // Spawn the tongue animation visible to all nearby players
       TongueAnimation.spawn(player, animationTarget, hitEntity, baseLength);
       
-      int cooldown = CONFIG.getInt(ArchetypeRegistry.TONGUE_COOLDOWN);
+      int cooldown = ArchetypeConfig.getInt(player, ArchetypeRegistry.TONGUE_COOLDOWN);
       profile(player).setAbilityCooldown(this.ability, found ? cooldown : cooldown / 2);
       SoundUtils.playSound(player.level(), player.blockPosition(), SoundEvents.INK_SAC_USE, SoundSource.PLAYERS, 1f, 1.5f);
       player.connection.send(new ClientboundContainerSetSlotPacket(player.inventoryMenu.containerId, player.inventoryMenu.incrementStateId(), player.getUsedItemHand() == InteractionHand.MAIN_HAND ? 36 + player.getInventory().getSelectedSlot() : 45, player.getItemInHand(hand)));

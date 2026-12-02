@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes;
 
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import me.lucko.fabric.api.permissions.v0.Permissions;
@@ -14,6 +15,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
@@ -185,12 +187,8 @@ public class ArchetypeCommands {
          for(ArchetypeAbility ability : subArchetype.getActualAbilities()){
             feedback.append(ability.getName().withStyle(ChatFormatting.DARK_AQUA)).append(Component.literal("\n"));
             for(IConfigSetting<?> config : ability.reliantConfigs()){
-               MutableComponent text = CONFIG.values.stream()
-                     .filter(confVal -> confVal.getName().equals(config.getName()))
-                     .map(confVal -> MutableComponent.create(
-                           new TranslatableContents(ConfigValue.getTranslation(confVal.getName(), MOD_ID, "getter_setter"), null, new String[]{String.valueOf(confVal.getValueString())}
-                           )))
-                     .findFirst().orElse(Component.empty());
+               MutableComponent text = MutableComponent.create(new TranslatableContents(ConfigValue.getTranslation(config.getName(), MOD_ID, "getter_setter"), null,
+                     new String[]{ArchetypeConfig.format(ArchetypeConfig.get(subArchetype, config))}));
                feedback.append(Component.translatable("text.ancestralarchetypes.list_item", text).withStyle(ChatFormatting.DARK_GREEN)).append(Component.literal("\n"));
             }
          }
@@ -801,6 +799,166 @@ public class ArchetypeCommands {
             src.sendFailure(Component.translatable("command.ancestralarchetypes.remove_ability_fail", abilityName, subName));
             return 0;
          }
+      }catch(Exception e){
+         log(2, e.toString());
+         return -1;
+      }
+   }
+
+   public static CompletableFuture<Suggestions> getArchetypeConfigSuggestions(SuggestionsBuilder builder, String archetypeId){
+      String start = builder.getRemaining().toLowerCase(Locale.ROOT);
+      SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
+      Set<String> names = new TreeSet<>();
+      if(subArchetype != null){
+         subArchetype.getRawAbilities().forEach(ability -> Arrays.stream(ability.reliantConfigs()).forEach(setting -> names.add(setting.getName())));
+         names.addAll(subArchetype.getAdminConfigs().keySet());
+         names.addAll(subArchetype.getDefaultConfigs().keySet());
+      }
+      if(names.isEmpty()) names.addAll(ArchetypeConfig.overridableSettings().keySet());
+      names.stream().filter(name -> name.toLowerCase(Locale.ROOT).startsWith(start)).forEach(builder::suggest);
+      return builder.buildFuture();
+   }
+
+   public static CompletableFuture<Suggestions> getArchetypeConfigValueSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder, String configName){
+      if("reset".startsWith(builder.getRemaining().toLowerCase(Locale.ROOT))) builder.suggest("reset");
+      IConfigSetting<?> setting = ArchetypeConfig.getOverridable(configName);
+      if(setting == null) return builder.buildFuture();
+      return setting.makeConfigValue().getSuggestions(context, builder);
+   }
+
+   private static IConfigSetting<?> findArchetypeConfig(CommandSourceStack src, String configName){
+      IConfigSetting<?> setting = ArchetypeConfig.getOverridable(configName);
+      if(setting == null){
+         boolean global = CONFIG.getValue(configName) != null;
+         src.sendFailure(Component.translatable(global ? "command.ancestralarchetypes.config_not_per_archetype" : "command.ancestralarchetypes.invalid_config", configName));
+      }
+      return setting;
+   }
+
+   private static MutableComponent archetypeConfigLine(SubArchetype subArchetype, IConfigSetting<?> setting){
+      String name = setting.getName();
+      String source = subArchetype.getAdminConfigs().containsKey(name) ? "admin" : subArchetype.getDefaultConfigs().containsKey(name) ? "archetype_default" : "global";
+      return Component.translatable("command.ancestralarchetypes.archetype_config_value",
+            Component.literal(name).withStyle(ChatFormatting.AQUA),
+            subArchetype.getName(),
+            Component.literal(ArchetypeConfig.format(ArchetypeConfig.get(subArchetype, setting))).withStyle(ChatFormatting.GOLD),
+            Component.translatable("text.ancestralarchetypes.config_source." + source).withStyle(ChatFormatting.GRAY));
+   }
+
+   public static int getArchetypeConfigs(CommandContext<CommandSourceStack> context, String archetypeId){
+      try{
+         CommandSourceStack src = context.getSource();
+         SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
+         if(subArchetype == null){
+            src.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_archetype", archetypeId));
+            return 0;
+         }
+         Set<String> names = new TreeSet<>(subArchetype.getDefaultConfigs().keySet());
+         names.addAll(subArchetype.getAdminConfigs().keySet());
+         if(names.isEmpty()){
+            src.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.archetype_config_none", subArchetype.getName()), false);
+            return 0;
+         }
+         src.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.archetype_config_header", subArchetype.getName()), false);
+         for(String name : names){
+            IConfigSetting<?> setting = ArchetypeConfig.getOverridable(name);
+            if(setting != null) src.sendSuccess(() -> archetypeConfigLine(subArchetype, setting), false);
+         }
+         return names.size();
+      }catch(Exception e){
+         log(2, e.toString());
+         return -1;
+      }
+   }
+
+   public static int getArchetypeConfig(CommandContext<CommandSourceStack> context, String archetypeId, String configName){
+      try{
+         CommandSourceStack src = context.getSource();
+         SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
+         if(subArchetype == null){
+            src.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_archetype", archetypeId));
+            return 0;
+         }
+         IConfigSetting<?> setting = findArchetypeConfig(src, configName);
+         if(setting == null) return 0;
+         src.sendSuccess(() -> archetypeConfigLine(subArchetype, setting), false);
+         return 1;
+      }catch(Exception e){
+         log(2, e.toString());
+         return -1;
+      }
+   }
+
+   @SuppressWarnings({"unchecked", "rawtypes"})
+   public static int setArchetypeConfig(CommandContext<CommandSourceStack> context, String archetypeId, String configName, String input){
+      try{
+         CommandSourceStack src = context.getSource();
+         SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
+         if(subArchetype == null){
+            src.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_archetype", archetypeId));
+            return 0;
+         }
+         IConfigSetting<?> setting = findArchetypeConfig(src, configName);
+         if(setting == null) return 0;
+
+         if(input.equalsIgnoreCase("reset")){
+            if(!subArchetype.getAdminConfigs().containsKey(setting.getName())){
+               src.sendFailure(Component.translatable("command.ancestralarchetypes.archetype_config_not_set", subArchetype.getName(), setting.getName()));
+               return 0;
+            }
+            ArchetypeServerData.setConfig(subArchetype, setting, null);
+            src.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.archetype_config_reset").withStyle(ChatFormatting.AQUA).append(" ").append(archetypeConfigLine(subArchetype, setting)), true);
+            logCommandSuccess(context);
+            return 1;
+         }
+
+         Object value;
+         try{
+            value = ArchetypeConfig.parse(setting, input);
+         }catch(CommandSyntaxException e){
+            src.sendFailure(ComponentUtils.fromMessage(e.getRawMessage()));
+            return 0;
+         }catch(IllegalArgumentException e){
+            src.sendFailure(Component.translatable("command.ancestralarchetypes.config_invalid_value", input, setting.getName()));
+            return 0;
+         }
+         if(!((ConfigValue) setting.makeConfigValue()).validate(value, context)) return 0;
+         ArchetypeServerData.setConfig(subArchetype, setting, value);
+         src.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.archetype_config_set").withStyle(ChatFormatting.AQUA).append(" ").append(archetypeConfigLine(subArchetype, setting)), true);
+         logCommandSuccess(context);
+         return 1;
+      }catch(Exception e){
+         log(2, e.toString());
+         return -1;
+      }
+   }
+
+   public static int resetArchetypeConfigs(CommandContext<CommandSourceStack> context, String archetypeId){
+      try{
+         CommandSourceStack src = context.getSource();
+         if(archetypeId.equalsIgnoreCase("all")){
+            int count = 0;
+            for(SubArchetype subArchetype : ArchetypeLookup.subArchetypes()){
+               if(ArchetypeServerData.resetConfigs(subArchetype)) count++;
+            }
+            int finalCount = count;
+            src.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.archetype_configs_reset_all", finalCount).withStyle(ChatFormatting.AQUA), true);
+            logCommandSuccess(context);
+            return count;
+         }
+         SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
+         if(subArchetype == null){
+            src.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_archetype", archetypeId));
+            return 0;
+         }
+         int count = subArchetype.getAdminConfigs().size();
+         if(!ArchetypeServerData.resetConfigs(subArchetype)){
+            src.sendFailure(Component.translatable("command.ancestralarchetypes.archetype_configs_reset_none", subArchetype.getName()));
+            return 0;
+         }
+         src.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.archetype_configs_reset", count, subArchetype.getName()).withStyle(ChatFormatting.AQUA), true);
+         logCommandSuccess(context);
+         return count;
       }catch(Exception e){
          log(2, e.toString());
          return -1;

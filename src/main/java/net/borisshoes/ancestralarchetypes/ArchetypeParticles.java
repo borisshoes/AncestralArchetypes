@@ -27,11 +27,10 @@ public class ArchetypeParticles extends ParticleEffectUtils {
       }
    }
    
-   public static void guardianRay(ServerLevel world, Vec3 p1, Vec3 p2, int tick){
+   public static void guardianRay(ServerLevel world, Vec3 p1, Vec3 p2, int tick, int windup){
       boolean reducedParticles = CONFIG.getBoolean(ArchetypeRegistry.REDUCED_PARTICLES);
       int tickInterval = reducedParticles ? 4 : 2;
       if(tick % tickInterval != 0) return;
-      int windup = CONFIG.getInt(ArchetypeRegistry.GUARDIAN_RAY_WINDUP);
       double length = p2.subtract(p1).length();
       Vec3 basisP1 = Vec3.ZERO;
       Vec3 basisP2 = new Vec3(0, length, 0);

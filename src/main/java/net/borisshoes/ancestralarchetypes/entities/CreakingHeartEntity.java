@@ -7,6 +7,7 @@ import eu.pb4.polymer.virtualentity.api.attachment.EntityAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.BlockDisplayElement;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeParticles;
 import net.borisshoes.ancestralarchetypes.misc.ArchetypeUtils;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
@@ -96,7 +97,7 @@ public class CreakingHeartEntity extends LivingEntity implements PolymerEntity, 
    @Override
    protected void defineSynchedData(SynchedEntityData.Builder builder){
       super.defineSynchedData(builder);
-      float size = CONFIG.getFloat(ArchetypeRegistry.CREAKING_HEART_SCALE);
+      float size = ArchetypeConfig.getFloat(this, ArchetypeRegistry.CREAKING_HEART_SCALE);
       builder.define(DATA_WIDTH_ID, size);
       builder.define(DATA_HEIGHT_ID, size);
       builder.define(DATA_RESPONSE_ID, true);
@@ -104,7 +105,7 @@ public class CreakingHeartEntity extends LivingEntity implements PolymerEntity, 
    
    @Override
    public void modifyRawTrackedData(List<SynchedEntityData.DataValue<?>> data, ServerPlayer player, boolean initial){
-      float size = CONFIG.getFloat(ArchetypeRegistry.CREAKING_HEART_SCALE);
+      float size = ArchetypeConfig.getFloat(this, ArchetypeRegistry.CREAKING_HEART_SCALE);
       data.add(new SynchedEntityData.DataValue<>(InteractionAccessor.getDATA_HEIGHT_ID().id(), InteractionAccessor.getDATA_HEIGHT_ID().serializer(), size));
       data.add(new SynchedEntityData.DataValue<>(InteractionAccessor.getDATA_WIDTH_ID().id(), InteractionAccessor.getDATA_WIDTH_ID().serializer(), size));
       data.add(new SynchedEntityData.DataValue<>(InteractionAccessor.getDATA_RESPONSE_ID().id(), InteractionAccessor.getDATA_RESPONSE_ID().serializer(), true));
@@ -129,10 +130,10 @@ public class CreakingHeartEntity extends LivingEntity implements PolymerEntity, 
    }
    
    private void initializeAttributes(){
-      getAttribute(Attributes.MAX_HEALTH).setBaseValue(CONFIG.getFloat(ArchetypeRegistry.CREAKING_HEART_HEALTH));
-      getAttribute(Attributes.ARMOR).setBaseValue(CONFIG.getDouble(ArchetypeRegistry.CREAKING_HEART_ARMOR));
-      getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(CONFIG.getDouble(ArchetypeRegistry.CREAKING_HEART_TOUGHNESS));
-      getAttribute(Attributes.SCALE).setBaseValue(CONFIG.getFloat(ArchetypeRegistry.CREAKING_HEART_SCALE));
+      getAttribute(Attributes.MAX_HEALTH).setBaseValue(ArchetypeConfig.getFloat(this, ArchetypeRegistry.CREAKING_HEART_HEALTH));
+      getAttribute(Attributes.ARMOR).setBaseValue(ArchetypeConfig.getDouble(this, ArchetypeRegistry.CREAKING_HEART_ARMOR));
+      getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(ArchetypeConfig.getDouble(this, ArchetypeRegistry.CREAKING_HEART_TOUGHNESS));
+      getAttribute(Attributes.SCALE).setBaseValue(ArchetypeConfig.getFloat(this, ArchetypeRegistry.CREAKING_HEART_SCALE));
       getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0f);
       getAttribute(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE).setBaseValue(1.0f);
       setHealth((float) getAttribute(Attributes.MAX_HEALTH).getValue());
@@ -202,13 +203,13 @@ public class CreakingHeartEntity extends LivingEntity implements PolymerEntity, 
                }else if(!Objects.equals(profile.getCreakingHeart(), this)){
                   profile.setCreakingHeart(this);
                }
-               double range = CONFIG.getDouble(ArchetypeRegistry.CREAKING_HEART_RANGE);
+               double range = ArchetypeConfig.getDouble(this, ArchetypeRegistry.CREAKING_HEART_RANGE);
                double lenience = 5;
                double distance = player.distanceTo(this);
                boolean inDimension = player.level().dimension().identifier().equals(this.level().dimension().identifier());
                if(distance <= range && inDimension){ // Buffs
-                  float resist = CONFIG.getFloat(ArchetypeRegistry.CREAKING_HEART_RESISTANCE);
-                  float strength = CONFIG.getFloat(ArchetypeRegistry.CREAKING_HEART_STRENGTH);
+                  float resist = ArchetypeConfig.getFloat(this, ArchetypeRegistry.CREAKING_HEART_RESISTANCE);
+                  float strength = ArchetypeConfig.getFloat(this, ArchetypeRegistry.CREAKING_HEART_STRENGTH);
                   
                   Conditions.addCondition(player.level().getServer(), player, new ConditionInstance(
                         Conditions.FORTITUDE,
@@ -311,7 +312,7 @@ public class CreakingHeartEntity extends LivingEntity implements PolymerEntity, 
    public void doChargingParticles(){
       if(!(level() instanceof ServerLevel serverLevel)) return;
       Vec3 center = this.position().add(0, this.getBbHeight() / 2.0, 0);
-      float entityScale = CONFIG.getFloat(ArchetypeRegistry.CREAKING_HEART_SCALE);
+      float entityScale = ArchetypeConfig.getFloat(this, ArchetypeRegistry.CREAKING_HEART_SCALE);
       
       // Compute how much of the respawn timer remains (1.0 = just died, 0.0 = timer elapsed).
       float timerFraction = 1.0f;
@@ -320,7 +321,7 @@ public class CreakingHeartEntity extends LivingEntity implements PolymerEntity, 
          PlayerArchetypeData ownerProfile = profile(ownerUUID);
          long deathTick = ownerProfile.getCreakingRespawnDeathTick();
          if(deathTick > 0L){
-            int total = CONFIG.getInt(ArchetypeRegistry.CREAKING_HEART_RESPAWN_TIMER);
+            int total = ArchetypeConfig.getInt(this, ArchetypeRegistry.CREAKING_HEART_RESPAWN_TIMER);
             long elapsed = serverLevel.getServer().getTickCount() - deathTick;
             timerFraction = (float) Math.max(0.0, 1.0 - (double) elapsed / total);
          }
@@ -384,10 +385,10 @@ public class CreakingHeartEntity extends LivingEntity implements PolymerEntity, 
       
       LivingEntity owningEntity = getOwner();
       if(owningEntity instanceof ServerPlayer player && !player.hasDisconnected()){
-         float slow = CONFIG.getFloat(ArchetypeRegistry.CREAKING_HEART_SLOWNESS);
-         int slowDur = CONFIG.getInt(ArchetypeRegistry.CREAKING_HEART_SLOWNESS_DURATION);
-         float weak = CONFIG.getFloat(ArchetypeRegistry.CREAKING_HEART_WEAKNESS);
-         int weakDur = CONFIG.getInt(ArchetypeRegistry.CREAKING_HEART_WEAKNESS_DURATION);
+         float slow = ArchetypeConfig.getFloat(this, ArchetypeRegistry.CREAKING_HEART_SLOWNESS);
+         int slowDur = ArchetypeConfig.getInt(this, ArchetypeRegistry.CREAKING_HEART_SLOWNESS_DURATION);
+         float weak = ArchetypeConfig.getFloat(this, ArchetypeRegistry.CREAKING_HEART_WEAKNESS);
+         int weakDur = ArchetypeConfig.getInt(this, ArchetypeRegistry.CREAKING_HEART_WEAKNESS_DURATION);
          if(slowDur > 0){
             Conditions.addCondition(player.level().getServer(), player, new ConditionInstance(
                   Conditions.TORPOR,
@@ -413,8 +414,8 @@ public class CreakingHeartEntity extends LivingEntity implements PolymerEntity, 
          }
          player.sendSystemMessage(text.withColor(TextColor.RED.getValue()), false);
          playSound(SoundEvents.CREAKING_DEATH, 2, 0.5f);
-         profile(player).setAbilityCooldown(ArchetypeRegistry.CREAKING_HEART, CONFIG.getInt(ArchetypeRegistry.CREAKING_HEART_COOLDOWN));
-         float entityScale = CONFIG.getFloat(ArchetypeRegistry.CREAKING_HEART_SCALE) * 0.5f;
+         profile(player).setAbilityCooldown(ArchetypeRegistry.CREAKING_HEART, ArchetypeConfig.getInt(this, ArchetypeRegistry.CREAKING_HEART_COOLDOWN));
+         float entityScale = ArchetypeConfig.getFloat(this, ArchetypeRegistry.CREAKING_HEART_SCALE) * 0.5f;
          ((ServerLevel) this.level()).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK_CRUMBLE, Blocks.CREAKING_HEART.defaultBlockState()),
                this.getX(), this.getY() + this.getBbHeight() / 2, this.getZ(), 125, entityScale, entityScale, entityScale, 1);
       }
@@ -496,7 +497,7 @@ public class CreakingHeartEntity extends LivingEntity implements PolymerEntity, 
       
       DisplayManager(CreakingHeartEntity entity){
          this.entity = entity;
-         float entityScale = CONFIG.getFloat(ArchetypeRegistry.CREAKING_HEART_SCALE) * 1.25f;
+         float entityScale = ArchetypeConfig.getFloat(entity, ArchetypeRegistry.CREAKING_HEART_SCALE) * 1.25f;
          float baseY = entity.getBbHeight() / 2.0f;
          
          this.packHolder = new PackFilterHolder();
@@ -563,7 +564,7 @@ public class CreakingHeartEntity extends LivingEntity implements PolymerEntity, 
       }
       
       private void updateAnimations(){
-         float entityScale = CONFIG.getFloat(ArchetypeRegistry.CREAKING_HEART_SCALE);
+         float entityScale = ArchetypeConfig.getFloat(entity, ArchetypeRegistry.CREAKING_HEART_SCALE);
          float baseY = entity.getBbHeight() / 2.0f;
          float bouncePhase = (float) (animTick * Math.PI * 2.0 / BOUNCE_PERIOD);
          

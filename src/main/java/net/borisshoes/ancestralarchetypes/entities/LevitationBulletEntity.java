@@ -2,6 +2,7 @@ package net.borisshoes.ancestralarchetypes.entities;
 
 import com.google.common.base.MoreObjects;
 import eu.pb4.polymer.core.api.entity.PolymerEntity;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.BlockPos;
@@ -32,8 +33,6 @@ import net.minecraft.world.phys.*;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 
 public class LevitationBulletEntity extends Projectile implements PolymerEntity {
    @Nullable
@@ -324,14 +323,14 @@ public class LevitationBulletEntity extends Projectile implements PolymerEntity 
       Entity entity2 = this.getOwner();
       LivingEntity livingEntity = entity2 instanceof LivingEntity ? (LivingEntity) entity2 : null;
       DamageSource damageSource = this.damageSources().mobProjectile(this, livingEntity);
-      boolean bl = entity.hurtOrSimulate(damageSource, (float) CONFIG.getDouble(ArchetypeRegistry.LEVITATION_BULLET_DAMAGE));
+      boolean bl = entity.hurtOrSimulate(damageSource, (float) ArchetypeConfig.getDouble(this, ArchetypeRegistry.LEVITATION_BULLET_DAMAGE));
       if(bl){
          if(this.level() instanceof ServerLevel serverWorld){
             EnchantmentHelper.doPostAttackEffects(serverWorld, entity, damageSource);
          }
          
          if(entity instanceof LivingEntity livingEntity2){
-            livingEntity2.addEffect(new MobEffectInstance(MobEffects.LEVITATION, CONFIG.getInt(ArchetypeRegistry.LEVITATION_BULLET_DURATION), CONFIG.getInt(ArchetypeRegistry.LEVITATION_BULLET_LEVEL) - 1), MoreObjects.firstNonNull(entity2, this));
+            livingEntity2.addEffect(new MobEffectInstance(MobEffects.LEVITATION, ArchetypeConfig.getInt(this, ArchetypeRegistry.LEVITATION_BULLET_DURATION), ArchetypeConfig.getInt(this, ArchetypeRegistry.LEVITATION_BULLET_LEVEL) - 1), MoreObjects.firstNonNull(entity2, this));
          }
       }
    }
@@ -343,7 +342,7 @@ public class LevitationBulletEntity extends Projectile implements PolymerEntity 
       double range = 1.5;
       List<LivingEntity> living = level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(range * 2)).stream().filter(e -> e.distanceTo(this) <= range).toList();
       for(LivingEntity livingEntity : living){
-         livingEntity.addEffect(new MobEffectInstance(MobEffects.LEVITATION, CONFIG.getInt(ArchetypeRegistry.LEVITATION_BULLET_DURATION), CONFIG.getInt(ArchetypeRegistry.LEVITATION_BULLET_LEVEL) - 1), MoreObjects.firstNonNull(this.getOwner(), this));
+         livingEntity.addEffect(new MobEffectInstance(MobEffects.LEVITATION, ArchetypeConfig.getInt(this, ArchetypeRegistry.LEVITATION_BULLET_DURATION), ArchetypeConfig.getInt(this, ArchetypeRegistry.LEVITATION_BULLET_LEVEL) - 1), MoreObjects.firstNonNull(this.getOwner(), this));
       }
    }
    

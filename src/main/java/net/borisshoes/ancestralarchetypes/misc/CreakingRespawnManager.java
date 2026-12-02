@@ -1,5 +1,6 @@
 package net.borisshoes.ancestralarchetypes.misc;
 
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.ancestralarchetypes.entities.CreakingHeartEntity;
@@ -20,7 +21,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 
 /**
@@ -122,7 +122,7 @@ public final class CreakingRespawnManager {
       long deathTick = profile.getCreakingRespawnDeathTick();
       if(deathTick <= 0L) return;
       
-      int total = CONFIG.getInt(ArchetypeRegistry.CREAKING_HEART_RESPAWN_TIMER);
+      int total = ArchetypeConfig.getInt(player, ArchetypeRegistry.CREAKING_HEART_RESPAWN_TIMER);
       long now = server.getTickCount();
       long elapsed = now - deathTick;
       if(elapsed < 0L) elapsed = total; // tick counter reset (server restart) -> finalise immediately

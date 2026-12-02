@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes.items;
 
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.ancestralarchetypes.entities.CreakingHeartEntity;
@@ -108,7 +109,7 @@ public class CreakingHeartItem extends AbilityItem {
             // Center the heart in the block at the player's eyes so it never overlaps neighboring walls
             newHeart.snapTo(Vec3.atBottomCenterOf(BlockPos.containing(player.getEyePosition())));
             player.level().tryAddFreshEntityWithPassengers(newHeart);
-            profile(player).setAbilityCooldown(this.ability, CONFIG.getInt(ArchetypeRegistry.CREAKING_HEART_COOLDOWN));
+            profile(player).setAbilityCooldown(this.ability, ArchetypeConfig.getInt(player, ArchetypeRegistry.CREAKING_HEART_COOLDOWN));
             world.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.CREAKING_HEART_SPAWN, SoundSource.NEUTRAL, 2F, 0.3F + world.getRandom().nextFloat() * 0.3F);
          }
       }

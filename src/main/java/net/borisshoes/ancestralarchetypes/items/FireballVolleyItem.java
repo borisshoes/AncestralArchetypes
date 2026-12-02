@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes.items;
 
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.borislib.utils.SoundUtils;
@@ -23,7 +24,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 import static net.borisshoes.ancestralarchetypes.ArchetypeRegistry.FIREBALL_VOLLEY;
 
@@ -68,7 +68,7 @@ public class FireballVolleyItem extends AbilityItem {
    @Override
    public boolean releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks){
       if(!(user instanceof ServerPlayer player)) return false;
-      int cooldown = CONFIG.getInt(ArchetypeRegistry.FIREBALL_COOLDOWN);
+      int cooldown = ArchetypeConfig.getInt(player, ArchetypeRegistry.FIREBALL_COOLDOWN);
       profile(player).setAbilityCooldown(this.ability, (int) Math.max(0.25 * cooldown, cooldown * (1 - ((double) remainingUseTicks / getUseDuration(stack, user)))));
       return false;
    }
@@ -79,7 +79,7 @@ public class FireballVolleyItem extends AbilityItem {
       shootFireball(player, 5.0f);
       shootFireball(player, 5.0f);
       shootFireball(player, 5.0f);
-      profile(player).setAbilityCooldown(this.ability, CONFIG.getInt(ArchetypeRegistry.FIREBALL_COOLDOWN));
+      profile(player).setAbilityCooldown(this.ability, ArchetypeConfig.getInt(player, ArchetypeRegistry.FIREBALL_COOLDOWN));
       player.connection.send(new ClientboundContainerSetSlotPacket(player.inventoryMenu.containerId, player.inventoryMenu.incrementStateId(), player.getUsedItemHand() == InteractionHand.MAIN_HAND ? 36 + player.getInventory().getSelectedSlot() : 45, stack));
       return stack;
    }

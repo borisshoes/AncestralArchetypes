@@ -2,6 +2,7 @@ package net.borisshoes.ancestralarchetypes.mixins;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.minecraft.core.BlockPos;
@@ -18,8 +19,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
-
 @Mixin(CakeBlock.class)
 public class CakeBlockMixin {
    
@@ -35,7 +34,7 @@ public class CakeBlockMixin {
          return false;
       }
       if(data.hasAbility(ArchetypeRegistry.CHOCOLATE_ALLERGY) && new ItemStack(Items.CAKE).is(ArchetypeRegistry.CHOCOLATE_ALLERGY_FOODS)){
-         player.addEffect(new MobEffectInstance(MobEffects.POISON, CONFIG.getInt(ArchetypeRegistry.CHOCOLATE_ALLERGY_DURATION), CONFIG.getInt(ArchetypeRegistry.CHOCOLATE_ALLERGY_AMPLIFIER), true, true, true), player);
+         player.addEffect(new MobEffectInstance(MobEffects.POISON, ArchetypeConfig.getInt(player, ArchetypeRegistry.CHOCOLATE_ALLERGY_DURATION), ArchetypeConfig.getInt(player, ArchetypeRegistry.CHOCOLATE_ALLERGY_AMPLIFIER), true, true, true), player);
       }
       return true;
    }

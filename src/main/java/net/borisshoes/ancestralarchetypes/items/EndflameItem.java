@@ -1,5 +1,6 @@
 package net.borisshoes.ancestralarchetypes.items;
 
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.borislib.utils.MathUtils;
@@ -28,7 +29,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 
 public class EndflameItem extends AbilityItem {
@@ -53,7 +53,7 @@ public class EndflameItem extends AbilityItem {
       
       if(player.isShiftKeyDown()){
          shootFireball(player);
-         profile(player).setAbilityCooldown(this.ability, CONFIG.getInt(ArchetypeRegistry.ENDERFLAME_FIREBALL_COOLDOWN));
+         profile(player).setAbilityCooldown(this.ability, ArchetypeConfig.getInt(player, ArchetypeRegistry.ENDERFLAME_FIREBALL_COOLDOWN));
          player.connection.send(new ClientboundContainerSetSlotPacket(player.inventoryMenu.containerId, player.inventoryMenu.incrementStateId(), player.getUsedItemHand() == InteractionHand.MAIN_HAND ? 36 + player.getInventory().getSelectedSlot() : 45, user.getItemInHand(hand)));
       }else{
          player.startUsingItem(hand);
@@ -80,7 +80,7 @@ public class EndflameItem extends AbilityItem {
          for(Entity e : entities){
             if(!(e instanceof LivingEntity entity)) continue;
             if(MathUtils.inCone(player.getEyePosition(), player.getLookAngle(), range, closeW, farW, e.getEyePosition())){
-               entity.hurtServer(player.level(), player.damageSources().indirectMagic(player, player), (float) CONFIG.getDouble(ArchetypeRegistry.ENDERFLAME_BUFFET_DAMAGE));
+               entity.hurtServer(player.level(), player.damageSources().indirectMagic(player, player), (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.ENDERFLAME_BUFFET_DAMAGE));
             }
          }
       }
@@ -109,7 +109,7 @@ public class EndflameItem extends AbilityItem {
    @Override
    public boolean releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks){
       if(!(user instanceof ServerPlayer player)) return false;
-      int cooldown = CONFIG.getInt(ArchetypeRegistry.ENDERFLAME_BUFFET_COOLDOWN);
+      int cooldown = ArchetypeConfig.getInt(player, ArchetypeRegistry.ENDERFLAME_BUFFET_COOLDOWN);
       profile(player).setAbilityCooldown(this.ability, (int) Math.max(0.25 * cooldown, cooldown * (1 - ((double) remainingUseTicks / getUseDuration(stack, user)))));
       player.connection.send(new ClientboundContainerSetSlotPacket(player.inventoryMenu.containerId, player.inventoryMenu.incrementStateId(), player.getUsedItemHand() == InteractionHand.MAIN_HAND ? 36 + player.getInventory().getSelectedSlot() : 45, stack));
       return false;
@@ -118,7 +118,7 @@ public class EndflameItem extends AbilityItem {
    @Override
    public ItemStack finishUsingItem(ItemStack stack, Level world, LivingEntity user){
       if(!(user instanceof ServerPlayer player)) return stack;
-      profile(player).setAbilityCooldown(this.ability, CONFIG.getInt(ArchetypeRegistry.ENDERFLAME_BUFFET_COOLDOWN));
+      profile(player).setAbilityCooldown(this.ability, ArchetypeConfig.getInt(player, ArchetypeRegistry.ENDERFLAME_BUFFET_COOLDOWN));
       player.connection.send(new ClientboundContainerSetSlotPacket(player.inventoryMenu.containerId, player.inventoryMenu.incrementStateId(), player.getUsedItemHand() == InteractionHand.MAIN_HAND ? 36 + player.getInventory().getSelectedSlot() : 45, stack));
       return stack;
    }

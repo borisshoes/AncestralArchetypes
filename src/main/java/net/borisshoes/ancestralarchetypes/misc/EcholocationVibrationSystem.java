@@ -7,6 +7,7 @@ import eu.pb4.polymer.virtualentity.api.elements.BlockDisplayElement;
 import eu.pb4.polymer.virtualentity.api.elements.DisplayElement;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.borislib.events.Event;
@@ -150,7 +151,7 @@ public class EcholocationVibrationSystem implements VibrationSystem {
       if(listenerPos.isEmpty()) return false;
       Vec3 destination = listenerPos.get();
       
-      double range = AncestralArchetypes.CONFIG.getDouble(ArchetypeRegistry.ECHOLOCATION_RANGE);
+      double range = ArchetypeConfig.getDouble(player, ArchetypeRegistry.ECHOLOCATION_RANGE);
       if(sourcePosition.distanceToSqr(destination) > range * range) return false;
       
       BlockPos originPos = BlockPos.containing(sourcePosition);
@@ -248,7 +249,7 @@ public class EcholocationVibrationSystem implements VibrationSystem {
       
       @Override
       public int getListenerRadius(){
-         return AncestralArchetypes.CONFIG.getInt(ArchetypeRegistry.ECHOLOCATION_RANGE);
+         return ArchetypeConfig.getInt(player, ArchetypeRegistry.ECHOLOCATION_RANGE);
       }
       
       @Override
@@ -409,7 +410,7 @@ public class EcholocationVibrationSystem implements VibrationSystem {
       ServerLevel level = player.level();
       
       Vec3 origin = new Vec3(x, y, z);
-      double range = AncestralArchetypes.CONFIG.getDouble(ArchetypeRegistry.ECHOLOCATION_RANGE);
+      double range = ArchetypeConfig.getDouble(player, ArchetypeRegistry.ECHOLOCATION_RANGE);
       if(player.getEyePosition().distanceToSqr(origin) > range * range) return;
       
       double lwRadius = SOUND_ENTITY_GLOW_RADIUS + 0.15;

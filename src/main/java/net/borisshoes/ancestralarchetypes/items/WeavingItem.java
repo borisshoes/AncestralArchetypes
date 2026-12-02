@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes.items;
 
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.ancestralarchetypes.mixins.FallingBlockEntityAccessor;
@@ -23,7 +24,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 
 public class WeavingItem extends AbilityItem {
@@ -53,7 +53,7 @@ public class WeavingItem extends AbilityItem {
       
       spawnCobwebBlock(player.level(), player);
       
-      profile(player).setAbilityCooldown(this.ability, CONFIG.getInt(ArchetypeRegistry.WEAVING_WEB_COOLDOWN));
+      profile(player).setAbilityCooldown(this.ability, ArchetypeConfig.getInt(player, ArchetypeRegistry.WEAVING_WEB_COOLDOWN));
       player.connection.send(new ClientboundContainerSetSlotPacket(player.inventoryMenu.containerId, player.inventoryMenu.incrementStateId(), player.getUsedItemHand() == InteractionHand.MAIN_HAND ? 36 + player.getInventory().getSelectedSlot() : 45, player.getItemInHand(hand)));
       return InteractionResult.SUCCESS;
    }

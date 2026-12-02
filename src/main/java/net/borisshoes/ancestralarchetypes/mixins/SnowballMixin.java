@@ -1,5 +1,6 @@
 package net.borisshoes.ancestralarchetypes.mixins;
 
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 
 @Mixin(Snowball.class)
@@ -24,7 +24,7 @@ public class SnowballMixin {
       if(entity instanceof ServerPlayer player){
          PlayerArchetypeData profile = profile(player);
          if(profile.hasAbility(ArchetypeRegistry.DAMAGED_BY_COLD)){
-            entity.hurtServer(player.level(), snowball.damageSources().thrown(snowball, snowball.getOwner()), (float) CONFIG.getDouble(ArchetypeRegistry.SNOWBALL_DAMAGE));
+            entity.hurtServer(player.level(), snowball.damageSources().thrown(snowball, snowball.getOwner()), (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.SNOWBALL_DAMAGE));
          }
       }
    }

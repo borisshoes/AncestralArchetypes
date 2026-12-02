@@ -2,6 +2,7 @@ package net.borisshoes.ancestralarchetypes;
 
 import com.mojang.serialization.Codec;
 import net.borisshoes.borislib.BorisLib;
+import net.borisshoes.borislib.config.IConfigSetting;
 import net.borisshoes.borislib.datastorage.DataAccess;
 import net.borisshoes.borislib.datastorage.DataKey;
 import net.borisshoes.borislib.datastorage.DataRegistry;
@@ -36,11 +37,11 @@ import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.archetypesI
  * version: 1
  * classes:          { &lt;id&gt;: { name?, description?, displayItem?, color? } }       edits to built-in classes
  * archetypes:       { &lt;id&gt;: { name?, description?, displayItem?, color?, class?,
- *                            entityType?, addedAbilities?, removedAbilities?, enabled? } }  edits to built-in archetypes
+ *                            entityType?, addedAbilities?, removedAbilities?, enabled?, configs? } }  edits to built-in archetypes
  * customClasses:    [ { id, name, description, displayItem, color } ]
- * customArchetypes: [ { id, name, description, displayItem, color, class, entityType, abilities, enabled } ]
+ * customArchetypes: [ { id, name, description, displayItem, color, class, entityType, abilities, enabled, configs } ]
  * </pre>
- * An {@code entityType} of {@code ""} means no entity type.
+ * An {@code entityType} of {@code ""} means no entity type. {@code configs} maps config names to admin overrides.
  */
 public class ArchetypeServerData implements StorableData {
 
@@ -131,6 +132,17 @@ public class ArchetypeServerData implements StorableData {
       return count;
    }
    
+   public static void setConfig(SubArchetype subArchetype, IConfigSetting<?> setting, Object value){
+      subArchetype.setConfig(setting.getName(), value);
+      DataAccess.markGlobalDirty();
+   }
+   
+   public static boolean resetConfigs(SubArchetype subArchetype){
+      boolean changed = subArchetype.resetConfigs();
+      if(changed) DataAccess.markGlobalDirty();
+      return changed;
+   }
+   
    public static void resetAbilities(MinecraftServer server, SubArchetype subArchetype){
       subArchetype.resetAbilities();
       changed(server, subArchetype);
@@ -216,6 +228,7 @@ public class ArchetypeServerData implements StorableData {
             if(!added.isEmpty()) entry.put("addedAbilities", abilityList(added));
             if(!removed.isEmpty()) entry.put("removedAbilities", abilityList(removed));
             if(!subArchetype.isEnabled()) entry.putBoolean("enabled", false);
+            if(!subArchetype.getAdminConfigs().isEmpty()) entry.put("configs", configs(subArchetype));
             archetypes.put(subArchetype.getId(), entry);
          }else{
             CompoundTag entry = new CompoundTag();
@@ -228,6 +241,7 @@ public class ArchetypeServerData implements StorableData {
             entry.putString("entityType", entityTypeId(subArchetype.getEntityType()));
             entry.put("abilities", abilityList(subArchetype.getRawAbilities()));
             entry.putBoolean("enabled", subArchetype.isEnabled());
+            entry.put("configs", configs(subArchetype));
             customArchetypes.add(entry);
          }
       }
@@ -287,6 +301,7 @@ public class ArchetypeServerData implements StorableData {
                   archetypeClass(entry.getStringOr("class", ""), id),
                   abilities(entry.getListOrEmpty("abilities"), id));
             subArchetype.setEnabled(entry.getBooleanOr("enabled", true));
+            readConfigs(subArchetype, entry.getCompoundOrEmpty("configs"));
             if(!ArchetypeLookup.addCustom(subArchetype)){
                LOGGER.warn("Custom archetype '{}' clashes with an existing id, skipping", id);
             }
@@ -315,6 +330,7 @@ public class ArchetypeServerData implements StorableData {
          subArchetype.getRawAbilities().addAll(abilities(entry.getListOrEmpty("addedAbilities"), id));
          subArchetype.getRawAbilities().removeAll(abilities(entry.getListOrEmpty("removedAbilities"), id));
          entry.getBoolean("enabled").ifPresent(subArchetype::setEnabled);
+         readConfigs(subArchetype, entry.getCompoundOrEmpty("configs"));
       }
    }
 
@@ -331,6 +347,28 @@ public class ArchetypeServerData implements StorableData {
       return codec.parse(ops, value)
             .ifError(error -> LOGGER.warn("Failed to load archetype field '{}': {}", key, error.message()))
             .result();
+   }
+
+   private static CompoundTag configs(SubArchetype subArchetype){
+      CompoundTag tag = new CompoundTag();
+      subArchetype.getAdminConfigs().forEach((name, value) -> ArchetypeConfig.put(tag, name, value));
+      return tag;
+   }
+
+   private static void readConfigs(SubArchetype subArchetype, CompoundTag tag){
+      for(String name : tag.keySet()){
+         IConfigSetting<?> setting = ArchetypeConfig.getOverridable(name);
+         if(setting == null){
+            LOGGER.warn("Unknown ability config '{}' for archetype '{}', skipping", name, subArchetype.getId());
+            continue;
+         }
+         try{
+            Object value = ArchetypeConfig.read(tag, setting).orElseThrow(() -> new IllegalArgumentException("wrong value type"));
+            subArchetype.setConfig(setting.getName(), ArchetypeConfig.checkValue(setting, value));
+         }catch(Exception e){
+            LOGGER.warn("Failed to load config '{}' for archetype '{}': {}", name, subArchetype.getId(), e.getMessage());
+         }
+      }
    }
 
    private static ListTag abilityList(Collection<ArchetypeAbility> abilities){

@@ -3,6 +3,7 @@ package net.borisshoes.ancestralarchetypes.misc;
 import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.attachment.ManualAttachment;
 import eu.pb4.polymer.virtualentity.api.elements.SimpleEntityElement;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.borislib.conditions.Conditions;
@@ -31,7 +32,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.archetypesId;
 import static net.borisshoes.borislib.BorisLib.PLAYER_MOVEMENT_TRACKER;
 
@@ -177,7 +177,7 @@ public final class LavaWalkerPlatforms {
       Platform under = platformUnder();
       boolean striding = under != null && !this.player.isInLava() && feetY > under.top() - 0.05 && feetY < under.top() + STRIDE_HEIGHT;
       if(striding){
-         ArchetypeUtils.passiveMultiplier(this.player, Conditions.CELERITY, Conditions.TORPOR, "lava_walker", "lava_walker", CONFIG.getDouble(ArchetypeRegistry.LAVA_WALKER_SPEED_MULTIPLIER));
+         ArchetypeUtils.passiveMultiplier(this.player, Conditions.CELERITY, Conditions.TORPOR, "lava_walker", "lava_walker", ArchetypeConfig.getDouble(this.player, ArchetypeRegistry.LAVA_WALKER_SPEED_MULTIPLIER));
       }else{
          stopStriding(this.player);
       }

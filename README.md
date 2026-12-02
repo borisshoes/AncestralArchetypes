@@ -436,6 +436,14 @@ Every Archetype's ability list can be edited in game, without a restart:
 
 Archetypes can also be turned off entirely with `/archetypes disableArchetype <subarchetype>`. A disabled Archetype can't be picked, and anyone who has it is reverted to human, given back one Archetype change, and told to pick a new one (offline players are told when they next log in). `/archetypes enableArchetype <subarchetype>` turns it back on.
 
+Ability configs can also be set for a single Archetype, leaving every other Archetype on the global value. For example, `/archetypes config blaze fireballCooldown 200` gives only Blazes a 10 second fireball cooldown.
+* `/archetypes config <subarchetype>` lists the Archetype's overrides.
+* `/archetypes config <subarchetype> <config>` shows the value the Archetype uses and where it comes from.
+* `/archetypes config <subarchetype> <config> <value|reset>` sets or removes an override.
+* `/archetypes resetArchetypeConfigs <subarchetype|all>` removes all overrides from one or every Archetype.
+
+Only configs that belong to an ability can be overridden; server-wide settings such as `archetypeChangeCooldown` can't.
+
 ### Variant Abilities
 There are a few variants of abilities that are not used by any Archetype by default, but can be added with the commands above. These are:
 * `Short-Legged` Reduces player step height by 0.5 blocks.
@@ -471,6 +479,8 @@ There are a few variants of abilities that are not used by any Archetype by defa
 * `/archetypes resetArchetypeAbilities <subarchetype>` Resets an Archetype's ability list to their defaults.
 * `/archetypes disableArchetype <subarchetype>` Disables an Archetype so it can't be picked, reverting its players to human with a refunded change.
 * `/archetypes enableArchetype <subarchetype>` Re-enables a disabled Archetype.
+* `/archetypes config <subarchetype> [config] [value|reset]` Lists, gets, sets or removes an Archetype's ability config overrides.
+* `/archetypes resetArchetypeConfigs <subarchetype|all>` Removes every config override from an Archetype, or from all of them.
 
 ## Admin Configuration Commands
 The following commands can be used to adjust configurable settings in the AncestralArchetypes.properties file without a server reboot. These commands can be suffixed with "get" or "set" followed by a value to get or set the current setting. Durations and cooldowns are in ticks (20 ticks = 1 second) unless stated otherwise.

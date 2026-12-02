@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes;
 
 import net.borisshoes.ancestralarchetypes.misc.ArchetypeUtils;
+import net.borisshoes.borislib.config.IConfigSetting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -8,10 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStackTemplate;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.MOD_ID;
 
@@ -26,6 +24,7 @@ public class SubArchetype {
    private final Archetype defaultParent;
    private final EntityType<?> defaultEntityType;
    private final Set<ArchetypeAbility> defaultAbilities = new HashSet<>();
+   private final Map<String, Object> defaultConfigs = new TreeMap<>();
 
    private Component name;
    private Component description;
@@ -36,6 +35,7 @@ public class SubArchetype {
    private EntityType<?> entityType;
    private final Set<ArchetypeAbility> abilities = new HashSet<>();
    private boolean enabled = true;
+   private final Map<String, Object> configs = new TreeMap<>();
    
    public SubArchetype(String id, EntityType<?> entityType, ItemStackTemplate displayItem, int color, Archetype parent, ArchetypeAbility... abilities){
       this(id, true,
@@ -163,7 +163,40 @@ public class SubArchetype {
    public boolean removeAbility(ArchetypeAbility ability){
       return this.abilities.remove(ability);
    }
-
+   
+   public SubArchetype withConfigDefault(IConfigSetting<?> setting, Object value){
+      ArchetypeConfig.checkValue(setting, value);
+      this.defaultConfigs.put(setting.getName(), value);
+      return this;
+   }
+   
+   public Object getConfigOverride(String configName){
+      Object value = configs.get(configName);
+      return value != null ? value : defaultConfigs.get(configName);
+   }
+   
+   public Map<String, Object> getAdminConfigs(){
+      return Collections.unmodifiableMap(configs);
+   }
+   
+   public Map<String, Object> getDefaultConfigs(){
+      return Collections.unmodifiableMap(defaultConfigs);
+   }
+   
+   public void setConfig(String configName, Object value){
+      if(value == null){
+         configs.remove(configName);
+      }else{
+         configs.put(configName, value);
+      }
+   }
+   
+   public boolean resetConfigs(){
+      boolean had = !configs.isEmpty();
+      configs.clear();
+      return had;
+   }
+   
    public Set<ArchetypeAbility> getActualAbilities(){
       HashSet<ArchetypeAbility> actualAbilities = new HashSet<>();
       for(ArchetypeAbility ability : abilities){
@@ -177,7 +210,7 @@ public class SubArchetype {
    }
 
    public boolean isModified(){
-      return name != null || description != null || displayItem != null || color != null || parent != null || entityTypeOverridden || !abilities.equals(defaultAbilities) || !enabled;
+      return name != null || description != null || displayItem != null || color != null || parent != null || entityTypeOverridden || !abilities.equals(defaultAbilities) || !enabled || !configs.isEmpty();
    }
 
    public void resetToDefaults(){
@@ -189,6 +222,7 @@ public class SubArchetype {
       resetEntityType();
       resetAbilities();
       this.enabled = true;
+      this.configs.clear();
    }
 
    @Override

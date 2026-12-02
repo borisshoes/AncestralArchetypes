@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes.mixins;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.arcananovum.items.charms.FeastingCharm;
@@ -17,7 +18,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 
 @Pseudo
@@ -43,7 +43,7 @@ public class FeastingCharmItemMixin {
       if(entity instanceof ServerPlayer player){
          PlayerArchetypeData profile = profile(player);
          if(profile.hasAbility(ArchetypeRegistry.CHOCOLATE_ALLERGY) && stack.is(ArchetypeRegistry.CHOCOLATE_ALLERGY_FOODS)){
-            player.addEffect(new MobEffectInstance(MobEffects.POISON, CONFIG.getInt(ArchetypeRegistry.CHOCOLATE_ALLERGY_DURATION), CONFIG.getInt(ArchetypeRegistry.CHOCOLATE_ALLERGY_AMPLIFIER), true, true, true), player);
+            player.addEffect(new MobEffectInstance(MobEffects.POISON, ArchetypeConfig.getInt(player, ArchetypeRegistry.CHOCOLATE_ALLERGY_DURATION), ArchetypeConfig.getInt(player, ArchetypeRegistry.CHOCOLATE_ALLERGY_AMPLIFIER), true, true, true), player);
          }
       }
    }

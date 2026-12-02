@@ -13,6 +13,8 @@ import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.entity.animal.equine.Markings;
 import net.minecraft.world.entity.animal.equine.Variant;
 
+import java.util.Locale;
+
 import static com.mojang.brigadier.arguments.IntegerArgumentType.getInteger;
 import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
 import static com.mojang.brigadier.arguments.StringArgumentType.*;
@@ -86,6 +88,22 @@ public class CommandRegisterCallback {
       );
       
       dispatcher.register(AncestralArchetypes.CONFIG.generateCommand("archetypes", "config"));
+      dispatcher.register(literal("archetypes")
+            .then(literal("config")
+                  .then(argument("archetype_id", word()).requires(Permissions.require(MOD_ID + ".config.archetype", PermissionLevel.GAMEMASTERS))
+                        .suggests((context, builder) -> ArchetypeCommands.getSubArchetypeSuggestions(builder, sub -> true, false))
+                        .executes(context -> ArchetypeCommands.getArchetypeConfigs(context, getString(context, "archetype_id")))
+                        .then(argument("config_name", word()).suggests((context, builder) -> ArchetypeCommands.getArchetypeConfigSuggestions(builder, getString(context, "archetype_id")))
+                              .executes(context -> ArchetypeCommands.getArchetypeConfig(context, getString(context, "archetype_id"), getString(context, "config_name")))
+                              .then(argument("value", word()).suggests((context, builder) -> ArchetypeCommands.getArchetypeConfigValueSuggestions(context, builder, getString(context, "config_name")))
+                                    .executes(context -> ArchetypeCommands.setArchetypeConfig(context, getString(context, "archetype_id"), getString(context, "config_name"), getString(context, "value")))))))
+            .then(literal("resetArchetypeConfigs").requires(Permissions.require(MOD_ID + ".resetarchetypeconfigs", PermissionLevel.GAMEMASTERS))
+                  .then(argument("archetype_id", word()).suggests((context, builder) -> {
+                           if("all".startsWith(builder.getRemaining().toLowerCase(Locale.ROOT))) builder.suggest("all");
+                           return ArchetypeCommands.getSubArchetypeSuggestions(builder, sub -> !sub.getAdminConfigs().isEmpty(), false);
+                        })
+                        .executes(context -> ArchetypeCommands.resetArchetypeConfigs(context, getString(context, "archetype_id")))))
+      );
       
       if(DEV_MODE){
          dispatcher.register(literal("archetypes")

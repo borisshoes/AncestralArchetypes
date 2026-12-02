@@ -2,6 +2,7 @@ package net.borisshoes.ancestralarchetypes.callbacks;
 
 import com.mojang.datafixers.util.Pair;
 import net.borisshoes.ancestralarchetypes.ArchetypeAbility;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.ancestralarchetypes.SubArchetype;
@@ -92,14 +93,14 @@ public class TickCallback {
          
          if(profile.hasAbility(ArchetypeRegistry.REGEN_WHEN_LOW) && player.getHealth() < player.getMaxHealth() / 2.0 && !player.isDeadOrDying()){
             // Config is health per tick, Rejuvenation is health per second
-            ArchetypeUtils.passiveCondition(player, Conditions.REJUVENATION, "regen_when_low", "regen_when_low", (float) CONFIG.getDouble(ArchetypeRegistry.REGENERATION_RATE) * 20, AttributeModifier.Operation.ADD_VALUE);
+            ArchetypeUtils.passiveCondition(player, Conditions.REJUVENATION, "regen_when_low", "regen_when_low", (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.REGENERATION_RATE) * 20, AttributeModifier.Operation.ADD_VALUE);
          }else{
             Conditions.removeCondition(server, player, Conditions.REJUVENATION, archetypesId("regen_when_low"));
          }
          
          if(profile.hasAbility(ArchetypeRegistry.HEALTH_BASED_SPRINT)){
             FoodData hungerManager = player.getFoodData();
-            boolean canSprint = player.getHealth() / player.getMaxHealth() > (float) CONFIG.getDouble(ArchetypeRegistry.HEALTH_SPRINT_CUTOFF);
+            boolean canSprint = player.getHealth() / player.getMaxHealth() > (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.HEALTH_SPRINT_CUTOFF);
             if(canSprint){
                hungerManager.setFoodLevel(20);
             }else{
@@ -113,8 +114,8 @@ public class TickCallback {
             if(profile.hasAbility(ArchetypeRegistry.SHY)){
                if(!world.getPlayers(p ->
                      p.distanceTo(player) < 255 && !player.getStringUUID().equals(p.getStringUUID()) &&
-                           LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM.test(player) && player.isLookingAtMe(p, 1 - Math.cos(Math.toRadians(CONFIG.getDouble(ArchetypeRegistry.SHY_VIEWING_ANGLE) / 2.0)), true, false, player.getEyeY()) &&
-                           LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM.test(p) && p.isLookingAtMe(player, 1 - Math.cos(Math.toRadians(CONFIG.getDouble(ArchetypeRegistry.SHY_NOTICING_ANGLE) / 2.0)), false, false, p.getEyeY())
+                           LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM.test(player) && player.isLookingAtMe(p, 1 - Math.cos(Math.toRadians(ArchetypeConfig.getDouble(player, ArchetypeRegistry.SHY_VIEWING_ANGLE) / 2.0)), true, false, player.getEyeY()) &&
+                           LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM.test(p) && p.isLookingAtMe(player, 1 - Math.cos(Math.toRadians(ArchetypeConfig.getDouble(player, ArchetypeRegistry.SHY_NOTICING_ANGLE) / 2.0)), false, false, p.getEyeY())
                ).isEmpty()){
                   Conditions.addCondition(server, player, new ConditionInstance(
                         Conditions.TORPOR, archetypesId("shy"), 6, ArchetypeUtils.STUN_TORPOR,
@@ -136,9 +137,9 @@ public class TickCallback {
             boolean shouldMelt = profile.hasAbility(ArchetypeRegistry.HURT_BY_WATER) && !player.hasEffect(MobEffects.WATER_BREATHING) && player.isInWaterOrRain() && !player.isCreative() && !player.isSpectator();
             if(shouldMelt){
                if(player.isInWater()){
-                  player.hurtServer(world, world.damageSources().drown(), (float) CONFIG.getDouble(ArchetypeRegistry.HURT_BY_WATER_SWIM_DAMAGE));
+                  player.hurtServer(world, world.damageSources().drown(), (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.HURT_BY_WATER_SWIM_DAMAGE));
                }else if(((EntityAccessor) player).rainedOn() && server.getTickCount() % 40 == 0){
-                  player.hurtServer(world, world.damageSources().drown(), (float) CONFIG.getDouble(ArchetypeRegistry.HURT_BY_WATER_RAIN_DAMAGE));
+                  player.hurtServer(world, world.damageSources().drown(), (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.HURT_BY_WATER_RAIN_DAMAGE));
                }
                world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_BURN, player.getSoundSource(), 0.4F, 2.0F + player.getRandom().nextFloat() * 0.4F);
             }
@@ -181,14 +182,14 @@ public class TickCallback {
          }
          
          double yMov = PLAYER_MOVEMENT_TRACKER.getOrDefault(player, PlayerMovementEntry.blankEntry(player)).velocity().y();
-         boolean shouldTriggerSlowFall = (yMov < -CONFIG.getDouble(ArchetypeRegistry.SLOW_FALLER_TRIGGER_SPEED))
+         boolean shouldTriggerSlowFall = (yMov < -ArchetypeConfig.getDouble(player, ArchetypeRegistry.SLOW_FALLER_TRIGGER_SPEED))
                && !player.isFallFlying() && !player.getAbilities().flying && predictedFallDist > player.getAttributeValue(Attributes.SAFE_FALL_DISTANCE) && !player.isSwimming();
          if(shouldTriggerSlowFall){
             if(!player.isShiftKeyDown()){
                if(!player.hasEffect(MobEffects.SLOW_FALLING)){
                   SoundUtils.playSongToPlayer(player, SoundEvents.ENDER_DRAGON_FLAP, 0.3f, 1);
                }else{
-                  if(yMov < -1.25 * CONFIG.getDouble(ArchetypeRegistry.SLOW_FALLER_TRIGGER_SPEED)){
+                  if(yMov < -1.25 * ArchetypeConfig.getDouble(player, ArchetypeRegistry.SLOW_FALLER_TRIGGER_SPEED)){
                      player.push(0, 0.2, 0);
                      player.connection.send(new ClientboundSetEntityMotionPacket(player));
                   }
@@ -220,11 +221,11 @@ public class TickCallback {
          profile.setWindriderAirTicks(profile.getWindriderAirTicks() + 1);
       }
 
-      boolean active = profile.getWindriderAirTicks() >= CONFIG.getInt(ArchetypeRegistry.WINDRIDER_ACTIVATION_TIME);
-      double drag = 1.0 / (1.0 + CONFIG.getDouble(ArchetypeRegistry.WINDRIDER_MODIFIER)) - 1.0;
+      boolean active = profile.getWindriderAirTicks() >= ArchetypeConfig.getInt(player, ArchetypeRegistry.WINDRIDER_ACTIVATION_TIME);
+      double drag = 1.0 / (1.0 + ArchetypeConfig.getDouble(player, ArchetypeRegistry.WINDRIDER_MODIFIER)) - 1.0;
       MinecraftUtils.attributeEffect(player, Attributes.AIR_DRAG_MODIFIER, drag, AttributeModifier.Operation.ADD_VALUE, dragId, !active);
       if(active){
-         ArchetypeUtils.passiveCondition(player, Conditions.LEVITY, "windrider", "windrider", CONFIG.getFloat(ArchetypeRegistry.WINDRIDER_LEVITY), AttributeModifier.Operation.ADD_VALUE);
+         ArchetypeUtils.passiveCondition(player, Conditions.LEVITY, "windrider", "windrider", ArchetypeConfig.getFloat(player, ArchetypeRegistry.WINDRIDER_LEVITY), AttributeModifier.Operation.ADD_VALUE);
       }else{
          Conditions.removeCondition(server, player, Conditions.LEVITY, archetypesId("windrider"));
       }
@@ -238,7 +239,7 @@ public class TickCallback {
       boolean shouldFreeze = (biome.is(ArchetypeRegistry.COLD_DAMAGE_INCLUDE_BIOMES) || (temp < 0.1 && !biome.is(ArchetypeRegistry.COLD_DAMAGE_EXCEPTION_BIOMES))) &&
             profile.hasAbility(ArchetypeRegistry.DAMAGED_BY_COLD) && !player.hasEffect(MobEffects.WATER_BREATHING) && !(player.isCreative() || player.isSpectator());
       if(shouldFreeze){
-         player.hurtServer(world, world.damageSources().freeze(), (float) CONFIG.getDouble(ArchetypeRegistry.BIOME_DAMAGE));
+         player.hurtServer(world, world.damageSources().freeze(), (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.BIOME_DAMAGE));
          player.sendSystemMessage(Component.translatable("text.ancestralarchetypes.freeze_warning").withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC), true);
          SoundUtils.playSongToPlayer(player, SoundEvents.PLAYER_HURT_FREEZE, 1, 1f);
       }
@@ -247,7 +248,7 @@ public class TickCallback {
             profile.hasAbility(ArchetypeRegistry.DRIES_OUT) && !player.isInWater() && !player.hasEffect(MobEffects.FIRE_RESISTANCE) &&
             !(player.isCreative() || player.isSpectator()) && !player.getItemBySlot(EquipmentSlot.HEAD).is(Items.TURTLE_HELMET);
       if(shouldDryOut){
-         player.hurtServer(world, world.damageSources().dryOut(), (float) CONFIG.getDouble(ArchetypeRegistry.BIOME_DAMAGE));
+         player.hurtServer(world, world.damageSources().dryOut(), (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.BIOME_DAMAGE));
          player.sendSystemMessage(Component.translatable("text.ancestralarchetypes.dry_out_warning").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC), true);
          SoundUtils.playSongToPlayer(player, SoundEvents.FIRECHARGE_USE, 1, 1f);
       }
@@ -374,7 +375,7 @@ public class TickCallback {
       
       if(profile.hasAbility(ArchetypeRegistry.INSATIABLE)){
          FoodData hungerManager = player.getFoodData();
-         hungerManager.addExhaustion((float) CONFIG.getDouble(ArchetypeRegistry.INSATIATBLE_HUNGER_RATE));
+         hungerManager.addExhaustion((float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.INSATIATBLE_HUNGER_RATE));
       }
       
       if(profile.hasAbility(ArchetypeRegistry.WEAVING)){
@@ -388,7 +389,7 @@ public class TickCallback {
             Conditions.addCondition(player.level().getServer(), player, new ConditionInstance(
                   Conditions.FEEBLE,
                   archetypesId("daylight_weakness"),
-                  100, CONFIG.getFloat(ArchetypeRegistry.DAYLIGHT_WEAK_WEAKNESS),
+                  100, ArchetypeConfig.getFloat(player, ArchetypeRegistry.DAYLIGHT_WEAK_WEAKNESS),
                   true, ArchetypeUtils.particles(false), true,
                   AttributeModifier.Operation.ADD_MULTIPLIED_BASE, null, ArchetypeUtils.conditionName("daylight_weakness", player)));
          }
@@ -398,7 +399,7 @@ public class TickCallback {
          Conditions.addCondition(player.level().getServer(), player, new ConditionInstance(
                Conditions.NEARSIGHT,
                archetypesId("nearsight"),
-               100, NearsightCondition.magnitudeForRadius(CONFIG.getFloat(ArchetypeRegistry.NEARSIGHT_RANGE)),
+               100, NearsightCondition.magnitudeForRadius(ArchetypeConfig.getFloat(player, ArchetypeRegistry.NEARSIGHT_RANGE)),
                false, ArchetypeUtils.particles(false), true,
                AttributeModifier.Operation.ADD_VALUE, null, ArchetypeUtils.conditionName("nearsight", player)));
       }
@@ -410,12 +411,12 @@ public class TickCallback {
          int moonLevel = Math.abs(-curPhase + 4); // 0 - new moon, 4 - full moon
          
          if(moonLevel == 2){
-            ArchetypeUtils.passiveCondition(player, Conditions.CELERITY, "moonlit_cave_spider", "moonlit_speed", CONFIG.getFloat(ArchetypeRegistry.MOONLIT_CAVE_SPIDER_SPEED), AttributeModifier.Operation.ADD_VALUE);
+            ArchetypeUtils.passiveCondition(player, Conditions.CELERITY, "moonlit_cave_spider", "moonlit_speed", ArchetypeConfig.getFloat(player, ArchetypeRegistry.MOONLIT_CAVE_SPIDER_SPEED), AttributeModifier.Operation.ADD_VALUE);
          }else if(moonLevel == 3){
-            ArchetypeUtils.passiveCondition(player, Conditions.MIGHT, "moonlit_cave_spider", "moonlit_strength", CONFIG.getFloat(ArchetypeRegistry.MOONLIT_CAVE_SPIDER_STRENGTH), AttributeModifier.Operation.ADD_VALUE);
+            ArchetypeUtils.passiveCondition(player, Conditions.MIGHT, "moonlit_cave_spider", "moonlit_strength", ArchetypeConfig.getFloat(player, ArchetypeRegistry.MOONLIT_CAVE_SPIDER_STRENGTH), AttributeModifier.Operation.ADD_VALUE);
          }else if(moonLevel == 4){
             // Config is health per tick, Rejuvenation is health per second
-            ArchetypeUtils.passiveCondition(player, Conditions.REJUVENATION, "moonlit_cave_spider", "moonlit_regen", CONFIG.getFloat(ArchetypeRegistry.MOONLIT_CAVE_SPIDER_REGEN_RATE) * 20, AttributeModifier.Operation.ADD_VALUE);
+            ArchetypeUtils.passiveCondition(player, Conditions.REJUVENATION, "moonlit_cave_spider", "moonlit_regen", ArchetypeConfig.getFloat(player, ArchetypeRegistry.MOONLIT_CAVE_SPIDER_REGEN_RATE) * 20, AttributeModifier.Operation.ADD_VALUE);
          }
       }
       
@@ -427,7 +428,7 @@ public class TickCallback {
          player.addEffect(fireRes);
       }else if(profile.getMetamorph() == MetamorphTypes.GOLD){
          // Config is health per 5 ticks, Rejuvenation is health per second
-         ArchetypeUtils.passiveCondition(player, Conditions.REJUVENATION, "metamorph_gold", "metamorph_gold", (float) CONFIG.getDouble(ArchetypeRegistry.METAMORPH_GOLD_REGEN_RATE) * 4, AttributeModifier.Operation.ADD_VALUE);
+         ArchetypeUtils.passiveCondition(player, Conditions.REJUVENATION, "metamorph_gold", "metamorph_gold", (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.METAMORPH_GOLD_REGEN_RATE) * 4, AttributeModifier.Operation.ADD_VALUE);
       }
 
       damageTaken(profile, player);
@@ -435,12 +436,12 @@ public class TickCallback {
 
    private static void damageTaken(PlayerArchetypeData profile, ServerPlayer player){
       if(profile.hasAbility(ArchetypeRegistry.SLIPPERY) && player.isInWaterOrRain()){
-         double modifier = CONFIG.getDouble(profile.hasAbility(ArchetypeRegistry.GREAT_SWIMMER) ? ArchetypeRegistry.GREAT_SWIMMER_SLIPPERY_DAMAGE_MODIFIER : ArchetypeRegistry.SLIPPERY_DAMAGE_MODIFIER);
+         double modifier = ArchetypeConfig.getDouble(player, profile.hasAbility(ArchetypeRegistry.GREAT_SWIMMER) ? ArchetypeRegistry.GREAT_SWIMMER_SLIPPERY_DAMAGE_MODIFIER : ArchetypeRegistry.SLIPPERY_DAMAGE_MODIFIER);
          ArchetypeUtils.passiveCondition(player, Conditions.FORTITUDE, "slippery", "slippery", ConditionMath.reductionToMagnitude((float) Mth.clamp(1 - modifier, 0, 1)), AttributeModifier.Operation.ADD_VALUE);
       }
 
       if(profile.hasAbility(ArchetypeRegistry.VULNERABLE_IN_WATER) && player.isInWaterOrRain()){
-         ArchetypeUtils.passiveCondition(player, Conditions.VULNERABILITY, "vulnerable_in_water", "vulnerable_in_water", CONFIG.getFloat(ArchetypeRegistry.VULNERABLE_IN_WATER_VULNERABILITY), AttributeModifier.Operation.ADD_VALUE);
+         ArchetypeUtils.passiveCondition(player, Conditions.VULNERABILITY, "vulnerable_in_water", "vulnerable_in_water", ArchetypeConfig.getFloat(player, ArchetypeRegistry.VULNERABLE_IN_WATER_VULNERABILITY), AttributeModifier.Operation.ADD_VALUE);
       }
       if(profile.hasAbility(ArchetypeRegistry.VULNERABLE_IN_COLD) && !player.hasEffect(MobEffects.WATER_BREATHING)){
          Holder<Biome> biome = player.level().getBiome(player.blockPosition());
@@ -448,7 +449,7 @@ public class TickCallback {
          boolean shouldFreeze = (biome.is(ArchetypeRegistry.COLD_DAMAGE_INCLUDE_BIOMES) ||
                (temp < 0.1 && !biome.is(ArchetypeRegistry.COLD_DAMAGE_EXCEPTION_BIOMES))) && !(player.isCreative() || player.isSpectator());
          if(shouldFreeze){
-            ArchetypeUtils.passiveCondition(player, Conditions.VULNERABILITY, "vulnerable_in_cold", "vulnerable_in_cold", CONFIG.getFloat(ArchetypeRegistry.VULNERABLE_IN_COLD_VULNERABILITY), AttributeModifier.Operation.ADD_VALUE);
+            ArchetypeUtils.passiveCondition(player, Conditions.VULNERABILITY, "vulnerable_in_cold", "vulnerable_in_cold", ArchetypeConfig.getFloat(player, ArchetypeRegistry.VULNERABLE_IN_COLD_VULNERABILITY), AttributeModifier.Operation.ADD_VALUE);
          }
       }
       if(profile.hasAbility(ArchetypeRegistry.VULNERABLE_WHEN_DRY) && !player.hasEffect(MobEffects.FIRE_RESISTANCE)){
@@ -456,7 +457,7 @@ public class TickCallback {
          boolean shouldDryOut = (biome.is(ArchetypeRegistry.DRY_OUT_INCLUDE_BIOMES) || (!biome.value().hasPrecipitation() && !biome.is(ArchetypeRegistry.DRY_OUT_EXCEPTION_BIOMES))) &&
                !player.isInWater() && !(player.isCreative() || player.isSpectator()) && !player.getItemBySlot(EquipmentSlot.HEAD).is(Items.TURTLE_HELMET);
          if(shouldDryOut){
-            ArchetypeUtils.passiveCondition(player, Conditions.VULNERABILITY, "vulnerable_when_dry", "vulnerable_when_dry", CONFIG.getFloat(ArchetypeRegistry.VULNERABLE_WHEN_DRY_VULNERABILITY), AttributeModifier.Operation.ADD_VALUE);
+            ArchetypeUtils.passiveCondition(player, Conditions.VULNERABILITY, "vulnerable_when_dry", "vulnerable_when_dry", ArchetypeConfig.getFloat(player, ArchetypeRegistry.VULNERABLE_WHEN_DRY_VULNERABILITY), AttributeModifier.Operation.ADD_VALUE);
          }
       }
    }
@@ -473,7 +474,7 @@ public class TickCallback {
       }
       
       MinecraftServer server = player.level().getServer();
-      float swimSpeed = CONFIG.getFloat(ArchetypeRegistry.GREAT_SWIMMER_MOVE_SPEED_MODIFIER);
+      float swimSpeed = ArchetypeConfig.getFloat(player, ArchetypeRegistry.GREAT_SWIMMER_MOVE_SPEED_MODIFIER);
       boolean greatSwimming = profile.hasAbility(ArchetypeRegistry.GREAT_SWIMMER) && player.isInWaterOrRain();
       if(greatSwimming && swimSpeed > 0){
          ArchetypeUtils.passiveCondition(player, Conditions.CELERITY, "great_swimmer", "great_swimmer", swimSpeed, AttributeModifier.Operation.ADD_VALUE);
@@ -496,7 +497,7 @@ public class TickCallback {
       boolean gaveReach = false;
       if(vehicle != null){
          if(!vehicle.entityTags().stream().filter(s -> s.contains("$" + MOD_ID + ".spirit_mount")).toList().isEmpty()){
-            reach(player, "mounted_reach", CONFIG.getDouble(ArchetypeRegistry.MOUNTED_RANGE));
+            reach(player, "mounted_reach", ArchetypeConfig.getDouble(player, ArchetypeRegistry.MOUNTED_RANGE));
             MinecraftUtils.attributeEffect(player, Attributes.SAFE_FALL_DISTANCE, 10, AttributeModifier.Operation.ADD_VALUE, archetypesId("mounted_fall"), false);
             gaveReach = true;
          }
@@ -509,8 +510,8 @@ public class TickCallback {
       
       boolean shouldIceMetamorph = profile.isMetamorphed() && profile.getMetamorph() == MetamorphTypes.ICE;
       boolean shouldIceMetamorphInAir = shouldIceMetamorph && player.onGround();
-      MinecraftUtils.attributeEffect(player, Attributes.FRICTION_MODIFIER, -CONFIG.getFloat(ArchetypeRegistry.METAMORPH_ICE_FRICTION_REDUCTION), AttributeModifier.Operation.ADD_VALUE, archetypesId("metamorph_ice_friction"), !shouldIceMetamorph);
-      MinecraftUtils.attributeEffect(player, Attributes.AIR_DRAG_MODIFIER, -CONFIG.getFloat(ArchetypeRegistry.METAMORPH_ICE_DRAG_REDUCTION), AttributeModifier.Operation.ADD_VALUE, archetypesId("metamorph_ice_drag"), !shouldIceMetamorphInAir);
+      MinecraftUtils.attributeEffect(player, Attributes.FRICTION_MODIFIER, -ArchetypeConfig.getFloat(player, ArchetypeRegistry.METAMORPH_ICE_FRICTION_REDUCTION), AttributeModifier.Operation.ADD_VALUE, archetypesId("metamorph_ice_friction"), !shouldIceMetamorph);
+      MinecraftUtils.attributeEffect(player, Attributes.AIR_DRAG_MODIFIER, -ArchetypeConfig.getFloat(player, ArchetypeRegistry.METAMORPH_ICE_DRAG_REDUCTION), AttributeModifier.Operation.ADD_VALUE, archetypesId("metamorph_ice_drag"), !shouldIceMetamorphInAir);
    }
    
    // Span and Lunge are fractions of the base range, the configs are in blocks
@@ -520,8 +521,8 @@ public class TickCallback {
    }
 
    public static void attributes(PlayerArchetypeData profile, ServerPlayer player){
-      MinecraftUtils.attributeEffect(player, Attributes.AIR_DRAG_MODIFIER, -CONFIG.getFloat(ArchetypeRegistry.LIGHTWEIGHT_DRAG_REDUCTION), AttributeModifier.Operation.ADD_VALUE, archetypesId("lightweight_drag"), !profile.hasAbility(ArchetypeRegistry.LIGHTWEIGHT));
-      MinecraftUtils.attributeEffect(player, Attributes.BOUNCINESS, CONFIG.getFloat(ArchetypeRegistry.BOUNCY_BOUNCINESS), AttributeModifier.Operation.ADD_VALUE, archetypesId("bouncy"), !profile.hasAbility(ArchetypeRegistry.BOUNCY));
+      MinecraftUtils.attributeEffect(player, Attributes.AIR_DRAG_MODIFIER, -ArchetypeConfig.getFloat(player, ArchetypeRegistry.LIGHTWEIGHT_DRAG_REDUCTION), AttributeModifier.Operation.ADD_VALUE, archetypesId("lightweight_drag"), !profile.hasAbility(ArchetypeRegistry.LIGHTWEIGHT));
+      MinecraftUtils.attributeEffect(player, Attributes.BOUNCINESS, ArchetypeConfig.getFloat(player, ArchetypeRegistry.BOUNCY_BOUNCINESS), AttributeModifier.Operation.ADD_VALUE, archetypesId("bouncy"), !profile.hasAbility(ArchetypeRegistry.BOUNCY));
 
       // Zero burning time means nothing can set these players alight, and it syncs so their client doesn't predict the flames either.
       // Putting the fire out afterwards instead made it flicker in lava, lava relights it every tick
@@ -551,16 +552,16 @@ public class TickCallback {
       MinecraftUtils.attributeEffect(player, Attributes.MAX_HEALTH, 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("massive_sized"), !profile.hasAbility(ArchetypeRegistry.MASSIVE_SIZED));
       
       if(profile.hasAbility(ArchetypeRegistry.LONG_ARMS)){
-         reach(player, "long_arms", CONFIG.getDouble(ArchetypeRegistry.LONG_ARMS_RANGE));
+         reach(player, "long_arms", ArchetypeConfig.getDouble(player, ArchetypeRegistry.LONG_ARMS_RANGE));
       }
 
       if(profile.hasAbility(ArchetypeRegistry.SPEEDY)){
-         ArchetypeUtils.passiveCondition(player, Conditions.CELERITY, "speedy", "speedy", CONFIG.getFloat(ArchetypeRegistry.SPEEDY_SPEED_BOOST), AttributeModifier.Operation.ADD_VALUE);
+         ArchetypeUtils.passiveCondition(player, Conditions.CELERITY, "speedy", "speedy", ArchetypeConfig.getFloat(player, ArchetypeRegistry.SPEEDY_SPEED_BOOST), AttributeModifier.Operation.ADD_VALUE);
       }
 
       if(profile.hasAbility(ArchetypeRegistry.THIRD_RAIL)){
          boolean onCopper = player.onGround() && player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement()).is(ArchetypeRegistry.THIRD_RAIL_BLOCKS);
-         float speed = (float) Mth.lerp(profile.getOxidation(), CONFIG.getDouble(ArchetypeRegistry.THIRD_RAIL_SPEED_BOOST), CONFIG.getDouble(ArchetypeRegistry.THIRD_RAIL_SPEED_BOOST_OXIDATION));
+         float speed = (float) Mth.lerp(profile.getOxidation(), ArchetypeConfig.getDouble(player, ArchetypeRegistry.THIRD_RAIL_SPEED_BOOST), ArchetypeConfig.getDouble(player, ArchetypeRegistry.THIRD_RAIL_SPEED_BOOST_OXIDATION));
          if(onCopper && speed > 0){
             Conditions.addCondition(player.level().getServer(), player, new ConditionInstance(
                   Conditions.CELERITY, archetypesId("third_rail"), 30,
@@ -579,38 +580,38 @@ public class TickCallback {
          stormWorld.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY() + player.getBbHeight() / 2, player.getZ(), 1 + player.getRandom().nextInt(2), player.getBbWidth() / 2, player.getBbHeight() / 2, player.getBbWidth() / 2, 0.1);
       }
 
-      MinecraftUtils.attributeEffect(player, Attributes.SNEAKING_SPEED, CONFIG.getDouble(ArchetypeRegistry.SNEAKY_SPEED_BOOST), AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("sneaky"), !profile.hasAbility(ArchetypeRegistry.SNEAKY));
+      MinecraftUtils.attributeEffect(player, Attributes.SNEAKING_SPEED, ArchetypeConfig.getDouble(player, ArchetypeRegistry.SNEAKY_SPEED_BOOST), AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("sneaky"), !profile.hasAbility(ArchetypeRegistry.SNEAKY));
       
-      MinecraftUtils.attributeEffect(player, Attributes.JUMP_STRENGTH, CONFIG.getDouble(ArchetypeRegistry.JUMPY_JUMP_BOOST), AttributeModifier.Operation.ADD_VALUE, archetypesId("jumpy"), !profile.hasAbility(ArchetypeRegistry.JUMPY));
-      MinecraftUtils.attributeEffect(player, Attributes.SAFE_FALL_DISTANCE, CONFIG.getDouble(ArchetypeRegistry.JUMPY_JUMP_BOOST) * 10, AttributeModifier.Operation.ADD_VALUE, archetypesId("jumpy"), !profile.hasAbility(ArchetypeRegistry.JUMPY));
+      MinecraftUtils.attributeEffect(player, Attributes.JUMP_STRENGTH, ArchetypeConfig.getDouble(player, ArchetypeRegistry.JUMPY_JUMP_BOOST), AttributeModifier.Operation.ADD_VALUE, archetypesId("jumpy"), !profile.hasAbility(ArchetypeRegistry.JUMPY));
+      MinecraftUtils.attributeEffect(player, Attributes.SAFE_FALL_DISTANCE, ArchetypeConfig.getDouble(player, ArchetypeRegistry.JUMPY_JUMP_BOOST) * 10, AttributeModifier.Operation.ADD_VALUE, archetypesId("jumpy"), !profile.hasAbility(ArchetypeRegistry.JUMPY));
       
-      MinecraftUtils.attributeEffect(player, Attributes.ATTACK_KNOCKBACK, CONFIG.getDouble(ArchetypeRegistry.HARD_HITTER_KNOCKBACK_INCREASE), AttributeModifier.Operation.ADD_VALUE, archetypesId("hard_hitter"), !profile.hasAbility(ArchetypeRegistry.HARD_HITTER));
+      MinecraftUtils.attributeEffect(player, Attributes.ATTACK_KNOCKBACK, ArchetypeConfig.getDouble(player, ArchetypeRegistry.HARD_HITTER_KNOCKBACK_INCREASE), AttributeModifier.Operation.ADD_VALUE, archetypesId("hard_hitter"), !profile.hasAbility(ArchetypeRegistry.HARD_HITTER));
       
       if(profile.hasAbility(ArchetypeRegistry.SOFT_HITTER)){
-         ArchetypeUtils.passiveMultiplier(player, Conditions.MIGHT, Conditions.FEEBLE, "soft_hitter", "soft_hitter", CONFIG.getDouble(ArchetypeRegistry.SOFT_HITTER_DAMAGE_REDUCTION));
+         ArchetypeUtils.passiveMultiplier(player, Conditions.MIGHT, Conditions.FEEBLE, "soft_hitter", "soft_hitter", ArchetypeConfig.getDouble(player, ArchetypeRegistry.SOFT_HITTER_DAMAGE_REDUCTION));
       }
 
       if(profile.hasAbility(ArchetypeRegistry.HARD_HITTER)){
-         ArchetypeUtils.passiveMultiplier(player, Conditions.MIGHT, Conditions.FEEBLE, "hard_hitter", "hard_hitter", CONFIG.getDouble(ArchetypeRegistry.HARD_HITTER_DAMAGE_INCREASE));
+         ArchetypeUtils.passiveMultiplier(player, Conditions.MIGHT, Conditions.FEEBLE, "hard_hitter", "hard_hitter", ArchetypeConfig.getDouble(player, ArchetypeRegistry.HARD_HITTER_DAMAGE_INCREASE));
       }
 
       if(profile.hasAbility(ArchetypeRegistry.HASTY)){
-         ArchetypeUtils.passiveCondition(player, Conditions.FERVOR, "hasty", "hasty", CONFIG.getFloat(ArchetypeRegistry.HASTY_ATTACK_SPEED_INCREASE), AttributeModifier.Operation.ADD_VALUE);
-         ArchetypeUtils.passiveMultiplier(player, Conditions.ALACRITY, Conditions.LETHARGY, "hasty", "hasty", CONFIG.getDouble(ArchetypeRegistry.HASTY_MINING_MODIFIER));
+         ArchetypeUtils.passiveCondition(player, Conditions.FERVOR, "hasty", "hasty", ArchetypeConfig.getFloat(player, ArchetypeRegistry.HASTY_ATTACK_SPEED_INCREASE), AttributeModifier.Operation.ADD_VALUE);
+         ArchetypeUtils.passiveMultiplier(player, Conditions.ALACRITY, Conditions.LETHARGY, "hasty", "hasty", ArchetypeConfig.getDouble(player, ArchetypeRegistry.HASTY_MINING_MODIFIER));
       }
 
       double knockbackTaken = 1;
-      if(profile.hasAbility(ArchetypeRegistry.INCREASED_KNOCKBACK)) knockbackTaken *= CONFIG.getDouble(ArchetypeRegistry.KNOCKBACK_INCREASE);
-      if(profile.hasAbility(ArchetypeRegistry.LIGHTWEIGHT)) knockbackTaken *= CONFIG.getDouble(ArchetypeRegistry.LIGHTWEIGHT_INCREASED_KNOCKBACK);
-      if(profile.hasAbility(ArchetypeRegistry.REDUCED_KNOCKBACK)) knockbackTaken *= CONFIG.getDouble(ArchetypeRegistry.KNOCKBACK_DECREASE);
-      if(profile.getMetamorph() == MetamorphTypes.NETHERITE) knockbackTaken *= CONFIG.getDouble(ArchetypeRegistry.METAMORPH_NETHERITE_KNOCKBACK_MODIFIER);
-      if(profile.getMetamorph() == MetamorphTypes.IRON) knockbackTaken *= CONFIG.getDouble(ArchetypeRegistry.METAMORPH_IRON_KNOCKBACK_MODIFIER);
+      if(profile.hasAbility(ArchetypeRegistry.INCREASED_KNOCKBACK)) knockbackTaken *= ArchetypeConfig.getDouble(player, ArchetypeRegistry.KNOCKBACK_INCREASE);
+      if(profile.hasAbility(ArchetypeRegistry.LIGHTWEIGHT)) knockbackTaken *= ArchetypeConfig.getDouble(player, ArchetypeRegistry.LIGHTWEIGHT_INCREASED_KNOCKBACK);
+      if(profile.hasAbility(ArchetypeRegistry.REDUCED_KNOCKBACK)) knockbackTaken *= ArchetypeConfig.getDouble(player, ArchetypeRegistry.KNOCKBACK_DECREASE);
+      if(profile.getMetamorph() == MetamorphTypes.NETHERITE) knockbackTaken *= ArchetypeConfig.getDouble(player, ArchetypeRegistry.METAMORPH_NETHERITE_KNOCKBACK_MODIFIER);
+      if(profile.getMetamorph() == MetamorphTypes.IRON) knockbackTaken *= ArchetypeConfig.getDouble(player, ArchetypeRegistry.METAMORPH_IRON_KNOCKBACK_MODIFIER);
       ArchetypeUtils.passiveMultiplier(player, Conditions.FALTER, Conditions.POISE, "knockback_taken", "knockback_taken", knockbackTaken);
       
-      MinecraftUtils.attributeEffect(player, Attributes.SAFE_FALL_DISTANCE, CONFIG.getDouble(ArchetypeRegistry.RESILIENT_JOINTS_EXTRA_FALL_BLOCKS), AttributeModifier.Operation.ADD_VALUE, archetypesId("resilient_joints"), !profile.hasAbility(ArchetypeRegistry.RESILIENT_JOINTS));
+      MinecraftUtils.attributeEffect(player, Attributes.SAFE_FALL_DISTANCE, ArchetypeConfig.getDouble(player, ArchetypeRegistry.RESILIENT_JOINTS_EXTRA_FALL_BLOCKS), AttributeModifier.Operation.ADD_VALUE, archetypesId("resilient_joints"), !profile.hasAbility(ArchetypeRegistry.RESILIENT_JOINTS));
       
-      MinecraftUtils.attributeEffect(player, Attributes.STEP_HEIGHT, -CONFIG.getDouble(ArchetypeRegistry.SHORT_LEGGED_STEP_REDUCTION), AttributeModifier.Operation.ADD_VALUE, archetypesId("short_legged"), !profile.hasAbility(ArchetypeRegistry.SHORT_LEGGED));
-      MinecraftUtils.attributeEffect(player, Attributes.STEP_HEIGHT, CONFIG.getDouble(ArchetypeRegistry.LONG_LEGGED_STEP_INCREASE), AttributeModifier.Operation.ADD_VALUE, archetypesId("long_legged"), !profile.hasAbility(ArchetypeRegistry.LONG_LEGGED));
+      MinecraftUtils.attributeEffect(player, Attributes.STEP_HEIGHT, -ArchetypeConfig.getDouble(player, ArchetypeRegistry.SHORT_LEGGED_STEP_REDUCTION), AttributeModifier.Operation.ADD_VALUE, archetypesId("short_legged"), !profile.hasAbility(ArchetypeRegistry.SHORT_LEGGED));
+      MinecraftUtils.attributeEffect(player, Attributes.STEP_HEIGHT, ArchetypeConfig.getDouble(player, ArchetypeRegistry.LONG_LEGGED_STEP_INCREASE), AttributeModifier.Operation.ADD_VALUE, archetypesId("long_legged"), !profile.hasAbility(ArchetypeRegistry.LONG_LEGGED));
       
       long timeOfDay = player.level().getOverworldClockTime();
       int day = (int) (timeOfDay / 24000L % Integer.MAX_VALUE);
@@ -620,26 +621,26 @@ public class TickCallback {
          Identifier slimeId = archetypesId("slime_moonlit_" + i);
          Identifier frogId = archetypesId("frog_moonlit_" + i);
          if(moonLevel == i && profile.hasAbility(ArchetypeRegistry.MOONLIT_SLIME) && profile.hasAbility(ArchetypeRegistry.SLIME_TOTEM)){
-            MinecraftUtils.attributeEffect(player, Attributes.MAX_HEALTH, CONFIG.getDouble(ArchetypeRegistry.MOONLIT_SLIME_HEALTH_PER_PHASE) * i, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, slimeId, false);
-            MinecraftUtils.attributeEffect(player, Attributes.SCALE, CONFIG.getDouble(ArchetypeRegistry.MOONLIT_SLIME_SIZE_PER_PHASE) * i, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, slimeId, false);
+            MinecraftUtils.attributeEffect(player, Attributes.MAX_HEALTH, ArchetypeConfig.getDouble(player, ArchetypeRegistry.MOONLIT_SLIME_HEALTH_PER_PHASE) * i, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, slimeId, false);
+            MinecraftUtils.attributeEffect(player, Attributes.SCALE, ArchetypeConfig.getDouble(player, ArchetypeRegistry.MOONLIT_SLIME_SIZE_PER_PHASE) * i, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, slimeId, false);
          }else{
-            MinecraftUtils.attributeEffect(player, Attributes.MAX_HEALTH, CONFIG.getDouble(ArchetypeRegistry.MOONLIT_SLIME_HEALTH_PER_PHASE) * i, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, slimeId, true);
-            MinecraftUtils.attributeEffect(player, Attributes.SCALE, CONFIG.getDouble(ArchetypeRegistry.MOONLIT_SLIME_SIZE_PER_PHASE) * i, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, slimeId, true);
+            MinecraftUtils.attributeEffect(player, Attributes.MAX_HEALTH, ArchetypeConfig.getDouble(player, ArchetypeRegistry.MOONLIT_SLIME_HEALTH_PER_PHASE) * i, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, slimeId, true);
+            MinecraftUtils.attributeEffect(player, Attributes.SCALE, ArchetypeConfig.getDouble(player, ArchetypeRegistry.MOONLIT_SLIME_SIZE_PER_PHASE) * i, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, slimeId, true);
          }
          
-         MinecraftUtils.attributeEffect(player, Attributes.MAX_HEALTH, CONFIG.getDouble(ArchetypeRegistry.MOONLIT_FROG_HEALTH_PER_MOON_PHASE) * i, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, frogId, moonLevel != i || !profile.hasAbility(ArchetypeRegistry.MOONLIT_FROG));
+         MinecraftUtils.attributeEffect(player, Attributes.MAX_HEALTH, ArchetypeConfig.getDouble(player, ArchetypeRegistry.MOONLIT_FROG_HEALTH_PER_MOON_PHASE) * i, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, frogId, moonLevel != i || !profile.hasAbility(ArchetypeRegistry.MOONLIT_FROG));
       }
    }
    
    private static void packHunterSkiddish(PlayerArchetypeData profile, ServerPlayer player){
       if(profile.hasAbility(ArchetypeRegistry.PACK_HUNTER)){
          Pair<Integer, Integer> pack = ArchetypeUtils.getNearbyPackHunterAllies(player);
-         double strengthPerAlly = CONFIG.getDouble(ArchetypeRegistry.PACK_HUNTER_STRENGTH_PER_ALLY);
-         double strengthPerHunter = CONFIG.getDouble(ArchetypeRegistry.PACK_HUNTER_STRENGTH_PER_PACK_HUNTER);
-         double strengthMax = CONFIG.getDouble(ArchetypeRegistry.PACK_HUNTER_STRENGTH_MAX);
-         double speedPerAlly = CONFIG.getDouble(ArchetypeRegistry.PACK_HUNTER_SPEED_PER_ALLY);
-         double speedPerHunter = CONFIG.getDouble(ArchetypeRegistry.PACK_HUNTER_SPEED_PER_PACK_HUNTER);
-         double speedMax = CONFIG.getDouble(ArchetypeRegistry.PACK_HUNTER_SPEED_MAX);
+         double strengthPerAlly = ArchetypeConfig.getDouble(player, ArchetypeRegistry.PACK_HUNTER_STRENGTH_PER_ALLY);
+         double strengthPerHunter = ArchetypeConfig.getDouble(player, ArchetypeRegistry.PACK_HUNTER_STRENGTH_PER_PACK_HUNTER);
+         double strengthMax = ArchetypeConfig.getDouble(player, ArchetypeRegistry.PACK_HUNTER_STRENGTH_MAX);
+         double speedPerAlly = ArchetypeConfig.getDouble(player, ArchetypeRegistry.PACK_HUNTER_SPEED_PER_ALLY);
+         double speedPerHunter = ArchetypeConfig.getDouble(player, ArchetypeRegistry.PACK_HUNTER_SPEED_PER_PACK_HUNTER);
+         double speedMax = ArchetypeConfig.getDouble(player, ArchetypeRegistry.PACK_HUNTER_SPEED_MAX);
          double strength = Math.min(strengthMax, strengthPerAlly * pack.getSecond() + strengthPerHunter * pack.getFirst());
          double speed = Math.min(speedMax, speedPerAlly * pack.getSecond() + speedPerHunter * pack.getFirst());
          
@@ -665,8 +666,8 @@ public class TickCallback {
       }
       
       if(profile.hasAbility(ArchetypeRegistry.SKIDDISH) && ArchetypeUtils.shouldProcSkiddish(player)){
-         double weakness = CONFIG.getDouble(ArchetypeRegistry.SKIDDISH_WEAKNESS);
-         double speed = CONFIG.getDouble(ArchetypeRegistry.SKIDDISH_SPEED);
+         double weakness = ArchetypeConfig.getDouble(player, ArchetypeRegistry.SKIDDISH_WEAKNESS);
+         double speed = ArchetypeConfig.getDouble(player, ArchetypeRegistry.SKIDDISH_SPEED);
          Conditions.addCondition(player.level().getServer(), player, new ConditionInstance(
                Conditions.FEEBLE, archetypesId("skiddish_feeble"), 10,
                (float) weakness, true, ArchetypeUtils.particles(false), true,
@@ -711,15 +712,15 @@ public class TickCallback {
       
       if(profile.hasAbility(ArchetypeRegistry.TUFF_EATER) && ArchetypeRegistry.TUFF_FOODS.containsKey(stack.getItem())){
          map = ArchetypeRegistry.TUFF_FOODS;
-         durationMod = (float) CONFIG.getDouble(ArchetypeRegistry.TUFF_FOOD_DURATION_MODIFIER);
+         durationMod = (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.TUFF_FOOD_DURATION_MODIFIER);
       }
       if(profile.hasAbility(ArchetypeRegistry.COPPER_EATER) && ArchetypeRegistry.COPPER_FOODS.containsKey(stack.getItem())){
          map = ArchetypeRegistry.COPPER_FOODS;
-         durationMod = (float) CONFIG.getDouble(ArchetypeRegistry.COPPER_FOOD_DURATION_MODIFIER);
+         durationMod = (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.COPPER_FOOD_DURATION_MODIFIER);
       }
       if(profile.hasAbility(ArchetypeRegistry.IRON_EATER) && ArchetypeRegistry.IRON_FOODS.containsKey(stack.getItem())){
          map = ArchetypeRegistry.IRON_FOODS;
-         durationMod = (float) CONFIG.getDouble(ArchetypeRegistry.IRON_FOOD_DURATION_MODIFIER);
+         durationMod = (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.IRON_FOOD_DURATION_MODIFIER);
       }
       
       ItemStack mainhand = player.getMainHandItem();
@@ -731,7 +732,7 @@ public class TickCallback {
             || (profile.hasAbility(ArchetypeRegistry.MAGMA_TOTEM) && stack.is(ArchetypeRegistry.MAGMA_CUBE_GROW_ITEMS))
             || (profile.hasAbility(ArchetypeRegistry.SULFUR_TOTEM) && stack.is(ArchetypeRegistry.SULFUR_GROW_ITEMS)));
       boolean shouldHaveFungusEatComponent = inHand && profile.hasAbility(ArchetypeRegistry.FUNGUS_SPEED_BOOST) && stack.is(Items.WARPED_FUNGUS);
-      boolean canWaxShield = profile.hasAbility(ArchetypeRegistry.WAX_SHIELD) && player.getAbsorptionAmount() < CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH);
+      boolean canWaxShield = profile.hasAbility(ArchetypeRegistry.WAX_SHIELD) && player.getAbsorptionAmount() < ArchetypeConfig.getDouble(player, ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH);
       boolean canWaxOxidation = profile.hasAbility(ArchetypeRegistry.OXIDIZES);
       boolean shouldHaveWaxEatComponent = inHand && stack.is(Items.HONEYCOMB) && (canWaxShield || canWaxOxidation);
       boolean shouldHaveScrapeComponent = inHand && stack.is(ArchetypeRegistry.SCRAPE_OXIDATION_ITEMS) && profile.hasAbility(ArchetypeRegistry.OXIDIZES) && profile.getOxidation() > 0 && map == null;
@@ -745,27 +746,27 @@ public class TickCallback {
          }
       }else if(shouldHaveGelatianEatComponent){
          if(!stack.has(DataComponents.CONSUMABLE)){
-            Consumable comp = Consumable.builder().sound(SoundEvents.GENERIC_EAT).animation(ItemUseAnimation.EAT).consumeSeconds(CONFIG.getInt(ArchetypeRegistry.GELATIAN_GROW_ITEM_EAT_DURATION) / 20.0f).hasConsumeParticles(true).build();
+            Consumable comp = Consumable.builder().sound(SoundEvents.GENERIC_EAT).animation(ItemUseAnimation.EAT).consumeSeconds(ArchetypeConfig.getInt(player, ArchetypeRegistry.GELATIAN_GROW_ITEM_EAT_DURATION) / 20.0f).hasConsumeParticles(true).build();
             stack.set(DataComponents.CONSUMABLE, comp);
          }
       }else if(shouldHaveMetamorphEatComponent){
          if(!stack.has(DataComponents.CONSUMABLE)){
-            Consumable comp = Consumable.builder().sound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.HONEY_BLOCK_SLIDE)).animation(ItemUseAnimation.DRINK).consumeSeconds(CONFIG.getInt(ArchetypeRegistry.METAMORPH_EAT_DURATION) / 20.0f).hasConsumeParticles(true).build();
+            Consumable comp = Consumable.builder().sound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.HONEY_BLOCK_SLIDE)).animation(ItemUseAnimation.DRINK).consumeSeconds(ArchetypeConfig.getInt(player, ArchetypeRegistry.METAMORPH_EAT_DURATION) / 20.0f).hasConsumeParticles(true).build();
             stack.set(DataComponents.CONSUMABLE, comp);
          }
       }else if(shouldHaveFungusEatComponent){
          if(!stack.has(DataComponents.CONSUMABLE)){
-            Consumable comp = Consumable.builder().sound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.STRIDER_EAT)).animation(ItemUseAnimation.EAT).consumeSeconds(CONFIG.getInt(ArchetypeRegistry.FUNGUS_SPEED_BOOST_CONSUME_DURATION) / 20.0f).hasConsumeParticles(true).build();
+            Consumable comp = Consumable.builder().sound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.STRIDER_EAT)).animation(ItemUseAnimation.EAT).consumeSeconds(ArchetypeConfig.getInt(player, ArchetypeRegistry.FUNGUS_SPEED_BOOST_CONSUME_DURATION) / 20.0f).hasConsumeParticles(true).build();
             stack.set(DataComponents.CONSUMABLE, comp);
          }
       }else if(shouldHaveWaxEatComponent){
          if(!stack.has(DataComponents.CONSUMABLE)){
-            Consumable comp = Consumable.builder().sound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.HONEYCOMB_WAX_ON)).animation(ItemUseAnimation.EAT).consumeSeconds(CONFIG.getInt(ArchetypeRegistry.WAX_SHIELD_CONSUME_DURATION) / 20.0f).hasConsumeParticles(true).build();
+            Consumable comp = Consumable.builder().sound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.HONEYCOMB_WAX_ON)).animation(ItemUseAnimation.EAT).consumeSeconds(ArchetypeConfig.getInt(player, ArchetypeRegistry.WAX_SHIELD_CONSUME_DURATION) / 20.0f).hasConsumeParticles(true).build();
             stack.set(DataComponents.CONSUMABLE, comp);
          }
       }else if(shouldHaveScrapeComponent){
          if(!stack.has(DataComponents.CONSUMABLE)){
-            Consumable comp = Consumable.builder().sound(SoundEvents.AXE_SCRAPE).animation(ItemUseAnimation.BRUSH).consumeSeconds(CONFIG.getInt(ArchetypeRegistry.SCRAPE_OXIDATION_DURATION) / 20.0f).hasConsumeParticles(false).build();
+            Consumable comp = Consumable.builder().sound(SoundEvents.AXE_SCRAPE).animation(ItemUseAnimation.BRUSH).consumeSeconds(ArchetypeConfig.getInt(player, ArchetypeRegistry.SCRAPE_OXIDATION_DURATION) / 20.0f).hasConsumeParticles(false).build();
             stack.set(DataComponents.CONSUMABLE, comp);
          }
       }else if(unusualFood && stack.has(DataComponents.CONSUMABLE)){ // Remove component

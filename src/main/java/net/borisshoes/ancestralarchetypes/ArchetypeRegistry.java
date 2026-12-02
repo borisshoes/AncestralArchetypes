@@ -921,7 +921,7 @@ public class ArchetypeRegistry {
    public static final ArchetypeAbility SHY = register(new ArchetypeAbility.ArchetypeAbilityBuilder("shy").setReliantConfigs(SHY_NOTICING_ANGLE, SHY_VIEWING_ANGLE).setDisplayStack(new ItemStackTemplate(Items.CARVED_PUMPKIN)).build());
    public static final ArchetypeAbility LONG_TELEPORT = register(new ArchetypeAbility.ArchetypeAbilityBuilder("long_teleport").setReliantConfigs(LONG_TELEPORT_DISTANCE, LONG_TELEPORT_COOLDOWN).setDisplayStack(new ItemStackTemplate(Items.ENDER_PEARL)).setActive().build());
    public static final ArchetypeAbility FORTIFY = register(new ArchetypeAbility.ArchetypeAbilityBuilder("fortify").setReliantConfigs(FORTIFY_COOLDOWN, FORTIFY_DURATION, FORTIFY_RECOVERY_TIME, FORTIFY_DAMAGE_MODIFIER).setDisplayStack(new ItemStackTemplate(Items.SHIELD)).setActive().build());
-   public static final ArchetypeAbility LEVITATION_BULLET = register(new ArchetypeAbility.ArchetypeAbilityBuilder("levitation_bullet").setReliantConfigs(LEVITATION_BULLET_COOLDOWN, LEVITATION_BULLET_COUNT).setDisplayStack(new ItemStackTemplate(Items.ARROW)).setActive().build());
+   public static final ArchetypeAbility LEVITATION_BULLET = register(new ArchetypeAbility.ArchetypeAbilityBuilder("levitation_bullet").setReliantConfigs(LEVITATION_BULLET_COOLDOWN, LEVITATION_BULLET_COUNT, LEVITATION_BULLET_DURATION, LEVITATION_BULLET_LEVEL, LEVITATION_BULLET_DAMAGE).setDisplayStack(new ItemStackTemplate(Items.ARROW)).setActive().build());
    public static final ArchetypeAbility BACKPACK = register(new ArchetypeAbility.ArchetypeAbilityBuilder("backpack").setDisplayStack(new ItemStackTemplate(Items.DYED_BUNDLE.magenta(), DataComponentPatch.builder().remove(DataComponents.BUNDLE_CONTENTS).build())).setActive().build());
    public static final ArchetypeAbility RANDOM_TELEPORT = register(new ArchetypeAbility.ArchetypeAbilityBuilder("random_teleport").setReliantConfigs(RANDOM_TELEPORT_COOLDOWN, RANDOM_TELEPORT_RANGE).setDisplayStack(new ItemStackTemplate(Items.CHORUS_FRUIT)).setActive().build());
    public static final ArchetypeAbility ENDER_GLIDER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("ender_glider").setReliantConfigs(GLIDER_COOLDOWN, GLIDER_DURATION, GLIDER_RECOVERY_TIME).setDisplayStack(new ItemStackTemplate(Items.ELYTRA)).setActive().build());
@@ -1368,7 +1368,7 @@ public class ArchetypeRegistry {
                   return true;
                }else if(profile.hasAbility(FISH_LOVER) && itemInstance.is(FISH_LOVER_FOODS)){
                   return true;
-               }else if(profile.hasAbility(OXIDIZES) && (oxidationFoodBoost(itemInstance) != null || itemInstance.is(SCRAPE_OXIDATION_ITEMS))){
+               }else if(profile.hasAbility(OXIDIZES) && (oxidationFoodBoost(profile, itemInstance) != null || itemInstance.is(SCRAPE_OXIDATION_ITEMS))){
                   return true;
                }else if(profile.hasAbility(BERRY_EATER) && (itemInstance.is(Items.GLOW_BERRIES) || itemInstance.is(Items.SWEET_BERRIES))){
                   return true;
@@ -1395,18 +1395,18 @@ public class ArchetypeRegistry {
                
                if(profile.hasAbility(TUFF_EATER) && TUFF_FOODS.containsKey(original.getItem())){
                   map = TUFF_FOODS;
-                  healthMod = (float) CONFIG.getDouble(ArchetypeRegistry.TUFF_FOOD_HEALTH_MODIFIER);
-                  durationMod = (float) CONFIG.getDouble(ArchetypeRegistry.TUFF_FOOD_DURATION_MODIFIER);
+                  healthMod = (float) ArchetypeConfig.getDouble(profile, ArchetypeRegistry.TUFF_FOOD_HEALTH_MODIFIER);
+                  durationMod = (float) ArchetypeConfig.getDouble(profile, ArchetypeRegistry.TUFF_FOOD_DURATION_MODIFIER);
                }
                if(profile.hasAbility(COPPER_EATER) && COPPER_FOODS.containsKey(original.getItem())){
                   map = COPPER_FOODS;
-                  healthMod = (float) CONFIG.getDouble(ArchetypeRegistry.COPPER_FOOD_HEALTH_MODIFIER);
-                  durationMod = (float) CONFIG.getDouble(ArchetypeRegistry.COPPER_FOOD_DURATION_MODIFIER);
+                  healthMod = (float) ArchetypeConfig.getDouble(profile, ArchetypeRegistry.COPPER_FOOD_HEALTH_MODIFIER);
+                  durationMod = (float) ArchetypeConfig.getDouble(profile, ArchetypeRegistry.COPPER_FOOD_DURATION_MODIFIER);
                }
                if(profile.hasAbility(IRON_EATER) && IRON_FOODS.containsKey(original.getItem())){
                   map = IRON_FOODS;
-                  healthMod = (float) CONFIG.getDouble(ArchetypeRegistry.IRON_FOOD_HEALTH_MODIFIER);
-                  durationMod = (float) CONFIG.getDouble(ArchetypeRegistry.IRON_FOOD_DURATION_MODIFIER);
+                  healthMod = (float) ArchetypeConfig.getDouble(profile, ArchetypeRegistry.IRON_FOOD_HEALTH_MODIFIER);
+                  durationMod = (float) ArchetypeConfig.getDouble(profile, ArchetypeRegistry.IRON_FOOD_DURATION_MODIFIER);
                }
                
                if(map != null){
@@ -1420,28 +1420,28 @@ public class ArchetypeRegistry {
                if(profile.hasAbility(SLIME_TOTEM) && original.is(ArchetypeRegistry.SLIME_GROW_ITEMS)){
                   ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                   List<Component> currentLore = new ArrayList<>(lore.styledLines());
-                  currentLore.add(getGrowItemLoreLine());
+                  currentLore.add(getGrowItemLoreLine(profile));
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
                
                if(profile.hasAbility(MAGMA_TOTEM) && original.is(ArchetypeRegistry.MAGMA_CUBE_GROW_ITEMS)){
                   ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                   List<Component> currentLore = new ArrayList<>(lore.styledLines());
-                  currentLore.add(getGrowItemLoreLine());
+                  currentLore.add(getGrowItemLoreLine(profile));
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
                
                if(profile.hasAbility(SULFUR_TOTEM) && original.is(ArchetypeRegistry.SULFUR_GROW_ITEMS)){
                   ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                   List<Component> currentLore = new ArrayList<>(lore.styledLines());
-                  currentLore.add(getGrowItemLoreLine());
+                  currentLore.add(getGrowItemLoreLine(profile));
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
                
                if(profile.hasAbility(FUNGUS_SPEED_BOOST) && original.is(Items.WARPED_FUNGUS)){
                   ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                   List<Component> currentLore = new ArrayList<>(lore.styledLines());
-                  currentLore.add(fungusLoreLine());
+                  currentLore.add(fungusLoreLine(profile));
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
                
@@ -1452,52 +1452,52 @@ public class ArchetypeRegistry {
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
 
-               if(profile.hasAbility(OXIDIZES) && oxidationFoodBoost(original) != null){
+               if(profile.hasAbility(OXIDIZES) && oxidationFoodBoost(profile, original) != null){
                   ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                   List<Component> currentLore = new ArrayList<>(lore.styledLines());
-                  currentLore.add(oxidizedFoodLoreLine(original));
+                  currentLore.add(oxidizedFoodLoreLine(profile, original));
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
 
                if(profile.hasAbility(OXIDIZES) && original.is(SCRAPE_OXIDATION_ITEMS)){
                   ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                   List<Component> currentLore = new ArrayList<>(lore.styledLines());
-                  currentLore.add(scrapeLoreLine());
+                  currentLore.add(scrapeLoreLine(profile));
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
 
                if(profile.hasAbility(OXIDIZES) && original.is(Items.HONEYCOMB)){
                   ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                   List<Component> currentLore = new ArrayList<>(lore.styledLines());
-                  currentLore.add(waxOxidationLoreLine());
+                  currentLore.add(waxOxidationLoreLine(profile));
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
 
                if(profile.hasAbility(FISH_LOVER) && original.is(FISH_LOVER_FOODS)){
                   ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                   List<Component> currentLore = new ArrayList<>(lore.styledLines());
-                  currentLore.add(fishLoverLoreLine());
+                  currentLore.add(fishLoverLoreLine(profile));
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
                
                if(profile.hasAbility(BERRY_EATER) && original.is(Items.GLOW_BERRIES)){
                   ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                   List<Component> currentLore = new ArrayList<>(lore.styledLines());
-                  currentLore.add(glowBerryLoreLine());
+                  currentLore.add(glowBerryLoreLine(profile));
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
                
                if(profile.hasAbility(BERRY_EATER) && original.is(Items.SWEET_BERRIES)){
                   ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                   List<Component> currentLore = new ArrayList<>(lore.styledLines());
-                  currentLore.add(sweetBerryLoreLine());
+                  currentLore.add(sweetBerryLoreLine(profile));
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
                
                if(profile.hasAbility(METAMORPH) && ArchetypeRegistry.METAMORPH_ITEMS.values().stream().anyMatch(original::is)){
                   ItemLore lore = client.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
                   List<Component> currentLore = new ArrayList<>(lore.styledLines());
-                  currentLore.add(metamorphLoreLine());
+                  currentLore.add(metamorphLoreLine(profile));
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
                
@@ -1526,9 +1526,9 @@ public class ArchetypeRegistry {
       );
    }
    
-   private static Component getGrowItemLoreLine(){
+   private static Component getGrowItemLoreLine(PlayerArchetypeData profile){
       DecimalFormat df = new DecimalFormat("0.###");
-      int eatTime = CONFIG.getInt(ArchetypeRegistry.GELATIAN_GROW_ITEM_EAT_DURATION);
+      int eatTime = ArchetypeConfig.getInt(profile, ArchetypeRegistry.GELATIAN_GROW_ITEM_EAT_DURATION);
       return TextUtils.removeItalics(Component.literal("").withStyle(ChatFormatting.DARK_PURPLE)
             .append(Component.translatable("text.ancestralarchetypes.consume_1"))
             .append(Component.literal(df.format(eatTime / 20.0) + " ").withStyle(ChatFormatting.GOLD))
@@ -1537,11 +1537,11 @@ public class ArchetypeRegistry {
       );
    }
    
-   private static Component fungusLoreLine(){
+   private static Component fungusLoreLine(PlayerArchetypeData profile){
       DecimalFormat df = new DecimalFormat("0.###");
-      int eatTime = CONFIG.getInt(ArchetypeRegistry.FUNGUS_SPEED_BOOST_CONSUME_DURATION);
-      double boost = CONFIG.getDouble(ArchetypeRegistry.FUNGUS_SPEED_BOOST_MULTIPLIER);
-      int boostDuration = CONFIG.getInt(ArchetypeRegistry.FUNGUS_SPEED_BOOST_DURATION);
+      int eatTime = ArchetypeConfig.getInt(profile, ArchetypeRegistry.FUNGUS_SPEED_BOOST_CONSUME_DURATION);
+      double boost = ArchetypeConfig.getDouble(profile, ArchetypeRegistry.FUNGUS_SPEED_BOOST_MULTIPLIER);
+      int boostDuration = ArchetypeConfig.getInt(profile, ArchetypeRegistry.FUNGUS_SPEED_BOOST_DURATION);
       return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.fungus_consume",
             Component.literal(df.format(eatTime / 20.0)).withStyle(ChatFormatting.GOLD),
             Component.translatable("text.ancestralarchetypes.seconds").withStyle(ChatFormatting.GOLD),
@@ -1553,10 +1553,10 @@ public class ArchetypeRegistry {
    
    private static Component waxLoreLine(PlayerArchetypeData profile){
       DecimalFormat df = new DecimalFormat("0.###");
-      int eatTime = CONFIG.getInt(ArchetypeRegistry.WAX_SHIELD_CONSUME_DURATION);
-      double boost = Math.min(CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH), CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_HEALTH) * profile.getWaxShieldHealthMultiplier());
-      double boostMax = CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH);
-      int boostDuration = (int) Math.round(CONFIG.getInt(ArchetypeRegistry.WAX_SHIELD_DURATION) * profile.getWaxShieldDurationMultiplier());
+      int eatTime = ArchetypeConfig.getInt(profile, ArchetypeRegistry.WAX_SHIELD_CONSUME_DURATION);
+      double boost = Math.min(ArchetypeConfig.getDouble(profile, ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH), ArchetypeConfig.getDouble(profile, ArchetypeRegistry.WAX_SHIELD_HEALTH) * profile.getWaxShieldHealthMultiplier());
+      double boostMax = ArchetypeConfig.getDouble(profile, ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH);
+      int boostDuration = (int) Math.round(ArchetypeConfig.getInt(profile, ArchetypeRegistry.WAX_SHIELD_DURATION) * profile.getWaxShieldDurationMultiplier());
       return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.wax_consume",
             Component.literal(df.format(eatTime / 20.0)).withStyle(ChatFormatting.GOLD),
             Component.translatable("text.ancestralarchetypes.seconds").withStyle(ChatFormatting.GOLD),
@@ -1569,9 +1569,9 @@ public class ArchetypeRegistry {
       ).withStyle(ChatFormatting.DARK_PURPLE));
    }
    
-   private static Component waxOxidationLoreLine(){
+   private static Component waxOxidationLoreLine(PlayerArchetypeData profile){
       DecimalFormat df = new DecimalFormat("0.###");
-      int pauseDuration = CONFIG.getInt(ArchetypeRegistry.WAX_OXIDATION_PAUSE_DURATION);
+      int pauseDuration = ArchetypeConfig.getInt(profile, ArchetypeRegistry.WAX_OXIDATION_PAUSE_DURATION);
       return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.wax_oxidation_consume",
             Component.literal(df.format(pauseDuration / 1200.0)).withStyle(ChatFormatting.GOLD),
             Component.translatable("text.ancestralarchetypes.minutes").withStyle(ChatFormatting.GOLD)
@@ -1579,20 +1579,20 @@ public class ArchetypeRegistry {
    }
 
    // The oxidation rate multiplier and duration in ticks that eating a weathered copper food gives, null for anything else
-   public static Pair<Double, Integer> oxidationFoodBoost(ItemInstance stack){
+   public static Pair<Double, Integer> oxidationFoodBoost(PlayerArchetypeData profile, ItemInstance stack){
       if(stack.is(OXIDIZED_COPPER_FOODS)){
-         return new Pair<>(CONFIG.getDouble(OXIDIZED_FOOD_RATE_MULTIPLIER), CONFIG.getInt(OXIDIZED_FOOD_RATE_DURATION));
+         return new Pair<>(ArchetypeConfig.getDouble(profile, OXIDIZED_FOOD_RATE_MULTIPLIER), ArchetypeConfig.getInt(profile, OXIDIZED_FOOD_RATE_DURATION));
       }else if(stack.is(WEATHERED_COPPER_FOODS)){
-         return new Pair<>(CONFIG.getDouble(WEATHERED_FOOD_RATE_MULTIPLIER), CONFIG.getInt(WEATHERED_FOOD_RATE_DURATION));
+         return new Pair<>(ArchetypeConfig.getDouble(profile, WEATHERED_FOOD_RATE_MULTIPLIER), ArchetypeConfig.getInt(profile, WEATHERED_FOOD_RATE_DURATION));
       }else if(stack.is(EXPOSED_COPPER_FOODS)){
-         return new Pair<>(CONFIG.getDouble(EXPOSED_FOOD_RATE_MULTIPLIER), CONFIG.getInt(EXPOSED_FOOD_RATE_DURATION));
+         return new Pair<>(ArchetypeConfig.getDouble(profile, EXPOSED_FOOD_RATE_MULTIPLIER), ArchetypeConfig.getInt(profile, EXPOSED_FOOD_RATE_DURATION));
       }
       return null;
    }
 
-   private static Component oxidizedFoodLoreLine(ItemStack stack){
+   private static Component oxidizedFoodLoreLine(PlayerArchetypeData profile, ItemStack stack){
       DecimalFormat df = new DecimalFormat("0.###");
-      Pair<Double, Integer> boost = oxidationFoodBoost(stack);
+      Pair<Double, Integer> boost = oxidationFoodBoost(profile, stack);
       return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.oxidized_food_consume",
             Component.literal(df.format(boost.getFirst())).withStyle(ChatFormatting.RED),
             Component.literal(df.format(boost.getSecond() / 20.0)).withStyle(ChatFormatting.GOLD),
@@ -1600,20 +1600,20 @@ public class ArchetypeRegistry {
       ).withStyle(ChatFormatting.DARK_PURPLE));
    }
 
-   private static Component scrapeLoreLine(){
+   private static Component scrapeLoreLine(PlayerArchetypeData profile){
       DecimalFormat df = new DecimalFormat("0.###");
       return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.scrape_consume",
-            Component.literal(df.format(CONFIG.getInt(ArchetypeRegistry.SCRAPE_OXIDATION_DURATION) / 20.0)).withStyle(ChatFormatting.GOLD),
+            Component.literal(df.format(ArchetypeConfig.getInt(profile, ArchetypeRegistry.SCRAPE_OXIDATION_DURATION) / 20.0)).withStyle(ChatFormatting.GOLD),
             Component.translatable("text.ancestralarchetypes.seconds").withStyle(ChatFormatting.GOLD),
-            Component.literal(df.format(CONFIG.getDouble(ArchetypeRegistry.SCRAPE_OXIDATION_AMOUNT) * 100.0)).withStyle(ChatFormatting.RED),
-            Component.literal(String.valueOf(CONFIG.getInt(ArchetypeRegistry.SCRAPE_DURABILITY_COST))).withStyle(ChatFormatting.RED)
+            Component.literal(df.format(ArchetypeConfig.getDouble(profile, ArchetypeRegistry.SCRAPE_OXIDATION_AMOUNT) * 100.0)).withStyle(ChatFormatting.RED),
+            Component.literal(String.valueOf(ArchetypeConfig.getInt(profile, ArchetypeRegistry.SCRAPE_DURABILITY_COST))).withStyle(ChatFormatting.RED)
       ).withStyle(ChatFormatting.DARK_PURPLE));
    }
 
-   private static Component fishLoverLoreLine(){
+   private static Component fishLoverLoreLine(PlayerArchetypeData profile){
       DecimalFormat df = new DecimalFormat("0.###");
-      int regenTime = CONFIG.getInt(ArchetypeRegistry.FISH_LOVER_DURATION);
-      double regenRate = CONFIG.getDouble(ArchetypeRegistry.FISH_LOVER_REGENERATION);
+      int regenTime = ArchetypeConfig.getInt(profile, ArchetypeRegistry.FISH_LOVER_DURATION);
+      double regenRate = ArchetypeConfig.getDouble(profile, ArchetypeRegistry.FISH_LOVER_REGENERATION);
       double heartsHealed = regenRate * regenTime / 2.0;
       return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.fish_lover_consume",
             Component.literal(df.format(heartsHealed)).withStyle(ChatFormatting.RED),
@@ -1623,12 +1623,12 @@ public class ArchetypeRegistry {
       ).withStyle(ChatFormatting.DARK_PURPLE));
    }
 
-   private static Component sweetBerryLoreLine(){
+   private static Component sweetBerryLoreLine(PlayerArchetypeData profile){
       DecimalFormat df = new DecimalFormat("0.###");
-      int damageTime = CONFIG.getInt(ArchetypeRegistry.BERRY_EATER_SWEET_STRENGTH_DURATION);
-      int regenTime = CONFIG.getInt(ArchetypeRegistry.BERRY_EATER_SWEET_REGEN_DURATION);
-      double damageBoost = CONFIG.getDouble(ArchetypeRegistry.BERRY_EATER_SWEET_STRENGTH);
-      double regenRate = CONFIG.getDouble(ArchetypeRegistry.BERRY_EATER_SWEET_REGEN_RATE);
+      int damageTime = ArchetypeConfig.getInt(profile, ArchetypeRegistry.BERRY_EATER_SWEET_STRENGTH_DURATION);
+      int regenTime = ArchetypeConfig.getInt(profile, ArchetypeRegistry.BERRY_EATER_SWEET_REGEN_DURATION);
+      double damageBoost = ArchetypeConfig.getDouble(profile, ArchetypeRegistry.BERRY_EATER_SWEET_STRENGTH);
+      double regenRate = ArchetypeConfig.getDouble(profile, ArchetypeRegistry.BERRY_EATER_SWEET_REGEN_RATE);
       double heartsHealed = regenRate * regenTime / 2.0;
       return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.sweet_berry_consume",
             Component.literal(df.format(damageBoost * 100.0)).withStyle(ChatFormatting.RED),
@@ -1641,12 +1641,12 @@ public class ArchetypeRegistry {
       ).withStyle(ChatFormatting.DARK_PURPLE));
    }
    
-   private static Component glowBerryLoreLine(){
+   private static Component glowBerryLoreLine(PlayerArchetypeData profile){
       DecimalFormat df = new DecimalFormat("0.###");
-      int speedTime = CONFIG.getInt(ArchetypeRegistry.BERRY_EATER_GLOW_SPEED_DURATION);
-      int absTime = CONFIG.getInt(ArchetypeRegistry.BERRY_EATER_GLOW_ABSORPTION_DURATION);
-      double speedBoost = CONFIG.getDouble(ArchetypeRegistry.BERRY_EATER_GLOW_SPEED);
-      double absAmount = CONFIG.getDouble(ArchetypeRegistry.BERRY_EATER_GLOW_ABSORPTION);
+      int speedTime = ArchetypeConfig.getInt(profile, ArchetypeRegistry.BERRY_EATER_GLOW_SPEED_DURATION);
+      int absTime = ArchetypeConfig.getInt(profile, ArchetypeRegistry.BERRY_EATER_GLOW_ABSORPTION_DURATION);
+      double speedBoost = ArchetypeConfig.getDouble(profile, ArchetypeRegistry.BERRY_EATER_GLOW_SPEED);
+      double absAmount = ArchetypeConfig.getDouble(profile, ArchetypeRegistry.BERRY_EATER_GLOW_ABSORPTION);
       return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.glow_berry_consume",
             Component.literal(df.format(speedBoost * 100.0)).withStyle(ChatFormatting.RED),
             Component.literal(df.format(speedTime / 20.0)).withStyle(ChatFormatting.GOLD),
@@ -1658,10 +1658,10 @@ public class ArchetypeRegistry {
       ).withStyle(ChatFormatting.DARK_PURPLE));
    }
    
-   private static Component metamorphLoreLine(){
+   private static Component metamorphLoreLine(PlayerArchetypeData profile){
       DecimalFormat df = new DecimalFormat("0.###");
-      int eatTime = CONFIG.getInt(ArchetypeRegistry.METAMORPH_EAT_DURATION);
-      int abilityDuration = CONFIG.getInt(ArchetypeRegistry.METAMORPH_ABILITY_DURATION);
+      int eatTime = ArchetypeConfig.getInt(profile, ArchetypeRegistry.METAMORPH_EAT_DURATION);
+      int abilityDuration = ArchetypeConfig.getInt(profile, ArchetypeRegistry.METAMORPH_ABILITY_DURATION);
       return TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.metamorph_consume",
             Component.literal(df.format(eatTime / 20.0)).withStyle(ChatFormatting.GOLD),
             Component.translatable("text.ancestralarchetypes.seconds").withStyle(ChatFormatting.GOLD),

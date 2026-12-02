@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes.items;
 
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.ancestralarchetypes.gui.PotionSelectionGui;
@@ -89,7 +90,7 @@ public class PortableCauldronItem extends AbilityItem {
             potionComp.forEachEffect(effect -> {
                totalDuration.addAndGet(effect.getDuration());
             }, 1);
-            profile.setAbilityCooldown(this.ability, (int) Math.max(CONFIG.getInt(ArchetypeRegistry.CAULDRON_INSTANT_EFFECT_COOLDOWN), totalDuration.get() * CONFIG.getDouble(ArchetypeRegistry.CAULDRON_THROWABLE_COOLDOWN_MODIFIER)));
+            profile.setAbilityCooldown(this.ability, (int) Math.max(ArchetypeConfig.getInt(player, ArchetypeRegistry.CAULDRON_INSTANT_EFFECT_COOLDOWN), totalDuration.get() * ArchetypeConfig.getDouble(player, ArchetypeRegistry.CAULDRON_THROWABLE_COOLDOWN_MODIFIER)));
          }
       }
       
@@ -108,7 +109,7 @@ public class PortableCauldronItem extends AbilityItem {
             totalDuration.addAndGet(effect.getDuration());
             player.addEffect(effect);
          }, 1);
-         profile.setAbilityCooldown(this.ability, (int) Math.max(CONFIG.getInt(ArchetypeRegistry.CAULDRON_INSTANT_EFFECT_COOLDOWN), totalDuration.get() * CONFIG.getDouble(ArchetypeRegistry.CAULDRON_DRINKABLE_COOLDOWN_MODIFIER)));
+         profile.setAbilityCooldown(this.ability, (int) Math.max(ArchetypeConfig.getInt(player, ArchetypeRegistry.CAULDRON_INSTANT_EFFECT_COOLDOWN), totalDuration.get() * ArchetypeConfig.getDouble(player, ArchetypeRegistry.CAULDRON_DRINKABLE_COOLDOWN_MODIFIER)));
       }
       
       player.connection.send(new ClientboundContainerSetSlotPacket(player.inventoryMenu.containerId, player.inventoryMenu.incrementStateId(), player.getUsedItemHand() == InteractionHand.MAIN_HAND ? 36 + player.getInventory().getSelectedSlot() : 45, stack));

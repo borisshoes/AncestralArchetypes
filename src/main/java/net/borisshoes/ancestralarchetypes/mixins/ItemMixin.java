@@ -2,6 +2,7 @@ package net.borisshoes.ancestralarchetypes.mixins;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.datafixers.util.Pair;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.ancestralarchetypes.callbacks.GlowBerryShieldCallback;
@@ -56,8 +57,8 @@ public class ItemMixin {
 
          // Scraping wears the axe down instead of using it up
          if(profile.hasAbility(ArchetypeRegistry.OXIDIZES) && stack.is(ArchetypeRegistry.SCRAPE_OXIDATION_ITEMS) && !(profile.hasAbility(ArchetypeRegistry.IRON_EATER) && ArchetypeRegistry.IRON_FOODS.containsKey(stack.getItem()))){
-            profile.setOxidation(profile.getOxidation() - CONFIG.getDouble(ArchetypeRegistry.SCRAPE_OXIDATION_AMOUNT));
-            int durabilityCost = CONFIG.getInt(ArchetypeRegistry.SCRAPE_DURABILITY_COST);
+            profile.setOxidation(profile.getOxidation() - ArchetypeConfig.getDouble(playerEntity, ArchetypeRegistry.SCRAPE_OXIDATION_AMOUNT));
+            int durabilityCost = ArchetypeConfig.getInt(playerEntity, ArchetypeRegistry.SCRAPE_DURABILITY_COST);
             if(durabilityCost > 0 && stack.getMaxDamage() > 0){
                stack.hurtAndBreak(durabilityCost, playerEntity, playerEntity.getUsedItemHand());
             }
@@ -71,19 +72,19 @@ public class ItemMixin {
          if(ArchetypeRegistry.TUFF_FOODS.containsKey(stack.getItem())){
             if(profile.hasAbility(ArchetypeRegistry.TUFF_EATER)){
                map = ArchetypeRegistry.TUFF_FOODS;
-               healthMod = (float) CONFIG.getDouble(ArchetypeRegistry.TUFF_FOOD_HEALTH_MODIFIER);
+               healthMod = (float) ArchetypeConfig.getDouble(playerEntity, ArchetypeRegistry.TUFF_FOOD_HEALTH_MODIFIER);
             }
          }
          if(ArchetypeRegistry.COPPER_FOODS.containsKey(stack.getItem())){
             if(profile.hasAbility(ArchetypeRegistry.COPPER_EATER)){
                map = ArchetypeRegistry.COPPER_FOODS;
-               healthMod = (float) CONFIG.getDouble(ArchetypeRegistry.COPPER_FOOD_HEALTH_MODIFIER);
+               healthMod = (float) ArchetypeConfig.getDouble(playerEntity, ArchetypeRegistry.COPPER_FOOD_HEALTH_MODIFIER);
             }
          }
          if(ArchetypeRegistry.IRON_FOODS.containsKey(stack.getItem())){
             if(profile.hasAbility(ArchetypeRegistry.IRON_EATER)){
                map = ArchetypeRegistry.IRON_FOODS;
-               healthMod = (float) CONFIG.getDouble(ArchetypeRegistry.IRON_FOOD_HEALTH_MODIFIER);
+               healthMod = (float) ArchetypeConfig.getDouble(playerEntity, ArchetypeRegistry.IRON_FOOD_HEALTH_MODIFIER);
             }
          }
          
@@ -94,7 +95,7 @@ public class ItemMixin {
          }
 
          if(profile.hasAbility(ArchetypeRegistry.OXIDIZES)){
-            Pair<Double, Integer> boost = ArchetypeRegistry.oxidationFoodBoost(stack);
+            Pair<Double, Integer> boost = ArchetypeRegistry.oxidationFoodBoost(profile, stack);
             if(boost != null) profile.boostOxidation(boost.getFirst(), boost.getSecond());
          }
 
@@ -107,8 +108,8 @@ public class ItemMixin {
          }
          
          if(profile.hasAbility(ArchetypeRegistry.FUNGUS_SPEED_BOOST) && stack.is(Items.WARPED_FUNGUS)){
-            float speedBoost = CONFIG.getFloat(ArchetypeRegistry.FUNGUS_SPEED_BOOST_MULTIPLIER);
-            int speedTime = CONFIG.getInt(ArchetypeRegistry.FUNGUS_SPEED_BOOST_DURATION);
+            float speedBoost = ArchetypeConfig.getFloat(playerEntity, ArchetypeRegistry.FUNGUS_SPEED_BOOST_MULTIPLIER);
+            int speedTime = ArchetypeConfig.getInt(playerEntity, ArchetypeRegistry.FUNGUS_SPEED_BOOST_DURATION);
             
             if(speedTime > 0){
                Conditions.addCondition(playerEntity.level().getServer(), playerEntity, new ConditionInstance(
@@ -121,10 +122,10 @@ public class ItemMixin {
          }
          
          if(profile.hasAbility(ArchetypeRegistry.BERRY_EATER) && stack.is(Items.SWEET_BERRIES)){
-            int damageTime = CONFIG.getInt(ArchetypeRegistry.BERRY_EATER_SWEET_STRENGTH_DURATION);
-            int regenTime = CONFIG.getInt(ArchetypeRegistry.BERRY_EATER_SWEET_REGEN_DURATION);
-            float damageBoost = CONFIG.getFloat(ArchetypeRegistry.BERRY_EATER_SWEET_STRENGTH);
-            float regenRate = CONFIG.getFloat(ArchetypeRegistry.BERRY_EATER_SWEET_REGEN_RATE);
+            int damageTime = ArchetypeConfig.getInt(playerEntity, ArchetypeRegistry.BERRY_EATER_SWEET_STRENGTH_DURATION);
+            int regenTime = ArchetypeConfig.getInt(playerEntity, ArchetypeRegistry.BERRY_EATER_SWEET_REGEN_DURATION);
+            float damageBoost = ArchetypeConfig.getFloat(playerEntity, ArchetypeRegistry.BERRY_EATER_SWEET_STRENGTH);
+            float regenRate = ArchetypeConfig.getFloat(playerEntity, ArchetypeRegistry.BERRY_EATER_SWEET_REGEN_RATE);
             
             if(damageTime > 0){
                Conditions.addCondition(playerEntity.level().getServer(), playerEntity, new ConditionInstance(
@@ -146,10 +147,10 @@ public class ItemMixin {
          }
          
          if(profile.hasAbility(ArchetypeRegistry.BERRY_EATER) && stack.is(Items.GLOW_BERRIES)){
-            int speedTime = CONFIG.getInt(ArchetypeRegistry.BERRY_EATER_GLOW_SPEED_DURATION);
-            int absTime = CONFIG.getInt(ArchetypeRegistry.BERRY_EATER_GLOW_ABSORPTION_DURATION);
-            float speedBoost = CONFIG.getFloat(ArchetypeRegistry.BERRY_EATER_GLOW_SPEED);
-            float absAmount = CONFIG.getFloat(ArchetypeRegistry.BERRY_EATER_GLOW_ABSORPTION);
+            int speedTime = ArchetypeConfig.getInt(playerEntity, ArchetypeRegistry.BERRY_EATER_GLOW_SPEED_DURATION);
+            int absTime = ArchetypeConfig.getInt(playerEntity, ArchetypeRegistry.BERRY_EATER_GLOW_ABSORPTION_DURATION);
+            float speedBoost = ArchetypeConfig.getFloat(playerEntity, ArchetypeRegistry.BERRY_EATER_GLOW_SPEED);
+            float absAmount = ArchetypeConfig.getFloat(playerEntity, ArchetypeRegistry.BERRY_EATER_GLOW_ABSORPTION);
             
             if(speedTime > 0){
                Conditions.addCondition(playerEntity.level().getServer(), playerEntity, new ConditionInstance(
@@ -171,23 +172,23 @@ public class ItemMixin {
             SoundUtils.playSongToPlayer(playerEntity, SoundEvents.AXE_WAX_OFF, 0.5f, 1.8f);
 
             if(profile.hasAbility(ArchetypeRegistry.WAX_SHIELD)){
-               double maxAbs = CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH);
+               double maxAbs = ArchetypeConfig.getDouble(playerEntity, ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH);
                float curAbs = playerEntity.getAbsorptionAmount();
-               float addedAbs = (float) Math.min(maxAbs, CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_HEALTH) * profile.getWaxShieldHealthMultiplier());
-               int duration = (int) Math.max(1, Math.round(CONFIG.getInt(ArchetypeRegistry.WAX_SHIELD_DURATION) * profile.getWaxShieldDurationMultiplier()));
+               float addedAbs = (float) Math.min(maxAbs, ArchetypeConfig.getDouble(playerEntity, ArchetypeRegistry.WAX_SHIELD_HEALTH) * profile.getWaxShieldHealthMultiplier());
+               int duration = (int) Math.max(1, Math.round(ArchetypeConfig.getInt(playerEntity, ArchetypeRegistry.WAX_SHIELD_DURATION) * profile.getWaxShieldDurationMultiplier()));
                BorisLib.addTickTimerCallback(new WaxShieldCallback(duration, playerEntity, addedAbs));
                MinecraftUtils.addMaxAbsorption(playerEntity, archetypesId(ArchetypeRegistry.WAX_SHIELD.id()), addedAbs);
                playerEntity.setAbsorptionAmount((curAbs + addedAbs));
             }
 
             if(profile.hasAbility(ArchetypeRegistry.OXIDIZES)){
-               profile.setOxidationPauseTicks(CONFIG.getInt(ArchetypeRegistry.WAX_OXIDATION_PAUSE_DURATION));
+               profile.setOxidationPauseTicks(ArchetypeConfig.getInt(playerEntity, ArchetypeRegistry.WAX_OXIDATION_PAUSE_DURATION));
             }
          }
 
          if(profile.hasAbility(ArchetypeRegistry.FISH_LOVER) && stack.is(ArchetypeRegistry.FISH_LOVER_FOODS)){
-            int regenTime = CONFIG.getInt(ArchetypeRegistry.FISH_LOVER_DURATION);
-            float regenRate = CONFIG.getFloat(ArchetypeRegistry.FISH_LOVER_REGENERATION);
+            int regenTime = ArchetypeConfig.getInt(playerEntity, ArchetypeRegistry.FISH_LOVER_DURATION);
+            float regenRate = ArchetypeConfig.getFloat(playerEntity, ArchetypeRegistry.FISH_LOVER_REGENERATION);
 
             if(regenTime > 0){
                Conditions.addCondition(playerEntity.level().getServer(), playerEntity, new ConditionInstance(
@@ -200,13 +201,13 @@ public class ItemMixin {
          }
          
          if(profile.hasAbility(ArchetypeRegistry.CHOCOLATE_ALLERGY) && stack.is(ArchetypeRegistry.CHOCOLATE_ALLERGY_FOODS)){
-            playerEntity.addEffect(new MobEffectInstance(MobEffects.POISON, CONFIG.getInt(ArchetypeRegistry.CHOCOLATE_ALLERGY_DURATION), CONFIG.getInt(ArchetypeRegistry.CHOCOLATE_ALLERGY_AMPLIFIER), true, true, true), playerEntity);
+            playerEntity.addEffect(new MobEffectInstance(MobEffects.POISON, ArchetypeConfig.getInt(playerEntity, ArchetypeRegistry.CHOCOLATE_ALLERGY_DURATION), ArchetypeConfig.getInt(playerEntity, ArchetypeRegistry.CHOCOLATE_ALLERGY_AMPLIFIER), true, true, true), playerEntity);
          }
          
          if(profile.hasAbility(ArchetypeRegistry.HURT_BY_WATER) && stack.has(DataComponents.POTION_CONTENTS) && !playerEntity.hasEffect(MobEffects.WATER_BREATHING)){
             PotionContents potions = stack.get(DataComponents.POTION_CONTENTS);
             if(potions.potion().isPresent() && potions.potion().get().equals(Potions.WATER)){
-               playerEntity.hurtServer(playerEntity.level(), world.damageSources().drown(), (float) CONFIG.getDouble(ArchetypeRegistry.HURT_BY_WATER_SWIM_DAMAGE));
+               playerEntity.hurtServer(playerEntity.level(), world.damageSources().drown(), (float) ArchetypeConfig.getDouble(playerEntity, ArchetypeRegistry.HURT_BY_WATER_SWIM_DAMAGE));
                world.playSound(null, playerEntity.getX(), playerEntity.getY(), playerEntity.getZ(), SoundEvents.GENERIC_BURN, playerEntity.getSoundSource(), 0.4F, 2.0F + playerEntity.getRandom().nextFloat() * 0.4F);
             }
          }

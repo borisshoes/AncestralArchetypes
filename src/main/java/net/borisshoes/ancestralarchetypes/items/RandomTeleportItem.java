@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes.items;
 
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.borislib.utils.SoundUtils;
@@ -25,7 +26,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 
 public class RandomTeleportItem extends AbilityItem {
@@ -53,7 +53,7 @@ public class RandomTeleportItem extends AbilityItem {
       }
       
       if(teleport(player.level(), player)){
-         profile(player).setAbilityCooldown(this.ability, CONFIG.getInt(ArchetypeRegistry.RANDOM_TELEPORT_COOLDOWN));
+         profile(player).setAbilityCooldown(this.ability, ArchetypeConfig.getInt(player, ArchetypeRegistry.RANDOM_TELEPORT_COOLDOWN));
          player.connection.send(new ClientboundContainerSetSlotPacket(player.inventoryMenu.containerId, player.inventoryMenu.incrementStateId(), player.getUsedItemHand() == InteractionHand.MAIN_HAND ? 36 + player.getInventory().getSelectedSlot() : 45, player.getItemInHand(hand)));
          return InteractionResult.SUCCESS;
       }else{
@@ -63,7 +63,7 @@ public class RandomTeleportItem extends AbilityItem {
    }
    
    private boolean teleport(ServerLevel world, ServerPlayer user){
-      double diameter = CONFIG.getDouble(ArchetypeRegistry.RANDOM_TELEPORT_RANGE) * 2.0;
+      double diameter = ArchetypeConfig.getDouble(user, ArchetypeRegistry.RANDOM_TELEPORT_RANGE) * 2.0;
       boolean bl = false;
       
       for(int i = 0; i < 16; i++){

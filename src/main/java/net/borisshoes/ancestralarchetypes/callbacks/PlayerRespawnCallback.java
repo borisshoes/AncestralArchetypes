@@ -1,12 +1,12 @@
 package net.borisshoes.ancestralarchetypes.callbacks;
 
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.ancestralarchetypes.items.DirectionalTeleportItem;
 import net.borisshoes.ancestralarchetypes.misc.CreakingRespawnManager;
 import net.minecraft.server.level.ServerPlayer;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 
 public class PlayerRespawnCallback {
@@ -31,7 +31,7 @@ public class PlayerRespawnCallback {
       // Drive the Creaking Heart anchored-respawn flow the moment the player leaves the death screen.
       if(!alive){
          profile.clearOxidationTimers();
-         if(CONFIG.getBoolean(ArchetypeRegistry.OXIDATION_RESET_ON_DEATH)) profile.setOxidation(0.0);
+         if(ArchetypeConfig.getBoolean(profile, ArchetypeRegistry.OXIDATION_RESET_ON_DEATH)) profile.setOxidation(0.0);
          CreakingRespawnManager.onRespawn(newPlayer);
       }
    }

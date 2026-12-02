@@ -1,13 +1,13 @@
 package net.borisshoes.ancestralarchetypes.items;
 
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 
 public class LongTeleportItem extends DirectionalTeleportItem {
    
@@ -25,13 +25,13 @@ public class LongTeleportItem extends DirectionalTeleportItem {
    }
    
    @Override
-   protected double getMaxRange(){
-      return CONFIG.getDouble(ArchetypeRegistry.LONG_TELEPORT_DISTANCE);
+   protected double getMaxRange(ServerPlayer player){
+      return ArchetypeConfig.getDouble(player, ArchetypeRegistry.LONG_TELEPORT_DISTANCE);
    }
    
    @Override
-   protected int getCooldownTicks(){
-      return CONFIG.getInt(ArchetypeRegistry.LONG_TELEPORT_COOLDOWN);
+   protected int getCooldownTicks(ServerPlayer player){
+      return ArchetypeConfig.getInt(player, ArchetypeRegistry.LONG_TELEPORT_COOLDOWN);
    }
    
    @Override

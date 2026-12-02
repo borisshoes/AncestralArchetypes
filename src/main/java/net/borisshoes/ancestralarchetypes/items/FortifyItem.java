@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes.items;
 
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.borislib.utils.SoundUtils;
@@ -24,7 +25,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 
 public class FortifyItem extends AbilityItem {
@@ -118,7 +118,7 @@ public class FortifyItem extends AbilityItem {
    public boolean releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks){
       if(!(user instanceof ServerPlayer player)) return false;
       PlayerArchetypeData profile = profile(player);
-      profile.setAbilityCooldown(this.ability, CONFIG.getInt(ArchetypeRegistry.FORTIFY_COOLDOWN));
+      profile.setAbilityCooldown(this.ability, ArchetypeConfig.getInt(player, ArchetypeRegistry.FORTIFY_COOLDOWN));
       profile.setFortifyActive(false);
       return false;
    }

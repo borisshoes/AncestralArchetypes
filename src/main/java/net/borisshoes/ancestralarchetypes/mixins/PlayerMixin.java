@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.minecraft.server.level.ServerLevel;
@@ -66,8 +67,8 @@ public abstract class PlayerMixin {
       if(entity instanceof ServerPlayer player && source.getEntity() instanceof LivingEntity attacker){
          PlayerArchetypeData profile = profile(player);
          if(profile.hasAbility(ArchetypeRegistry.THORNY) && attacker.isAlive() && !source.is(DamageTypeTags.AVOIDS_GUARDIAN_THORNS) && !source.is(DamageTypes.THORNS)){
-            double cap = CONFIG.getDouble(ArchetypeRegistry.THORNY_REFLECTION_CAP);
-            float damage = (float) Math.min(cap < 0 ? Float.MAX_VALUE : cap, amount * CONFIG.getDouble(ArchetypeRegistry.THORNY_REFLECTION_MODIFIER));
+            double cap = ArchetypeConfig.getDouble(player, ArchetypeRegistry.THORNY_REFLECTION_CAP);
+            float damage = (float) Math.min(cap < 0 ? Float.MAX_VALUE : cap, amount * ArchetypeConfig.getDouble(player, ArchetypeRegistry.THORNY_REFLECTION_MODIFIER));
             attacker.hurtServer(player.level(), player.damageSources().thorns(player), damage);
          }
       }

@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes.entities;
 
 import eu.pb4.polymer.core.api.entity.PolymerEntity;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.mixins.ThrowableItemProjectileAccessor;
 import net.borisshoes.ancestralarchetypes.misc.ArchetypeUtils;
@@ -33,7 +34,6 @@ import net.minecraft.world.phys.HitResult;
 
 import java.util.List;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.archetypesId;
 
 public class SnowblastEntity extends Snowball implements PolymerEntity {
@@ -62,10 +62,10 @@ public class SnowblastEntity extends Snowball implements PolymerEntity {
    protected void onHit(HitResult hitResult){
       super.onHit(hitResult);
       
-      double range = CONFIG.getDouble(ArchetypeRegistry.SNOW_BLAST_RANGE);
-      float damage = (float) CONFIG.getDouble(ArchetypeRegistry.SNOW_BLAST_DAMAGE);
-      int duration = CONFIG.getInt(ArchetypeRegistry.SNOW_BLAST_SLOWNESS_DURATION);
-      int lvl = CONFIG.getInt(ArchetypeRegistry.SNOW_BLAST_SLOWNESS_STRENGTH);
+      double range = ArchetypeConfig.getDouble(this, ArchetypeRegistry.SNOW_BLAST_RANGE);
+      float damage = (float) ArchetypeConfig.getDouble(this, ArchetypeRegistry.SNOW_BLAST_DAMAGE);
+      int duration = ArchetypeConfig.getInt(this, ArchetypeRegistry.SNOW_BLAST_SLOWNESS_DURATION);
+      int lvl = ArchetypeConfig.getInt(this, ArchetypeRegistry.SNOW_BLAST_SLOWNESS_STRENGTH);
       AABB box = this.getBoundingBox().inflate(range * 2);
       
       List<LivingEntity> living = level().getEntitiesOfClass(LivingEntity.class, box)

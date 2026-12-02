@@ -3,6 +3,7 @@ package net.borisshoes.ancestralarchetypes.misc;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DynamicOps;
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.ancestralarchetypes.SubArchetype;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
@@ -49,7 +50,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Matcher;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.archetypes$ITEM_DATA;
 import static net.borisshoes.ancestralarchetypes.items.MetamorphHeadItem.*;
 
@@ -131,20 +131,20 @@ public class ArchetypeUtils {
       profile.setOxidation(0.0);
 
       MinecraftServer server = player.level().getServer();
-      int strengthTime = CONFIG.getInt(ArchetypeRegistry.STORM_CHARGED_STRENGTH_DURATION);
-      int speedTime = CONFIG.getInt(ArchetypeRegistry.STORM_CHARGED_SPEED_DURATION);
-      int shieldTime = CONFIG.getInt(ArchetypeRegistry.STORM_CHARGED_SHIELD_DURATION);
+      int strengthTime = ArchetypeConfig.getInt(player, ArchetypeRegistry.STORM_CHARGED_STRENGTH_DURATION);
+      int speedTime = ArchetypeConfig.getInt(player, ArchetypeRegistry.STORM_CHARGED_SPEED_DURATION);
+      int shieldTime = ArchetypeConfig.getInt(player, ArchetypeRegistry.STORM_CHARGED_SHIELD_DURATION);
 
       if(strengthTime > 0){
          Conditions.addCondition(server, player, new ConditionInstance(
                Conditions.MIGHT, AncestralArchetypes.archetypesId("storm_charged_might"), strengthTime,
-               CONFIG.getFloat(ArchetypeRegistry.STORM_CHARGED_STRENGTH_MODIFIER), true, particles(true), false,
+               ArchetypeConfig.getFloat(player, ArchetypeRegistry.STORM_CHARGED_STRENGTH_MODIFIER), true, particles(true), false,
                AttributeModifier.Operation.ADD_VALUE, null, conditionName("storm_charged", player)));
       }
       if(speedTime > 0){
          Conditions.addCondition(server, player, new ConditionInstance(
                Conditions.CELERITY, AncestralArchetypes.archetypesId("storm_charged_speed"), speedTime,
-               CONFIG.getFloat(ArchetypeRegistry.STORM_CHARGED_SPEED_MODIFIER), true, particles(true), false,
+               ArchetypeConfig.getFloat(player, ArchetypeRegistry.STORM_CHARGED_SPEED_MODIFIER), true, particles(true), false,
                AttributeModifier.Operation.ADD_VALUE, null, conditionName("storm_charged", player)));
       }
       if(shieldTime > 0 && lostHealth > 0){
@@ -271,10 +271,10 @@ public class ArchetypeUtils {
    }
    
    public static boolean shouldProcSkiddish(ServerPlayer player){
-      double range = AncestralArchetypes.CONFIG.getDouble(ArchetypeRegistry.SKIDDISH_RANGE);
-      boolean allyUnteamedWithRogue = AncestralArchetypes.CONFIG.getBoolean(ArchetypeRegistry.SKIDDISH_ALLY_UNTEAMED_WITH_ROGUE);
-      boolean allyTeamedWithRogue = AncestralArchetypes.CONFIG.getBoolean(ArchetypeRegistry.SKIDDISH_ALLY_TEAMED_WITH_ROGUE);
-      boolean allyUnteamedWithTeamed = AncestralArchetypes.CONFIG.getBoolean(ArchetypeRegistry.SKIDDISH_ALLY_UNTEAMED_WITH_TEAMED);
+      double range = ArchetypeConfig.getDouble(player, ArchetypeRegistry.SKIDDISH_RANGE);
+      boolean allyUnteamedWithRogue = ArchetypeConfig.getBoolean(player, ArchetypeRegistry.SKIDDISH_ALLY_UNTEAMED_WITH_ROGUE);
+      boolean allyTeamedWithRogue = ArchetypeConfig.getBoolean(player, ArchetypeRegistry.SKIDDISH_ALLY_TEAMED_WITH_ROGUE);
+      boolean allyUnteamedWithTeamed = ArchetypeConfig.getBoolean(player, ArchetypeRegistry.SKIDDISH_ALLY_UNTEAMED_WITH_TEAMED);
       
       PlayerTeam myTeam = player.getTeam();
       List<ServerPlayer> players = player.level().getPlayers(other -> {
@@ -302,10 +302,10 @@ public class ArchetypeUtils {
    }
    
    public static Pair<Integer, Integer> getNearbyPackHunterAllies(ServerPlayer player){
-      double range = AncestralArchetypes.CONFIG.getDouble(ArchetypeRegistry.PACK_HUNTER_RANGE);
-      boolean allyUnteamedWithRogue = AncestralArchetypes.CONFIG.getBoolean(ArchetypeRegistry.PACK_HUNTER_ALLY_UNTEAMED_WITH_ROGUE);
-      boolean allyTeamedWithRogue = AncestralArchetypes.CONFIG.getBoolean(ArchetypeRegistry.PACK_HUNTER_ALLY_TEAMED_WITH_ROGUE);
-      boolean allyUnteamedWithTeamed = AncestralArchetypes.CONFIG.getBoolean(ArchetypeRegistry.PACK_HUNTER_ALLY_UNTEAMED_WITH_TEAMED);
+      double range = ArchetypeConfig.getDouble(player, ArchetypeRegistry.PACK_HUNTER_RANGE);
+      boolean allyUnteamedWithRogue = ArchetypeConfig.getBoolean(player, ArchetypeRegistry.PACK_HUNTER_ALLY_UNTEAMED_WITH_ROGUE);
+      boolean allyTeamedWithRogue = ArchetypeConfig.getBoolean(player, ArchetypeRegistry.PACK_HUNTER_ALLY_TEAMED_WITH_ROGUE);
+      boolean allyUnteamedWithTeamed = ArchetypeConfig.getBoolean(player, ArchetypeRegistry.PACK_HUNTER_ALLY_UNTEAMED_WITH_TEAMED);
       
       PlayerTeam myTeam = player.getTeam();
       List<ServerPlayer> players = player.level().getPlayers(other -> {

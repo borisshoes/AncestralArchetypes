@@ -1,5 +1,6 @@
 package net.borisshoes.ancestralarchetypes.items;
 
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.misc.TeleportIndicator;
 import net.borisshoes.borislib.sequences.*;
@@ -26,8 +27,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
-
 public class BurrowItem extends DirectionalTeleportItem {
    
    public BurrowItem(Properties settings){
@@ -40,13 +39,13 @@ public class BurrowItem extends DirectionalTeleportItem {
    }
    
    @Override
-   protected double getMaxRange(){
-      return CONFIG.getDouble(ArchetypeRegistry.BURROW_RANGE);
+   protected double getMaxRange(ServerPlayer player){
+      return ArchetypeConfig.getDouble(player, ArchetypeRegistry.BURROW_RANGE);
    }
    
    @Override
-   protected int getCooldownTicks(){
-      return CONFIG.getInt(ArchetypeRegistry.BURROW_COOLDOWN);
+   protected int getCooldownTicks(ServerPlayer player){
+      return ArchetypeConfig.getInt(player, ArchetypeRegistry.BURROW_COOLDOWN);
    }
    
    @Override
@@ -93,7 +92,7 @@ public class BurrowItem extends DirectionalTeleportItem {
       TeleportIndicator.hide(user);
       removeCachedSpot(uuid);
       
-      return SequenceManager.start(user, BurrowSequence.create(user, destination, path, getMaxRange()));
+      return SequenceManager.start(user, BurrowSequence.create(user, destination, path, getMaxRange(user)));
    }
    
    private static final int SURFACE_STEP = 1;      // height change treated as a walkable step (slopes/stairs)
@@ -133,7 +132,7 @@ public class BurrowItem extends DirectionalTeleportItem {
       UUID uuid = user.getUUID();
       FloodResult cached = floodCache.get(uuid);
       if(cached != null && cached.originKey == originKey && cached.tick == tick) return cached;
-      FloodResult fresh = computeFlood(world, ox, oy, oz, getMaxRange());
+      FloodResult fresh = computeFlood(world, ox, oy, oz, getMaxRange(user));
       floodCache.put(uuid, fresh);
       return fresh;
    }

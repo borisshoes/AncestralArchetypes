@@ -2,6 +2,7 @@ package net.borisshoes.ancestralarchetypes.callbacks;
 
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
 import net.borisshoes.ancestralarchetypes.ArchetypeAbility;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.minecraft.ChatFormatting;
@@ -25,7 +26,7 @@ public class EntityLoadCallbacks {
             PlayerArchetypeData profile = profile(player);
             ArchetypeAbility ability = AncestralArchetypes.abilityFromTag(tags.getFirst());
             if(ability != null){
-               profile.setAbilityCooldown(ability, CONFIG.getInt(ArchetypeRegistry.SPIRIT_MOUNT_KILL_COOLDOWN));
+               profile.setAbilityCooldown(ability, ArchetypeConfig.getInt(profile, ArchetypeRegistry.SPIRIT_MOUNT_KILL_COOLDOWN));
                player.sendSystemMessage(Component.translatable("text.ancestralarchetypes.spirit_mount_unsummon").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC), true);
             }
          }

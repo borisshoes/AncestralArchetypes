@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes.items;
 
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.ancestralarchetypes.callbacks.DeglowTimerCallback;
@@ -41,7 +42,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 
 public class LevitationBulletItem extends AbilityItem {
@@ -89,13 +89,13 @@ public class LevitationBulletItem extends AbilityItem {
       
       LivingEntity target = getTarget(player.level(), player);
       if(target != null){
-         for(int i = 0; i < CONFIG.getInt(ArchetypeRegistry.LEVITATION_BULLET_COUNT); i++){
+         for(int i = 0; i < ArchetypeConfig.getInt(player, ArchetypeRegistry.LEVITATION_BULLET_COUNT); i++){
             LevitationBulletEntity bullet = new LevitationBulletEntity(player.level(), player, target, Direction.Axis.getRandom(player.getRandom()));
             bullet.setPos(MathUtils.randomSpherePoint(player.getEyePosition().add(0, 0.5, 0), 1));
             player.level().addFreshEntity(bullet);
          }
          SoundUtils.playSound(player.level(), player.blockPosition(), SoundEvents.SHULKER_SHOOT, SoundSource.PLAYERS, 2.0F, (player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 0.2F + 1.0F);
-         profile(player).setAbilityCooldown(this.ability, CONFIG.getInt(ArchetypeRegistry.LEVITATION_BULLET_COOLDOWN));
+         profile(player).setAbilityCooldown(this.ability, ArchetypeConfig.getInt(player, ArchetypeRegistry.LEVITATION_BULLET_COOLDOWN));
          player.connection.send(new ClientboundContainerSetSlotPacket(player.inventoryMenu.containerId, player.inventoryMenu.incrementStateId(), player.getUsedItemHand() == InteractionHand.MAIN_HAND ? 36 + player.getInventory().getSelectedSlot() : 45, player.getItemInHand(hand)));
          return InteractionResult.SUCCESS;
       }else{

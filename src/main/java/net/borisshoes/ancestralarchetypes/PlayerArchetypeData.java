@@ -435,7 +435,7 @@ public class PlayerArchetypeData implements StorableData {
    }
    
    public int getMaxGlideTime(){
-      return CONFIG.getInt(ArchetypeRegistry.GLIDER_DURATION);
+      return ArchetypeConfig.getInt(this, ArchetypeRegistry.GLIDER_DURATION);
    }
    
    public float getHoverTime(){
@@ -443,7 +443,7 @@ public class PlayerArchetypeData implements StorableData {
    }
    
    public int getMaxHoverTime(){
-      return CONFIG.getInt(ArchetypeRegistry.SLOW_HOVER_FLIGHT_DURATION);
+      return ArchetypeConfig.getInt(this, ArchetypeRegistry.SLOW_HOVER_FLIGHT_DURATION);
    }
    
    public float getFortifyTime(){
@@ -451,7 +451,7 @@ public class PlayerArchetypeData implements StorableData {
    }
    
    public int getMaxFortifyTime(){
-      return CONFIG.getInt(ArchetypeRegistry.FORTIFY_DURATION);
+      return ArchetypeConfig.getInt(this, ArchetypeRegistry.FORTIFY_DURATION);
    }
    
    public boolean isFortifyActive(){
@@ -556,7 +556,7 @@ public class PlayerArchetypeData implements StorableData {
       this.activeMetamorph = type;
       this.metamorphFuseTime = 0;
       this.metamorphTntShield = false;
-      this.metamorphTime = type == null ? 0 : CONFIG.getInt(ArchetypeRegistry.METAMORPH_ABILITY_DURATION);
+      this.metamorphTime = type == null ? 0 : ArchetypeConfig.getInt(this, ArchetypeRegistry.METAMORPH_ABILITY_DURATION);
       calculateAbilities();
       resetVibrationSystem(player);
       
@@ -592,21 +592,21 @@ public class PlayerArchetypeData implements StorableData {
    }
    
    public void metamorphIgniteFire(ServerPlayer player){
-      metamorphTNTPrime(player, CONFIG.getInt(ArchetypeRegistry.METAMORPH_TNT_FIRE_FUSE_TIME));
+      metamorphTNTPrime(player, ArchetypeConfig.getInt(this, ArchetypeRegistry.METAMORPH_TNT_FIRE_FUSE_TIME));
    }
    
    public void metamorphIgniteExplosion(ServerPlayer player){
-      metamorphTNTPrime(player, CONFIG.getInt(ArchetypeRegistry.METAMORPH_TNT_EXPLOSION_FUSE_TIME));
+      metamorphTNTPrime(player, ArchetypeConfig.getInt(this, ArchetypeRegistry.METAMORPH_TNT_EXPLOSION_FUSE_TIME));
    }
    
    public void metamorphIgniteDeath(ServerPlayer player){
-      int fuseTime = CONFIG.getInt(ArchetypeRegistry.METAMORPH_TNT_DEATH_FUSE_TIME);
+      int fuseTime = ArchetypeConfig.getInt(this, ArchetypeRegistry.METAMORPH_TNT_DEATH_FUSE_TIME);
       if(this.metamorphFuseTime <= 0){
          metamorphTNTPrime(player, fuseTime);
       }
       if(!metamorphTntShield){
          float curAbs = player.getAbsorptionAmount();
-         float addedAbs = CONFIG.getFloat((ArchetypeRegistry.METAMORPH_TNT_DEATH_ABSORPTION_HP));
+         float addedAbs = ArchetypeConfig.getFloat(this, ArchetypeRegistry.METAMORPH_TNT_DEATH_ABSORPTION_HP);
          BorisLib.addTickTimerCallback(new MetamorphTNTShieldCallback(fuseTime, player, addedAbs));
          MinecraftUtils.addMaxAbsorption(player, archetypesId(ArchetypeRegistry.BERRY_EATER.id()), addedAbs);
          player.setAbsorptionAmount((curAbs + addedAbs));
@@ -710,12 +710,12 @@ public class PlayerArchetypeData implements StorableData {
    // Wax Shield gets weaker the more oxidized the player is, only players with Oxidizes have any oxidation
    public double getWaxShieldHealthMultiplier(){
       if(!hasAbility(ArchetypeRegistry.OXIDIZES)) return 1.0;
-      return Mth.lerp(getOxidation(), 1.0, CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_OXIDATION_HEALTH_REDUCTION));
+      return Mth.lerp(getOxidation(), 1.0, ArchetypeConfig.getDouble(this, ArchetypeRegistry.WAX_SHIELD_OXIDATION_HEALTH_REDUCTION));
    }
 
    public double getWaxShieldDurationMultiplier(){
       if(!hasAbility(ArchetypeRegistry.OXIDIZES)) return 1.0;
-      return Mth.lerp(getOxidation(), 1.0, CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_OXIDATION_DURATION_REDUCTION));
+      return Mth.lerp(getOxidation(), 1.0, ArchetypeConfig.getDouble(this, ArchetypeRegistry.WAX_SHIELD_OXIDATION_DURATION_REDUCTION));
    }
 
    // The max health oxidation adds, a fraction of the Half-Sized reduced max health scaled by how oxidized the player is
@@ -726,7 +726,7 @@ public class PlayerArchetypeData implements StorableData {
    // The fraction of base max health that oxidation adds back over the Half-Sized reduction, in steps so the attribute isn't resent every tick
    public double getOxidationHealthMultiplier(){
       if(!hasAbility(ArchetypeRegistry.OXIDIZES)) return 0;
-      double raw = getOxidation() * CONFIG.getDouble(ArchetypeRegistry.OXIDATION_HEALTH_BONUS) * ArchetypeUtils.HALF_SIZED_HEALTH_REDUCTION;
+      double raw = getOxidation() * ArchetypeConfig.getDouble(this, ArchetypeRegistry.OXIDATION_HEALTH_BONUS) * ArchetypeUtils.HALF_SIZED_HEALTH_REDUCTION;
       return Math.round(raw / OXIDATION_HEALTH_STEP) * OXIDATION_HEALTH_STEP;
    }
 
@@ -767,8 +767,8 @@ public class PlayerArchetypeData implements StorableData {
       this.meowCooldown = Math.max(0, ticks);
    }
 
-   private static int getOxidationPeriod(){
-      return Math.max(1, CONFIG.getInt(ArchetypeRegistry.OXIDATION_PERIOD));
+   private int getOxidationPeriod(){
+      return Math.max(1, ArchetypeConfig.getInt(this, ArchetypeRegistry.OXIDATION_PERIOD));
    }
 
    // Ends any wax pause or food boost, the oxidation level itself is kept
@@ -854,8 +854,8 @@ public class PlayerArchetypeData implements StorableData {
       if(player.tickCount % 10 != 0) return;
       int signature = 0;
       if(hasAbility(ArchetypeRegistry.WAX_SHIELD) && hasAbility(ArchetypeRegistry.OXIDIZES)){
-         double shield = Math.min(CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH), CONFIG.getDouble(ArchetypeRegistry.WAX_SHIELD_HEALTH) * getWaxShieldHealthMultiplier());
-         double duration = CONFIG.getInt(ArchetypeRegistry.WAX_SHIELD_DURATION) * getWaxShieldDurationMultiplier();
+         double shield = Math.min(ArchetypeConfig.getDouble(this, ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH), ArchetypeConfig.getDouble(this, ArchetypeRegistry.WAX_SHIELD_HEALTH) * getWaxShieldHealthMultiplier());
+         double duration = ArchetypeConfig.getInt(this, ArchetypeRegistry.WAX_SHIELD_DURATION) * getWaxShieldDurationMultiplier();
          signature = Objects.hash(Math.round(shield / 2.0 * 1000), Math.round(duration / 20.0 * 1000));
       }
       if(signature != this.tooltipSignature){
@@ -961,8 +961,8 @@ public class PlayerArchetypeData implements StorableData {
       if(this.metamorphFuseTime > 0){
          if(--this.metamorphFuseTime == 0){
             this.metamorphTntShield = true;
-            float explosionPower = CONFIG.getFloat(ArchetypeRegistry.METAMORPH_TNT_EXPLOSION_POWER);
-            boolean damageBlocks = CONFIG.getBoolean(ArchetypeRegistry.METAMORPH_TNT_DAMAGES_BLOCKS);
+            float explosionPower = ArchetypeConfig.getFloat(this, ArchetypeRegistry.METAMORPH_TNT_EXPLOSION_POWER);
+            boolean damageBlocks = ArchetypeConfig.getBoolean(this, ArchetypeRegistry.METAMORPH_TNT_DAMAGES_BLOCKS);
             DamageSource dmgSource = player.damageSources().source(ArchetypeRegistry.METAMORPH_TNT, player, player);
             player.hurtServer(player.level(), player.damageSources().source(ArchetypeRegistry.METAMORPH_TNT_EXECUTE, player, player), Float.MAX_VALUE);
             player.level().explode(null, dmgSource, null, player.getX(), player.getY(), player.getZ(), explosionPower, false, damageBlocks ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
@@ -987,7 +987,7 @@ public class PlayerArchetypeData implements StorableData {
       
       if(this.metamorphTime % 5 == 0){
          MutableComponent blockComp = Component.object(this.activeMetamorph.getSprite());
-         int maxMetamorphTime = CONFIG.getInt(ArchetypeRegistry.METAMORPH_ABILITY_DURATION);
+         int maxMetamorphTime = ArchetypeConfig.getInt(this, ArchetypeRegistry.METAMORPH_ABILITY_DURATION);
          double percentage = (double) this.metamorphTime / maxMetamorphTime;
          TextUtils.energyBar(player, percentage, 10,
                Component.literal("").append(ArchetypeRegistry.METAMORPH.getName().withColor(getSubArchetype().getColor())).append(": ").append(blockComp).append(" "),
@@ -997,7 +997,7 @@ public class PlayerArchetypeData implements StorableData {
       
       if(this.activeMetamorph == MetamorphTypes.ICE){
          boolean reducedParticles = CONFIG.getBoolean(ArchetypeRegistry.REDUCED_PARTICLES);
-         double freezeRange = CONFIG.getDouble(ArchetypeRegistry.METAMORPH_ICE_FREEZE_RANGE);
+         double freezeRange = ArchetypeConfig.getDouble(this, ArchetypeRegistry.METAMORPH_ICE_FREEZE_RANGE);
          List<LivingEntity> freezers = player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(freezeRange), other -> {
             if(other.isAlliedTo(player)) return false;
             if(other.getUUID().equals(playerID)) return false;
@@ -1015,8 +1015,8 @@ public class PlayerArchetypeData implements StorableData {
          MetamorphTypes.ICE_WALKER.apply(player.level(), 1, null, player, player.position());
       }else if(this.activeMetamorph == MetamorphTypes.MAGMA){
          boolean reducedParticles = CONFIG.getBoolean(ArchetypeRegistry.REDUCED_PARTICLES);
-         double fireRange = CONFIG.getDouble(ArchetypeRegistry.METAMORPH_MAGMA_RANGE);
-         int fireTime = CONFIG.getInt(ArchetypeRegistry.METAMORPH_MAGMA_FIRE_DURATION);
+         double fireRange = ArchetypeConfig.getDouble(this, ArchetypeRegistry.METAMORPH_MAGMA_RANGE);
+         int fireTime = ArchetypeConfig.getInt(this, ArchetypeRegistry.METAMORPH_MAGMA_FIRE_DURATION);
          List<LivingEntity> burners = player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(fireRange), other -> {
             if(other.isAlliedTo(player)) return false;
             if(other.getUUID().equals(playerID)) return false;
@@ -1043,7 +1043,7 @@ public class PlayerArchetypeData implements StorableData {
    private void handleFortify(ServerPlayer player){
       if(!player.getUUID().equals(playerID)) return;
       if(!this.fortifyActive){
-         this.fortifyTime = (float) Math.min(CONFIG.getInt(ArchetypeRegistry.FORTIFY_DURATION), this.fortifyTime + CONFIG.getDouble(ArchetypeRegistry.FORTIFY_RECOVERY_TIME));
+         this.fortifyTime = (float) Math.min(ArchetypeConfig.getInt(this, ArchetypeRegistry.FORTIFY_DURATION), this.fortifyTime + ArchetypeConfig.getDouble(this, ArchetypeRegistry.FORTIFY_RECOVERY_TIME));
       }else{
          this.fortifyTime--;
          if((int) this.fortifyTime % 2 == 0){
@@ -1057,7 +1057,7 @@ public class PlayerArchetypeData implements StorableData {
       if(!player.getUUID().equals(playerID)) return;
       if((!player.isShiftKeyDown() || !player.onGround()) && this.leapCharge > 0) this.leapCharge = 0;
       if(this.leapCooldown > 0){
-         TextUtils.energyBar(player, (double) this.leapCooldown / CONFIG.getInt(ArchetypeRegistry.LEAP_COOLDOWN), 10,
+         TextUtils.energyBar(player, (double) this.leapCooldown / ArchetypeConfig.getInt(this, ArchetypeRegistry.LEAP_COOLDOWN), 10,
                Component.literal("\uD83E\uDD7E ").withColor(getSubArchetype().getColor()),
                Component.literal(" \uD83E\uDD7E").withColor(getSubArchetype().getColor()),
                (style) -> style.withColor(getSubArchetype().getColor()));
@@ -1067,7 +1067,7 @@ public class PlayerArchetypeData implements StorableData {
       if(!hasAbility(ArchetypeRegistry.LEAP) || this.leapCooldown > 0) return;
       
       if(player.isShiftKeyDown() && player.onGround()){
-         int maxLeapCharge = CONFIG.getInt(ArchetypeRegistry.LEAP_MAX_CHARGE_TIME);
+         int maxLeapCharge = ArchetypeConfig.getInt(this, ArchetypeRegistry.LEAP_MAX_CHARGE_TIME);
          if(this.leapCharge < maxLeapCharge){
             this.leapCharge++;
          }
@@ -1097,18 +1097,18 @@ public class PlayerArchetypeData implements StorableData {
       }else{
          if(wasGliderActive){
             this.gliderActive = false;
-            setAbilityCooldown(ArchetypeRegistry.WING_GLIDER, CONFIG.getInt(ArchetypeRegistry.GLIDER_COOLDOWN));
-            setAbilityCooldown(ArchetypeRegistry.ENDER_GLIDER, CONFIG.getInt(ArchetypeRegistry.GLIDER_COOLDOWN));
+            setAbilityCooldown(ArchetypeRegistry.WING_GLIDER, ArchetypeConfig.getInt(this, ArchetypeRegistry.GLIDER_COOLDOWN));
+            setAbilityCooldown(ArchetypeRegistry.ENDER_GLIDER, ArchetypeConfig.getInt(this, ArchetypeRegistry.GLIDER_COOLDOWN));
          }
          if(getAbilityCooldown(ArchetypeRegistry.WING_GLIDER) + getAbilityCooldown(ArchetypeRegistry.ENDER_GLIDER) == 0){
-            this.glideTime = (float) Math.min(CONFIG.getInt(ArchetypeRegistry.GLIDER_DURATION), this.glideTime + CONFIG.getDouble(ArchetypeRegistry.GLIDER_RECOVERY_TIME));
+            this.glideTime = (float) Math.min(ArchetypeConfig.getInt(this, ArchetypeRegistry.GLIDER_DURATION), this.glideTime + ArchetypeConfig.getDouble(this, ArchetypeRegistry.GLIDER_RECOVERY_TIME));
          }
       }
       
       if(this.glideTime < 0){
          this.glideTime = 0;
-         setAbilityCooldown(ArchetypeRegistry.WING_GLIDER, CONFIG.getInt(ArchetypeRegistry.GLIDER_COOLDOWN));
-         setAbilityCooldown(ArchetypeRegistry.ENDER_GLIDER, CONFIG.getInt(ArchetypeRegistry.GLIDER_COOLDOWN));
+         setAbilityCooldown(ArchetypeRegistry.WING_GLIDER, ArchetypeConfig.getInt(this, ArchetypeRegistry.GLIDER_COOLDOWN));
+         setAbilityCooldown(ArchetypeRegistry.ENDER_GLIDER, ArchetypeConfig.getInt(this, ArchetypeRegistry.GLIDER_COOLDOWN));
       }
    }
    
@@ -1130,7 +1130,7 @@ public class PlayerArchetypeData implements StorableData {
             SoundUtils.playSound(player.level(), player.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 0.5f, 1.25f);
             SoundUtils.playSound(player.level(), player.blockPosition(), SoundEvents.HARNESS_GOGGLES_DOWN, SoundSource.PLAYERS, 0.5f, 0.8f);
             this.savedFlySpeed = player.getAbilities().getFlyingSpeed();
-            player.getAbilities().setFlyingSpeed((float) (CONFIG.getDouble(ArchetypeRegistry.SLOW_HOVER_FLIGHT_SPEED)));
+            player.getAbilities().setFlyingSpeed((float) (ArchetypeConfig.getDouble(this, ArchetypeRegistry.SLOW_HOVER_FLIGHT_SPEED)));
             ((ServerPlayer) player).connection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
          }
          this.hoverTime--;
@@ -1139,20 +1139,20 @@ public class PlayerArchetypeData implements StorableData {
       }else{
          if(wasHovering){
             this.hoverActive = false;
-            setAbilityCooldown(ArchetypeRegistry.SLOW_HOVER, CONFIG.getInt(ArchetypeRegistry.SLOW_HOVER_FLIGHT_COOLDOWN));
+            setAbilityCooldown(ArchetypeRegistry.SLOW_HOVER, ArchetypeConfig.getInt(this, ArchetypeRegistry.SLOW_HOVER_FLIGHT_COOLDOWN));
             SoundUtils.playSound(player.level(), player.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 0.5f, 0.85f);
             SoundUtils.playSound(player.level(), player.blockPosition(), SoundEvents.HARNESS_GOGGLES_UP, SoundSource.PLAYERS, 0.5f, 0.8f);
             player.getAbilities().setFlyingSpeed(this.savedFlySpeed);
             ((ServerPlayer) player).connection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
          }
          if(getAbilityCooldown(ArchetypeRegistry.SLOW_HOVER) == 0){
-            this.hoverTime = (float) Math.min(CONFIG.getInt(ArchetypeRegistry.SLOW_HOVER_FLIGHT_DURATION), this.hoverTime + CONFIG.getDouble(ArchetypeRegistry.SLOW_HOVER_FLIGHT_RECOVERY_TIME));
+            this.hoverTime = (float) Math.min(ArchetypeConfig.getInt(this, ArchetypeRegistry.SLOW_HOVER_FLIGHT_DURATION), this.hoverTime + ArchetypeConfig.getDouble(this, ArchetypeRegistry.SLOW_HOVER_FLIGHT_RECOVERY_TIME));
          }
       }
       
       if(this.hoverTime < 0){
          this.hoverTime = 0;
-         setAbilityCooldown(ArchetypeRegistry.SLOW_HOVER, CONFIG.getInt(ArchetypeRegistry.SLOW_HOVER_FLIGHT_COOLDOWN));
+         setAbilityCooldown(ArchetypeRegistry.SLOW_HOVER, ArchetypeConfig.getInt(this, ArchetypeRegistry.SLOW_HOVER_FLIGHT_COOLDOWN));
       }
    }
    
@@ -1216,9 +1216,9 @@ public class PlayerArchetypeData implements StorableData {
    }
    
    public void leap(ServerPlayer player){
-      double maxCharge = CONFIG.getInt(ArchetypeRegistry.LEAP_MAX_CHARGE_TIME);
+      double maxCharge = ArchetypeConfig.getInt(this, ArchetypeRegistry.LEAP_MAX_CHARGE_TIME);
       double leapPercentage = this.leapCharge / maxCharge;
-      double leapMod = CONFIG.getDouble(ArchetypeRegistry.LEAP_JUMP_POWER_MODIFIER);
+      double leapMod = ArchetypeConfig.getDouble(this, ArchetypeRegistry.LEAP_JUMP_POWER_MODIFIER);
       double velocity = leapMod * (1.0 + leapPercentage * 0.75);
       double minVert = 15;
       double maxVert = 90;
@@ -1233,7 +1233,7 @@ public class PlayerArchetypeData implements StorableData {
       player.level().sendParticles(ParticleTypes.POOF, player.getX(), player.getY(), player.getZ(), 5, 0.15, 0.15, 0.15, 0.05);
       
       this.leapCharge = 0;
-      this.leapCooldown = CONFIG.getInt(ArchetypeRegistry.LEAP_COOLDOWN);
+      this.leapCooldown = ArchetypeConfig.getInt(this, ArchetypeRegistry.LEAP_COOLDOWN);
       player.setIgnoreFallDamageFromCurrentImpulse(true, player.isIgnoringFallDamageFromCurrentImpulse() && player.currentImpulseImpactPos.y <= player.position().y ? player.currentImpulseImpactPos : player.position());
    }
    

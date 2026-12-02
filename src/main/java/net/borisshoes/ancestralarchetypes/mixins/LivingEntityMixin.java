@@ -5,6 +5,7 @@ import eu.pb4.sgui.api.elements.GuiElementBuilder;
 import eu.pb4.sgui.api.gui.SimpleGui;
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
 import net.borisshoes.ancestralarchetypes.ArchetypeAbility;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.ancestralarchetypes.gui.MountInventoryGui;
@@ -105,7 +106,7 @@ public abstract class LivingEntityMixin {
             if(mountId != null && entity.getUUID().equals(mountId)){
                if(reason == Entity.RemovalReason.KILLED){
                   profile.setMountHealth(ability, 0);
-                  profile.setAbilityCooldown(ability, CONFIG.getInt(ArchetypeRegistry.SPIRIT_MOUNT_KILL_COOLDOWN));
+                  profile.setAbilityCooldown(ability, ArchetypeConfig.getInt(player, ArchetypeRegistry.SPIRIT_MOUNT_KILL_COOLDOWN));
                }
                player.sendSystemMessage(Component.translatable("text.ancestralarchetypes.spirit_mount_unsummon").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC), true);
             }
@@ -175,7 +176,7 @@ public abstract class LivingEntityMixin {
       if(remove){
          entity.discard();
       }else if(entity.tickCount % 100 == 0){
-         entity.heal((float) CONFIG.getDouble(ArchetypeRegistry.SPIRIT_MOUNT_REGENERATION_RATE));
+         entity.heal((float) ArchetypeConfig.getDouble(entity, ArchetypeRegistry.SPIRIT_MOUNT_REGENERATION_RATE));
       }
    }
    
@@ -276,7 +277,7 @@ public abstract class LivingEntityMixin {
                double dp = eyeDiff.dot(targetRot.normalize().reverse());
                boolean behind = dp >= thresh;
                if(behind){
-                  newReturn *= (float) CONFIG.getDouble(ArchetypeRegistry.PLAYER_SNEAK_ATTACK_MODIFIER);
+                  newReturn *= (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.PLAYER_SNEAK_ATTACK_MODIFIER);
                   DustColorTransitionOptions particle = new DustColorTransitionOptions(0xee1c1c, 0x621313, 1.0f);
                   player.level().sendParticles(particle, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(), 25, 0.25, 0.25, 0.25, 0.5);
                }
@@ -289,7 +290,7 @@ public abstract class LivingEntityMixin {
                   }
                }
                if(!foundAttacker){
-                  newReturn *= (float) CONFIG.getDouble(ArchetypeRegistry.MOB_SNEAK_ATTACK_MODIFIER);
+                  newReturn *= (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.MOB_SNEAK_ATTACK_MODIFIER);
                   DustColorTransitionOptions particle = new DustColorTransitionOptions(0xee1c1c, 0x621313, 1.0f);
                   player.level().sendParticles(particle, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(), 25, 0.25, 0.25, 0.25, 0.5);
                }
@@ -302,41 +303,41 @@ public abstract class LivingEntityMixin {
          ItemStack weapon = source.getWeaponItem();
          
          if(profile.getMetamorph() == MetamorphTypes.WOOL && source.is(DamageTypeTags.IS_FALL)){
-            newReturn *= (float) CONFIG.getDouble(ArchetypeRegistry.METAMORPH_WOOL_FALL_MODIFIER);
+            newReturn *= (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.METAMORPH_WOOL_FALL_MODIFIER);
          }
          if(profile.getMetamorph() == MetamorphTypes.IRON && source.is(DamageTypeTags.IS_PROJECTILE)){
-            newReturn *= (float) CONFIG.getDouble(ArchetypeRegistry.METAMORPH_IRON_PROJECTILE_MODIFIER);
+            newReturn *= (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.METAMORPH_IRON_PROJECTILE_MODIFIER);
          }
          if(profile.getMetamorph() == MetamorphTypes.IRON && source.is(DamageTypeTags.IS_EXPLOSION)){
-            newReturn *= (float) CONFIG.getDouble(ArchetypeRegistry.METAMORPH_IRON_BLAST_MODIFIER);
+            newReturn *= (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.METAMORPH_IRON_BLAST_MODIFIER);
          }
          if(profile.getMetamorph() == MetamorphTypes.NETHERITE && source.is(DamageTypeTags.IS_EXPLOSION)){
-            newReturn *= (float) CONFIG.getDouble(ArchetypeRegistry.METAMORPH_NETHERITE_BLAST_MODIFIER);
+            newReturn *= (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.METAMORPH_NETHERITE_BLAST_MODIFIER);
          }
          
          if(profile.hasAbility(ArchetypeRegistry.IMPALE_VULNERABLE) && weapon != null){
             int impaleLvl = EnchantmentHelper.getItemEnchantmentLevel(MinecraftUtils.getEnchantment(Enchantments.IMPALING), weapon);
-            newReturn += (float) CONFIG.getDouble(ArchetypeRegistry.IMPALE_VULNERABLE_MODIFIER) * impaleLvl;
+            newReturn += (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.IMPALE_VULNERABLE_MODIFIER) * impaleLvl;
          }
          if(profile.hasAbility(ArchetypeRegistry.DAMAGED_BY_COLD) && source.is(DamageTypeTags.IS_FREEZING)){
-            newReturn *= (float) CONFIG.getDouble(ArchetypeRegistry.COLD_DAMAGE_MODIFIER);
+            newReturn *= (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.COLD_DAMAGE_MODIFIER);
          }
          if(profile.hasAbility(ArchetypeRegistry.HALVED_FALL_DAMAGE) && source.is(DamageTypeTags.IS_FALL)){
-            newReturn *= (float) CONFIG.getDouble(ArchetypeRegistry.FALL_DAMAGE_REDUCTION);
+            newReturn *= (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.FALL_DAMAGE_REDUCTION);
          }
          if(profile.hasAbility(ArchetypeRegistry.PROJECTILE_RESISTANT) && source.is(DamageTypeTags.IS_PROJECTILE)){
-            newReturn *= (float) CONFIG.getDouble(ArchetypeRegistry.PROJECTILE_RESISTANT_REDUCTION);
+            newReturn *= (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.PROJECTILE_RESISTANT_REDUCTION);
          }
          if(profile.hasAbility(ArchetypeRegistry.FORTIFY) && profile.isFortifyActive() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)){
-            newReturn *= (float) CONFIG.getDouble(ArchetypeRegistry.FORTIFY_DAMAGE_MODIFIER);
+            newReturn *= (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.FORTIFY_DAMAGE_MODIFIER);
             SoundUtils.playSound(player.level(), player.blockPosition(), SoundEvents.HEAVY_CORE_STEP, SoundSource.PLAYERS, 2f, player.getRandom().nextFloat() + 0.5F);
          }
          if(profile.hasAbility(ArchetypeRegistry.INSATIABLE) && source.is(DamageTypes.STARVE)){
-            newReturn += (float) CONFIG.getDouble(ArchetypeRegistry.ADDED_STARVE_DAMAGE);
+            newReturn += (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.ADDED_STARVE_DAMAGE);
          }
-         if(profile.hasAbility(ArchetypeRegistry.STUNNED_BY_DAMAGE) && amount > CONFIG.getDouble(ArchetypeRegistry.STARTLE_MIN_DAMAGE) && !source.is(ArchetypeRegistry.NO_STARTLE)){
+         if(profile.hasAbility(ArchetypeRegistry.STUNNED_BY_DAMAGE) && amount > ArchetypeConfig.getDouble(player, ArchetypeRegistry.STARTLE_MIN_DAMAGE) && !source.is(ArchetypeRegistry.NO_STARTLE)){
             Conditions.addCondition(player.level().getServer(), player, new ConditionInstance(
-                  Conditions.TORPOR, archetypesId("damage_stun"), CONFIG.getInt(ArchetypeRegistry.DAMAGE_STUN_DURATION), ArchetypeUtils.STUN_TORPOR,
+                  Conditions.TORPOR, archetypesId("damage_stun"), ArchetypeConfig.getInt(player, ArchetypeRegistry.DAMAGE_STUN_DURATION), ArchetypeUtils.STUN_TORPOR,
                   true, ArchetypeUtils.particles(false), false,
                   AttributeModifier.Operation.ADD_VALUE, null, ArchetypeUtils.conditionName("damage_stun", player)));
          }

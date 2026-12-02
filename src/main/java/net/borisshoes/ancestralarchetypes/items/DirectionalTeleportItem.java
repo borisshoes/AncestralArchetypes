@@ -76,12 +76,12 @@ public abstract class DirectionalTeleportItem extends AbilityItem {
    /**
     * Maximum teleport range in blocks.
     */
-   protected abstract double getMaxRange();
+   protected abstract double getMaxRange(ServerPlayer player);
    
    /**
     * Cooldown to apply on successful use, in ticks.
     */
-   protected abstract int getCooldownTicks();
+   protected abstract int getCooldownTicks(ServerPlayer player);
    
    /**
     * Get highlight color for indicator
@@ -236,7 +236,7 @@ public abstract class DirectionalTeleportItem extends AbilityItem {
       }
       
       if(performTeleport(player.level(), player)){
-         profile(player).setAbilityCooldown(this.ability, getCooldownTicks());
+         profile(player).setAbilityCooldown(this.ability, getCooldownTicks(player));
          player.connection.send(new ClientboundContainerSetSlotPacket(player.inventoryMenu.containerId, player.inventoryMenu.incrementStateId(), player.getUsedItemHand() == InteractionHand.MAIN_HAND ? 36 + player.getInventory().getSelectedSlot() : 45, player.getItemInHand(hand)));
          return InteractionResult.SUCCESS;
       }else{
@@ -290,7 +290,7 @@ public abstract class DirectionalTeleportItem extends AbilityItem {
       UUID playerUUID = user.getUUID();
       Vec3 origin = user.position();
       Vec3 direction = user.getLookAngle().normalize();
-      double maxRange = getMaxRange();
+      double maxRange = getMaxRange(user);
       double maxAlong = maxRange + RANGE_LENIENCY;
       
       long searchStart = System.nanoTime();

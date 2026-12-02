@@ -1,5 +1,6 @@
 package net.borisshoes.ancestralarchetypes.items;
 
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeParticles;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
@@ -22,7 +23,6 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 import static net.borisshoes.ancestralarchetypes.ArchetypeRegistry.GUARDIAN_RAY;
 
@@ -53,11 +53,11 @@ public class GuardianRayItem extends AbilityItem {
    public void onUseTick(Level world, LivingEntity user, ItemStack stack, int remainingUseTicks){
       if(!(user instanceof ServerPlayer player)) return;
       int useTime = this.getUseDuration(stack, user) - remainingUseTicks;
-      int windup = CONFIG.getInt(ArchetypeRegistry.GUARDIAN_RAY_WINDUP);
-      int duration = CONFIG.getInt(ArchetypeRegistry.GUARDIAN_RAY_DURATION);
+      int windup = ArchetypeConfig.getInt(player, ArchetypeRegistry.GUARDIAN_RAY_WINDUP);
+      int duration = ArchetypeConfig.getInt(player, ArchetypeRegistry.GUARDIAN_RAY_DURATION);
       
       MinecraftUtils.LasercastResult lasercast = MinecraftUtils.lasercast(world, player.getEyePosition(), player.getForward(), 25, false, player);
-      ArchetypeParticles.guardianRay(player.level(), lasercast.startPos().subtract(0, player.getBbHeight() / 3, 0), lasercast.endPos(), useTime);
+      ArchetypeParticles.guardianRay(player.level(), lasercast.startPos().subtract(0, player.getBbHeight() / 3, 0), lasercast.endPos(), useTime, windup);
       
       if(useTime < windup){ // Windup
          if(useTime % 5 == 0)
@@ -68,7 +68,7 @@ public class GuardianRayItem extends AbilityItem {
             SoundUtils.playSound(player.level(), player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.2f, 1.2f);
          }
          
-         float damage = (float) CONFIG.getDouble(ArchetypeRegistry.GUARDIAN_RAY_DAMAGE);
+         float damage = (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.GUARDIAN_RAY_DAMAGE);
          if(useTime % 15 == 0){
             for(MinecraftUtils.LasercastEntityHit hit : lasercast.sortedHits()){
                hit.entity().hurtServer(player.level(), player.damageSources().indirectMagic(player, player), damage);
@@ -88,9 +88,9 @@ public class GuardianRayItem extends AbilityItem {
    public boolean releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks){
       if(!(user instanceof ServerPlayer player)) return false;
       int useTime = this.getUseDuration(stack, user) - remainingUseTicks;
-      int windup = CONFIG.getInt(ArchetypeRegistry.GUARDIAN_RAY_WINDUP);
-      int duration = CONFIG.getInt(ArchetypeRegistry.GUARDIAN_RAY_DURATION);
-      int cooldown = CONFIG.getInt(ArchetypeRegistry.GUARDIAN_RAY_COOLDOWN);
+      int windup = ArchetypeConfig.getInt(player, ArchetypeRegistry.GUARDIAN_RAY_WINDUP);
+      int duration = ArchetypeConfig.getInt(player, ArchetypeRegistry.GUARDIAN_RAY_DURATION);
+      int cooldown = ArchetypeConfig.getInt(player, ArchetypeRegistry.GUARDIAN_RAY_COOLDOWN);
       
       if(useTime > windup){
          profile(player).setAbilityCooldown(this.ability, (int) Math.max(0.25 * cooldown, cooldown * (1 - ((double) (useTime - windup) / duration))));

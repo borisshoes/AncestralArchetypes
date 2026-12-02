@@ -1,5 +1,6 @@
 package net.borisshoes.ancestralarchetypes.callbacks;
 
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,7 +14,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 
 public class EntityAttackedCallback {
@@ -22,17 +22,17 @@ public class EntityAttackedCallback {
          PlayerArchetypeData profile = profile(player);
          
          if(profile.hasAbility(ArchetypeRegistry.WITHERING) && livingEntity.isAlive()){
-            livingEntity.addEffect(new MobEffectInstance(MobEffects.WITHER, CONFIG.getInt(ArchetypeRegistry.WITHERING_EFFECT_DURATION), 0, false, true, true), player);
+            livingEntity.addEffect(new MobEffectInstance(MobEffects.WITHER, ArchetypeConfig.getInt(player, ArchetypeRegistry.WITHERING_EFFECT_DURATION), 0, false, true, true), player);
          }
          if(profile.hasAbility(ArchetypeRegistry.BLAZING_STRIKE) && livingEntity.isAlive() && !livingEntity.fireImmune()){
-            livingEntity.igniteForTicks(CONFIG.getInt(ArchetypeRegistry.BLAZING_STRIKE_DURATION));
+            livingEntity.igniteForTicks(ArchetypeConfig.getInt(player, ArchetypeRegistry.BLAZING_STRIKE_DURATION));
          }
          if(profile.hasAbility(ArchetypeRegistry.VENOMOUS) && livingEntity.isAlive()){
-            int duration = CONFIG.getInt(ArchetypeRegistry.VENOMOUS_POISON_DURATION);
-            int amplifier = CONFIG.getInt(ArchetypeRegistry.VENOMOUS_POISON_STRENGTH) - 1;
+            int duration = ArchetypeConfig.getInt(player, ArchetypeRegistry.VENOMOUS_POISON_DURATION);
+            int amplifier = ArchetypeConfig.getInt(player, ArchetypeRegistry.VENOMOUS_POISON_STRENGTH) - 1;
             if(profile.hasAbility(ArchetypeRegistry.MOONLIT_CAVE_SPIDER)){
-               int durPerPhase = CONFIG.getInt(ArchetypeRegistry.MOONLIT_CAVE_SPIDER_VENOM_DURATION_PER_PHASE);
-               double ampPerPhase = CONFIG.getDouble(ArchetypeRegistry.MOONLIT_CAVE_SPIDER_VENOM_STRENGTH_PER_PHASE);
+               int durPerPhase = ArchetypeConfig.getInt(player, ArchetypeRegistry.MOONLIT_CAVE_SPIDER_VENOM_DURATION_PER_PHASE);
+               double ampPerPhase = ArchetypeConfig.getDouble(player, ArchetypeRegistry.MOONLIT_CAVE_SPIDER_VENOM_STRENGTH_PER_PHASE);
                long timeOfDay = player.level().getOverworldClockTime();
                int day = (int) (timeOfDay / 24000L % Integer.MAX_VALUE);
                int curPhase = day % 8;

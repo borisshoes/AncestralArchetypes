@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes.items;
 
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
+import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.borislib.utils.MathUtils;
@@ -32,7 +33,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.CONFIG;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 import static net.borisshoes.ancestralarchetypes.ArchetypeRegistry.SONIC_BLAST;
 
@@ -63,7 +63,7 @@ public class SonicBlastItem extends AbilityItem {
    public void onUseTick(Level world, LivingEntity user, ItemStack stack, int remainingUseTicks){
       if(!(user instanceof ServerPlayer player)) return;
       int useTime = this.getUseDuration(stack, user) - remainingUseTicks;
-      int maxWindup = CONFIG.getInt(ArchetypeRegistry.SONIC_BLAST_CHARGE_DURATION);
+      int maxWindup = ArchetypeConfig.getInt(player, ArchetypeRegistry.SONIC_BLAST_CHARGE_DURATION);
       float windup = Mth.clamp((float) useTime / maxWindup, 0, 1);
       
       if(windup > 0.25){
@@ -99,12 +99,12 @@ public class SonicBlastItem extends AbilityItem {
    public boolean releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks){
       if(!(user instanceof ServerPlayer player)) return false;
       int useTime = this.getUseDuration(stack, user) - remainingUseTicks;
-      float maxDamage = CONFIG.getFloat(ArchetypeRegistry.SONIC_BLAST_DAMAGE);
-      float maxRange = CONFIG.getFloat(ArchetypeRegistry.SONIC_BLAST_RANGE);
-      float maxWidth = CONFIG.getFloat(ArchetypeRegistry.SONIC_BLAST_WIDTH);
-      float maxKnockbackMod = CONFIG.getFloat(ArchetypeRegistry.SONIC_BLAST_KNOCKBACK);
-      int maxWindup = CONFIG.getInt(ArchetypeRegistry.SONIC_BLAST_CHARGE_DURATION);
-      int cooldown = CONFIG.getInt(ArchetypeRegistry.SONIC_BLAST_COOLDOWN);
+      float maxDamage = ArchetypeConfig.getFloat(player, ArchetypeRegistry.SONIC_BLAST_DAMAGE);
+      float maxRange = ArchetypeConfig.getFloat(player, ArchetypeRegistry.SONIC_BLAST_RANGE);
+      float maxWidth = ArchetypeConfig.getFloat(player, ArchetypeRegistry.SONIC_BLAST_WIDTH);
+      float maxKnockbackMod = ArchetypeConfig.getFloat(player, ArchetypeRegistry.SONIC_BLAST_KNOCKBACK);
+      int maxWindup = ArchetypeConfig.getInt(player, ArchetypeRegistry.SONIC_BLAST_CHARGE_DURATION);
+      int cooldown = ArchetypeConfig.getInt(player, ArchetypeRegistry.SONIC_BLAST_COOLDOWN);
       
       float windup = Mth.clamp((float) useTime / maxWindup, 0, 1);
       if(windup < 0.25) return false;
