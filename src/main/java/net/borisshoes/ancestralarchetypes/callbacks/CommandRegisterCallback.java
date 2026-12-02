@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
 import net.borisshoes.ancestralarchetypes.ArchetypeCommands;
+import net.borisshoes.ancestralarchetypes.SubArchetype;
 import net.borisshoes.borislib.utils.MinecraftUtils;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -26,7 +27,7 @@ public class CommandRegisterCallback {
    public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandRegistryAccess, Commands.CommandSelection registrationEnvironment){
       dispatcher.register(literal("archetypes")
             .then(literal("setArchetype").requires(Permissions.require(MOD_ID + ".setarchetype", PermissionLevel.GAMEMASTERS))
-                  .then(argument("targets", players()).then(argument("archetype_id", word()).suggests(ArchetypeCommands::getSubArchetypeSuggestions)
+                  .then(argument("targets", players()).then(argument("archetype_id", word()).suggests(ArchetypeCommands::getEnabledSubArchetypeSuggestions)
                         .executes(context -> ArchetypeCommands.setSubArchetype(context, getPlayers(context, "targets"), getString(context, "archetype_id"))))))
             .then(literal("addChanges").requires(Permissions.require(MOD_ID + ".addchanges", PermissionLevel.GAMEMASTERS))
                   .then(argument("targets", players()).then(argument("changes", integer())
@@ -54,7 +55,7 @@ public class CommandRegisterCallback {
             .then(literal("changeArchetype").executes(ArchetypeCommands::changeArchetype))
             .then(literal("abilities").requires(Permissions.require(MOD_ID + ".abilities", PermissionLevel.ALL))
                   .executes(context -> ArchetypeCommands.getAbilities(context, null))
-                  .then(argument("archetype_id", word()).suggests(ArchetypeCommands::getSubArchetypeSuggestions)
+                  .then(argument("archetype_id", word()).suggests(ArchetypeCommands::getEnabledSubArchetypeSuggestions)
                         .executes(context -> ArchetypeCommands.getAbilities(context, getString(context, "archetype_id")))))
             .then(literal("list").requires(Permissions.require(MOD_ID + ".list", PermissionLevel.ALL)).executes(ArchetypeCommands::archetypeList))
             .then(literal("distribution").requires(Permissions.require(MOD_ID + ".distribution", PermissionLevel.GAMEMASTERS)).executes(ArchetypeCommands::getDistribution))
@@ -65,6 +66,12 @@ public class CommandRegisterCallback {
             .then(literal("getArchetype").requires(Permissions.require(MOD_ID + ".getarchetype", PermissionLevel.GAMEMASTERS))
                   .then(argument("target", word()).suggests(MinecraftUtils::getPlayerSuggestions)
                         .executes(context -> ArchetypeCommands.getArchetype(context, getString(context, "target")))))
+            .then(literal("enableArchetype").requires(Permissions.require(MOD_ID + ".enablearchetype", PermissionLevel.GAMEMASTERS))
+                  .then(argument("archetype_id", word()).suggests((context, builder) -> ArchetypeCommands.getSubArchetypeSuggestions(builder, sub -> !sub.isEnabled(), false))
+                        .executes(context -> ArchetypeCommands.setArchetypeEnabled(context, getString(context, "archetype_id"), true))))
+            .then(literal("disableArchetype").requires(Permissions.require(MOD_ID + ".disablearchetype", PermissionLevel.GAMEMASTERS))
+                  .then(argument("archetype_id", word()).suggests((context, builder) -> ArchetypeCommands.getSubArchetypeSuggestions(builder, SubArchetype::isEnabled, false))
+                        .executes(context -> ArchetypeCommands.setArchetypeEnabled(context, getString(context, "archetype_id"), false))))
             .then(literal("resetArchetypeAbilities").requires(Permissions.require(MOD_ID + ".resetarchetypeabilities", PermissionLevel.GAMEMASTERS))
                   .then(argument("archetype_id", word()).suggests(ArchetypeCommands::getSubArchetypeSuggestions)
                         .executes(context -> ArchetypeCommands.resetAbilities(context, getString(context, "archetype_id")))))

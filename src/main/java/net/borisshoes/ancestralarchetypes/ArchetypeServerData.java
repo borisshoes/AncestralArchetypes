@@ -36,9 +36,9 @@ import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.archetypesI
  * version: 1
  * classes:          { &lt;id&gt;: { name?, description?, displayItem?, color? } }       edits to built-in classes
  * archetypes:       { &lt;id&gt;: { name?, description?, displayItem?, color?, class?,
- *                            entityType?, addedAbilities?, removedAbilities? } }  edits to built-in archetypes
+ *                            entityType?, addedAbilities?, removedAbilities?, enabled? } }  edits to built-in archetypes
  * customClasses:    [ { id, name, description, displayItem, color } ]
- * customArchetypes: [ { id, name, description, displayItem, color, class, entityType, abilities } ]
+ * customArchetypes: [ { id, name, description, displayItem, color, class, entityType, abilities, enabled } ]
  * </pre>
  * An {@code entityType} of {@code ""} means no entity type.
  */
@@ -111,7 +111,26 @@ public class ArchetypeServerData implements StorableData {
       if(changed) changed(server, subArchetype);
       return changed;
    }
-
+   
+   public static int setEnabled(MinecraftServer server, SubArchetype subArchetype, boolean enabled){
+      if(subArchetype.isEnabled() == enabled) return -1;
+      subArchetype.setEnabled(enabled);
+      DataAccess.markGlobalDirty();
+      ArchetypeLookup.invalidate();
+      return enabled ? 0 : revokeFromPlayers(server, subArchetype);
+   }
+   
+   public static int revokeFromPlayers(MinecraftServer server, SubArchetype subArchetype){
+      int count = 0;
+      for(ServerPlayer player : server.getPlayerList().getPlayers()){
+         PlayerArchetypeData data = AncestralArchetypes.profile(player);
+         if(!subArchetype.getId().equals(data.getSubArchetypeId())) continue;
+         data.archetypeUnavailable(player);
+         count++;
+      }
+      return count;
+   }
+   
    public static void resetAbilities(MinecraftServer server, SubArchetype subArchetype){
       subArchetype.resetAbilities();
       changed(server, subArchetype);
@@ -196,6 +215,7 @@ public class ArchetypeServerData implements StorableData {
             removed.removeAll(subArchetype.getRawAbilities());
             if(!added.isEmpty()) entry.put("addedAbilities", abilityList(added));
             if(!removed.isEmpty()) entry.put("removedAbilities", abilityList(removed));
+            if(!subArchetype.isEnabled()) entry.putBoolean("enabled", false);
             archetypes.put(subArchetype.getId(), entry);
          }else{
             CompoundTag entry = new CompoundTag();
@@ -207,6 +227,7 @@ public class ArchetypeServerData implements StorableData {
             entry.putString("class", subArchetype.getArchetype() == null ? "" : subArchetype.getArchetype().id());
             entry.putString("entityType", entityTypeId(subArchetype.getEntityType()));
             entry.put("abilities", abilityList(subArchetype.getRawAbilities()));
+            entry.putBoolean("enabled", subArchetype.isEnabled());
             customArchetypes.add(entry);
          }
       }
@@ -265,6 +286,7 @@ public class ArchetypeServerData implements StorableData {
                   entry.getIntOr("color", 0xFFFFFF),
                   archetypeClass(entry.getStringOr("class", ""), id),
                   abilities(entry.getListOrEmpty("abilities"), id));
+            subArchetype.setEnabled(entry.getBooleanOr("enabled", true));
             if(!ArchetypeLookup.addCustom(subArchetype)){
                LOGGER.warn("Custom archetype '{}' clashes with an existing id, skipping", id);
             }
@@ -292,6 +314,7 @@ public class ArchetypeServerData implements StorableData {
          entry.getString("entityType").ifPresent(typeId -> subArchetype.setEntityType(entityType(typeId, id)));
          subArchetype.getRawAbilities().addAll(abilities(entry.getListOrEmpty("addedAbilities"), id));
          subArchetype.getRawAbilities().removeAll(abilities(entry.getListOrEmpty("removedAbilities"), id));
+         entry.getBoolean("enabled").ifPresent(subArchetype::setEnabled);
       }
    }
 

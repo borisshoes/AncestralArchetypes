@@ -434,6 +434,8 @@ Every Archetype's ability list can be edited in game, without a restart:
 * `/archetypes removeArchetypeAbility <subarchetype> <ability>` removes one.
 * `/archetypes resetArchetypeAbilities <subarchetype>` restores the defaults.
 
+Archetypes can also be turned off entirely with `/archetypes disableArchetype <subarchetype>`. A disabled Archetype can't be picked, and anyone who has it is reverted to human, given back one Archetype change, and told to pick a new one (offline players are told when they next log in). `/archetypes enableArchetype <subarchetype>` turns it back on.
+
 ### Variant Abilities
 There are a few variants of abilities that are not used by any Archetype by default, but can be added with the commands above. These are:
 * `Short-Legged` Reduces player step height by 0.5 blocks.
@@ -467,6 +469,8 @@ There are a few variants of abilities that are not used by any Archetype by defa
 * `/archetypes addArchetypeAbility <subarchetype> <ability>` Adds an ability to an Archetype.
 * `/archetypes removeArchetypeAbility <subarchetype> <ability>` Removes an ability from an Archetype.
 * `/archetypes resetArchetypeAbilities <subarchetype>` Resets an Archetype's ability list to their defaults.
+* `/archetypes disableArchetype <subarchetype>` Disables an Archetype so it can't be picked, reverting its players to human with a refunded change.
+* `/archetypes enableArchetype <subarchetype>` Re-enables a disabled Archetype.
 
 ## Admin Configuration Commands
 The following commands can be used to adjust configurable settings in the AncestralArchetypes.properties file without a server reboot. These commands can be suffixed with "get" or "set" followed by a value to get or set the current setting. Durations and cooldowns are in ticks (20 ticks = 1 second) unless stated otherwise.

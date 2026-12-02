@@ -96,4 +96,12 @@ public final class ArchetypeLookup {
    public static List<SubArchetype> subArchetypesOf(Archetype archetype){
       return SUBARCHETYPES.values().stream().filter(sub -> Objects.equals(sub.getArchetype(), archetype)).toList();
    }
+   
+   public static List<SubArchetype> enabledSubArchetypesOf(Archetype archetype){
+      return SUBARCHETYPES.values().stream().filter(sub -> sub.isEnabled() && Objects.equals(sub.getArchetype(), archetype)).toList();
+   }
+   
+   public static List<Archetype> selectableArchetypes(){
+      return ARCHETYPES.values().stream().filter(archetype -> !enabledSubArchetypesOf(archetype).isEmpty()).toList();
+   }
 }

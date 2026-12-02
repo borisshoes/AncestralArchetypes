@@ -29,6 +29,7 @@ import net.minecraft.world.item.equipment.trim.TrimMaterial;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
 
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.*;
 
@@ -60,10 +61,18 @@ public class ArchetypeCommands {
    }
    
    public static CompletableFuture<Suggestions> getSubArchetypeSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder){
+      return getSubArchetypeSuggestions(builder, sub -> true, true);
+   }
+   
+   public static CompletableFuture<Suggestions> getEnabledSubArchetypeSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder){
+      return getSubArchetypeSuggestions(builder, SubArchetype::isEnabled, true);
+   }
+   
+   public static CompletableFuture<Suggestions> getSubArchetypeSuggestions(SuggestionsBuilder builder, Predicate<SubArchetype> filter, boolean includeNone){
       String start = builder.getRemaining().toLowerCase(Locale.ROOT);
       Set<String> items = new HashSet<>();
-      items.addAll(ArchetypeLookup.subArchetypeIds());
-      items.add("none");
+      ArchetypeLookup.subArchetypes().stream().filter(filter).forEach(sub -> items.add(sub.getId()));
+      if(includeNone) items.add("none");
       items.stream().filter(s -> s.startsWith(start)).forEach(builder::suggest);
       return builder.buildFuture();
    }
@@ -93,6 +102,10 @@ public class ArchetypeCommands {
          SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
          if(subArchetype == null && !archetypeId.equals("none")){
             source.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_archetype", archetypeId));
+            return 0;
+         }
+         if(subArchetype != null && !subArchetype.isEnabled()){
+            source.sendFailure(Component.translatable("command.ancestralarchetypes.archetype_disabled", subArchetype.getName()));
             return 0;
          }
          
@@ -680,6 +693,34 @@ public class ArchetypeCommands {
          int color = subArchetype == null ? 0xFFFFFF : subArchetype.getColor();
          source.sendSuccess(() -> Component.translatable("text.ancestralarchetypes.archetype_player_get", profile.getUsername(), subName, name).withColor(color), false);
          
+         return 1;
+      }catch(Exception e){
+         log(2, e.toString());
+         return -1;
+      }
+   }
+   
+   public static int setArchetypeEnabled(CommandContext<CommandSourceStack> context, String archetypeId, boolean enabled){
+      try{
+         CommandSourceStack src = context.getSource();
+         
+         SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
+         if(subArchetype == null){
+            src.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_archetype", archetypeId));
+            return 0;
+         }
+         MutableComponent subName = subArchetype.getName();
+         int reverted = ArchetypeServerData.setEnabled(src.getServer(), subArchetype, enabled);
+         if(reverted < 0){
+            src.sendFailure(Component.translatable(enabled ? "command.ancestralarchetypes.archetype_already_enabled" : "command.ancestralarchetypes.archetype_already_disabled", subName));
+            return 0;
+         }
+         if(enabled){
+            src.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.archetype_enabled", subName).withStyle(ChatFormatting.AQUA), true);
+         }else{
+            src.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.archetype_disabled_succ", subName, reverted).withStyle(ChatFormatting.AQUA), true);
+         }
+         logCommandSuccess(context);
          return 1;
       }catch(Exception e){
          log(2, e.toString());

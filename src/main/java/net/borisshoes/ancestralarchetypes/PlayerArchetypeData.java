@@ -22,7 +22,9 @@ import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.nbt.*;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
@@ -891,6 +893,10 @@ public class PlayerArchetypeData implements StorableData {
       resolveSubArchetype();
       calculateAbilities();
       resetVibrationSystem(player);
+      SubArchetype subArchetype = getSubArchetype();
+      if(!this.subArchetypeId.isEmpty() && (subArchetype == null || !subArchetype.isEnabled())){
+         archetypeUnavailable(player);
+      }
    }
    
    public void tick(ServerPlayer player){
@@ -1229,6 +1235,19 @@ public class PlayerArchetypeData implements StorableData {
       this.leapCharge = 0;
       this.leapCooldown = CONFIG.getInt(ArchetypeRegistry.LEAP_COOLDOWN);
       player.setIgnoreFallDamageFromCurrentImpulse(true, player.isIgnoringFallDamageFromCurrentImpulse() && player.currentImpulseImpactPos.y <= player.position().y ? player.currentImpulseImpactPos : player.position());
+   }
+   
+   // Reverts to human when the archetype was disabled or removed, refunding the change and skipping the change cooldown
+   public void archetypeUnavailable(ServerPlayer player){
+      if(!player.getUUID().equals(playerID)) return;
+      changeArchetype(player, null, true);
+      increaseAllowedChanges(1);
+      this.ticksSinceArchetypeChange = Math.max(this.ticksSinceArchetypeChange, CONFIG.getInt(ArchetypeRegistry.ARCHETYPE_CHANGE_COOLDOWN) + 1L);
+      MutableComponent here = Component.translatable("text.ancestralarchetypes.here").withStyle(s -> s
+            .withClickEvent(new ClickEvent.RunCommand("/archetypes changeArchetype"))
+            .withHoverEvent(new HoverEvent.ShowText(Component.translatable("text.ancestralarchetypes.change_hover")))
+            .withColor(ChatFormatting.AQUA).withUnderlined(true));
+      player.sendSystemMessage(Component.translatable("text.ancestralarchetypes.archetype_unavailable", here).withStyle(ChatFormatting.GOLD));
    }
    
    public void changeArchetype(ServerPlayer player, SubArchetype archetype, boolean admin){

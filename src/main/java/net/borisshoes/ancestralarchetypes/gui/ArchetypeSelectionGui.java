@@ -31,7 +31,7 @@ public class ArchetypeSelectionGui extends SimpleGui {
    private boolean menuOnClose;
    private final HashMap<Integer, SubArchetype> map;
    private int page = 1;
-   private final int numPages = Math.max(1, (int) Math.ceil((float) ArchetypeLookup.archetypes().size() / 7.0));
+   private final int numPages = Math.max(1, (int) Math.ceil((float) ArchetypeLookup.selectableArchetypes().size() / 7.0));
    
    public ArchetypeSelectionGui(ServerPlayer player, SubArchetype subArchetype, boolean showOnly){
       super(getScreenType(subArchetype), player, false);
@@ -74,7 +74,7 @@ public class ArchetypeSelectionGui extends SimpleGui {
       }else{
          if(index == (getSize() - 9) || index == 4){
             this.close();
-         }else if(index == (getSize() - 5) && profile.getSubArchetype() != subArchetype && !showOnly){
+         }else if(index == (getSize() - 5) && profile.getSubArchetype() != subArchetype && subArchetype.isEnabled() && !showOnly){
             profile.changeArchetype(player, subArchetype, false);
             if(CONFIG.getBoolean(ArchetypeRegistry.LOG_COMMAND_USAGE)){
                log(0, Component.translatable("text.ancestralarchetypes.changed_archetype", player.getPlainTextName(), Component.translatable("text.ancestralarchetypes.none")).getString());
@@ -176,7 +176,7 @@ public class ArchetypeSelectionGui extends SimpleGui {
          setSlot(9 + offset, archetypeItem);
          setSlot(18 + offset, GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.MENU_HORIZONTAL, archetype.color())).hideTooltip());
          
-         List<SubArchetype> subArchetypes = ArchetypeLookup.subArchetypesOf(archetype);
+         List<SubArchetype> subArchetypes = ArchetypeLookup.enabledSubArchetypesOf(archetype);
          for(int j = 0; j < 3; j++){
             GuiElementBuilder subArchetypeItem;
             if(j < subArchetypes.size()){
@@ -224,7 +224,7 @@ public class ArchetypeSelectionGui extends SimpleGui {
    }
    
    private List<Archetype> getArchetypesForPage(int page){
-      List<Archetype> allArchetypes = new ArrayList<>(ArchetypeLookup.archetypes());
+      List<Archetype> allArchetypes = ArchetypeLookup.selectableArchetypes();
       int lastInd = Math.min(7 * page - 1, allArchetypes.size() - 1);
       int firstInd = Math.max(lastInd - 6, 0);
       return new ArrayList<>(allArchetypes.subList(firstInd, lastInd + 1));

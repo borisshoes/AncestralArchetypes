@@ -35,6 +35,7 @@ public class SubArchetype {
    private boolean entityTypeOverridden;
    private EntityType<?> entityType;
    private final Set<ArchetypeAbility> abilities = new HashSet<>();
+   private boolean enabled = true;
    
    public SubArchetype(String id, EntityType<?> entityType, ItemStackTemplate displayItem, int color, Archetype parent, ArchetypeAbility... abilities){
       this(id, true,
@@ -61,6 +62,14 @@ public class SubArchetype {
       return id;
    }
 
+   public boolean isEnabled(){
+      return enabled;
+   }
+   
+   public void setEnabled(boolean enabled){
+      this.enabled = enabled;
+   }
+   
    public boolean isBuiltIn(){
       return builtIn;
    }
@@ -168,7 +177,7 @@ public class SubArchetype {
    }
 
    public boolean isModified(){
-      return name != null || description != null || displayItem != null || color != null || parent != null || entityTypeOverridden || !abilities.equals(defaultAbilities);
+      return name != null || description != null || displayItem != null || color != null || parent != null || entityTypeOverridden || !abilities.equals(defaultAbilities) || !enabled;
    }
 
    public void resetToDefaults(){
@@ -179,6 +188,7 @@ public class SubArchetype {
       this.parent = null;
       resetEntityType();
       resetAbilities();
+      this.enabled = true;
    }
 
    @Override
