@@ -1,5 +1,6 @@
 package net.borisshoes.ancestralarchetypes;
 
+import com.google.gson.JsonObject;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -19,6 +20,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -35,6 +37,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
 
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -1218,5 +1223,117 @@ public class ArchetypeCommands {
       source.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.archetype_reset", subArchetype.getName().withColor(subArchetype.getColor())).withStyle(ChatFormatting.AQUA), true);
       logCommandSuccess(context);
       return 1;
+   }
+
+   public static CompletableFuture<Suggestions> suggestImportFiles(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder){
+      String start = builder.getRemaining().toLowerCase(Locale.ROOT);
+      ArchetypeServerData.exportFiles().stream().filter(name -> name.toLowerCase(Locale.ROOT).startsWith(start)).forEach(builder::suggest);
+      return builder.buildFuture();
+   }
+
+   public static int exportClass(CommandContext<CommandSourceStack> context){
+      CommandSourceStack source = context.getSource();
+      Archetype archetype = findClass(source, getString(context, "class_id"));
+      if(archetype == null) return 0;
+      return export(context, "class-" + archetype.id(), ArchetypeServerData.exportClass(source.getServer(), archetype), archetype.getName().withColor(archetype.color()));
+   }
+
+   public static int exportArchetype(CommandContext<CommandSourceStack> context){
+      CommandSourceStack source = context.getSource();
+      SubArchetype subArchetype = findArchetype(source, getString(context, "archetype_id"));
+      if(subArchetype == null) return 0;
+      return export(context, "archetype-" + subArchetype.getId(), ArchetypeServerData.exportArchetype(source.getServer(), subArchetype), subArchetype.getName().withColor(subArchetype.getColor()));
+   }
+
+   public static int exportAll(CommandContext<CommandSourceStack> context){
+      return export(context, ArchetypeServerData.freeExportName("setup-" + timestamp()), ArchetypeServerData.exportSetup(context.getSource().getServer()), Component.translatable("text.ancestralarchetypes.data.setup"));
+   }
+
+   private static int export(CommandContext<CommandSourceStack> context, String fileName, JsonObject json, Component exported){
+      CommandSourceStack source = context.getSource();
+      try{
+         ArchetypeServerData.writeExport(fileName, json);
+      }catch(IOException e){
+         log(2, "Failed to write archetype export " + fileName + ": " + e);
+         source.sendFailure(Component.translatable("command.ancestralarchetypes.export_failed", exported, String.valueOf(e.getMessage())));
+         return 0;
+      }
+      String share = ArchetypeServerData.shareString(json);
+      MutableComponent copy = Component.translatable("command.ancestralarchetypes.export_copy").withStyle(style -> style
+            .withColor(ChatFormatting.GREEN).withUnderlined(true)
+            .withClickEvent(new ClickEvent.CopyToClipboard(share))
+            .withHoverEvent(new HoverEvent.ShowText(Component.translatable("command.ancestralarchetypes.export_copy_hover", share.length()))));
+      source.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.exported", exported, fileName + ".json", copy).withStyle(ChatFormatting.AQUA), false);
+      if(source.getPlayer() == null) source.sendSuccess(() -> Component.literal(share), false);
+      logCommandSuccess(context);
+      return 1;
+   }
+
+   public static int importClass(CommandContext<CommandSourceStack> context, boolean overwrite){
+      return importData(context, (server, json, notes) -> {
+         Archetype archetype = ArchetypeServerData.importClass(server, json, overwrite, notes);
+         return Component.translatable("command.ancestralarchetypes.class_imported", archetype.getName().withColor(archetype.color()), archetype.id());
+      });
+   }
+
+   public static int importArchetype(CommandContext<CommandSourceStack> context, boolean overwrite){
+      return importData(context, (server, json, notes) -> {
+         SubArchetype subArchetype = ArchetypeServerData.importArchetype(server, json, overwrite, notes);
+         return Component.translatable("command.ancestralarchetypes.archetype_imported", subArchetype.getName().withColor(subArchetype.getColor()), subArchetype.getId());
+      });
+   }
+
+   public static int importAll(CommandContext<CommandSourceStack> context){
+      return importData(context, (server, json, notes) -> {
+         String backup = ArchetypeServerData.freeExportName("setup-backup-" + timestamp());
+         try{
+            ArchetypeServerData.writeExport(backup, ArchetypeServerData.exportSetup(server));
+         }catch(IOException e){
+            log(2, "Failed to back up the archetype setup before an import: " + e);
+            throw new ArchetypeServerData.ImportException(Component.translatable("command.ancestralarchetypes.import_backup_failed", String.valueOf(e.getMessage())));
+         }
+         int reverted = ArchetypeServerData.importSetup(server, json, notes);
+         return Component.translatable("command.ancestralarchetypes.setup_imported", backup + ".json", reverted);
+      });
+   }
+
+   private interface Importer {
+      Component run(MinecraftServer server, JsonObject json, Consumer<Component> notes);
+   }
+
+   private static final int MAX_IMPORT_NOTES = 8;
+
+   private static int importData(CommandContext<CommandSourceStack> context, Importer importer){
+      CommandSourceStack source = context.getSource();
+      List<Component> notes = new ArrayList<>();
+      Component result;
+      try{
+         JsonObject json = ArchetypeServerData.readImport(getString(context, "source"));
+         result = importer.run(source.getServer(), json, notes::add);
+      }catch(ArchetypeServerData.ImportException e){
+         sendNotes(source, notes);
+         source.sendFailure(Component.translatable("command.ancestralarchetypes.import_failed", e.text()));
+         return 0;
+      }
+      sendNotes(source, notes);
+      source.sendSuccess(() -> result.copy().withStyle(ChatFormatting.AQUA), true);
+      logCommandSuccess(context);
+      return 1;
+   }
+
+   private static void sendNotes(CommandSourceStack source, List<Component> notes){
+      for(int i = 0; i < notes.size(); i++){
+         Component note = notes.get(i);
+         log(1, "[Import] " + note.getString());
+         if(i < MAX_IMPORT_NOTES) source.sendSuccess(() -> note.copy().withStyle(ChatFormatting.YELLOW), false);
+      }
+      if(notes.size() > MAX_IMPORT_NOTES){
+         int more = notes.size() - MAX_IMPORT_NOTES;
+         source.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.import_more_notes", more).withStyle(ChatFormatting.YELLOW), false);
+      }
+   }
+
+   private static String timestamp(){
+      return LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
    }
 }

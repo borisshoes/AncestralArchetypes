@@ -6,12 +6,13 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
 import net.borisshoes.borislib.config.ConfigValue;
 import net.borisshoes.borislib.config.IConfigSetting;
 import net.borisshoes.borislib.config.values.BooleanConfigValue;
 import net.borisshoes.borislib.config.values.DoubleConfigValue;
 import net.borisshoes.borislib.config.values.IntConfigValue;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -149,21 +150,20 @@ public final class ArchetypeConfig {
       return String.valueOf(value);
    }
 
-   static void put(CompoundTag tag, String name, Object value){
-      switch(value){
-         case Integer i -> tag.putInt(name, i);
-         case Double d -> tag.putDouble(name, d);
-         case Boolean b -> tag.putBoolean(name, b);
+   static <T> T encode(DynamicOps<T> ops, Object value){
+      return switch(value){
+         case Integer i -> ops.createInt(i);
+         case Double d -> ops.createDouble(d);
+         case Boolean b -> ops.createBoolean(b);
          default -> throw new IllegalArgumentException("Unsupported config value " + value);
-      }
+      };
    }
 
-   static Optional<Object> read(CompoundTag tag, IConfigSetting<?> setting){
-      String name = setting.getName();
+   static <T> Optional<Object> decode(Dynamic<T> value, IConfigSetting<?> setting){
       return switch(setting.makeConfigValue()){
-         case IntConfigValue ignored -> tag.getInt(name).map(value -> value);
-         case DoubleConfigValue ignored -> tag.getDouble(name).map(value -> value);
-         case BooleanConfigValue ignored -> tag.getBoolean(name).map(value -> value);
+         case IntConfigValue ignored -> value.asNumber().result().map(number -> number.intValue());
+         case DoubleConfigValue ignored -> value.asNumber().result().map(number -> number.doubleValue());
+         case BooleanConfigValue ignored -> value.getOps().getBooleanValue(value.getValue()).result().map(bool -> bool);
          default -> Optional.empty();
       };
    }

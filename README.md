@@ -461,6 +461,15 @@ Run `create` or `modify` without arguments to use the in-game editor instead (`m
 
 Ids use 1 to 32 lowercase letters, numbers and underscores. Names and descriptions are text components, so `"Fire Toad"` gives a plain name and `{translate:"myserver.archetype.fire_toad"}` uses a translation key from your own resource pack. Colors can be a hex code (`"#ff8800"` or `ff8800`) or a chat color name like `gold`. Items use the same format as `/give`, or `hand` for the item you're holding. The entity type is optional: while `ignoredByMobType` is on, mobs of that type mostly ignore the Archetype. Use `none` to clear it.
 
+### Sharing Archetypes
+Classes, Archetypes and whole setups can be exported to JSON files and imported on another server:
+* `/archetypes customClass export <class>` and `/archetypes customArchetype export <subarchetype>` save one entry to `config/ancestralarchetypes/exports/` as `class-<id>.json` or `archetype-<id>.json`. An Archetype export includes its config overrides, and its class too when that class is custom. Exporting a built-in entry saves only your edits to it.
+* `/archetypes customClass import <file|string> [overwrite]` and `/archetypes customArchetype import <file|string> [overwrite]` load one back. An id that already exists (or a built-in entry that already has edits) is only replaced when `overwrite` is added. A bundled custom class is created if the server doesn't have it yet; an existing class with that id is left as it is.
+* `/archetypes exportAll` saves every custom class and Archetype, every edit to a built-in one, which Archetypes are disabled, and all config overrides to `setup-<date>.json`. The global config file is not included.
+* `/archetypes importAll <file|string>` replaces the whole setup with an exported one. The current setup is saved to `setup-backup-<date>.json` first, and online players whose Archetype no longer exists or is disabled are reverted to human with a refunded change.
+
+Every export also prints a **[Copy share string]** button, which copies the export as one compressed line you can paste anywhere and import in place of a file name. Chat only fits 256 characters, so longer strings have to be imported from the server console or a command block (exports run from the console print the string directly). Import files must be in the exports folder and have names made of letters, numbers, `_`, `-`, `.` and `+`. Abilities or configs the server doesn't know, for example from a different mod version, are skipped and listed in chat and in the server log.
+
 ### Variant Abilities
 There are a few variants of abilities that are not used by any Archetype by default, but can be added with the commands above. These are:
 * `Short-Legged` Reduces player step height by 0.5 blocks.
@@ -500,6 +509,9 @@ There are a few variants of abilities that are not used by any Archetype by defa
 * `/archetypes resetArchetypeConfigs <subarchetype|all>` Removes every config override from an Archetype, or from all of them.
 * `/archetypes customClass create|modify|delete|reset ...` Creates, edits, deletes or resets a class. `create` and `modify` with no arguments open the editor GUI. See [Custom Classes and Archetypes](#custom-classes-and-archetypes).
 * `/archetypes customArchetype create|modify|delete|reset ...` Creates, edits, deletes or resets an Archetype. `create` and `modify` with no arguments open the editor GUI. See [Custom Classes and Archetypes](#custom-classes-and-archetypes).
+* `/archetypes customClass export|import ...` and `/archetypes customArchetype export|import ...` Export or import a single class or Archetype. See [Sharing Archetypes](#sharing-archetypes).
+* `/archetypes exportAll` Exports the whole Archetype setup to a file.
+* `/archetypes importAll <file|string>` Replaces the whole Archetype setup with an exported one, after backing up the current one.
 
 ## Admin Configuration Commands
 The following commands can be used to adjust configurable settings in the AncestralArchetypes.properties file without a server reboot. These commands can be suffixed with "get" or "set" followed by a value to get or set the current setting. Durations and cooldowns are in ticks (20 ticks = 1 second) unless stated otherwise.
@@ -776,12 +788,20 @@ These permissions default to requiring operator level 2 (gamemaster).
 |----------------|-------------|
 | `ancestralarchetypes.addarchetypeability` | Add an ability to an archetype |
 | `ancestralarchetypes.addchanges` | Grant archetype change tokens to players |
+| `ancestralarchetypes.config.archetype` | View and set per-archetype config overrides |
+| `ancestralarchetypes.customarchetype` | Create, edit, delete, reset, export and import archetypes |
+| `ancestralarchetypes.customclass` | Create, edit, delete, reset, export and import classes |
+| `ancestralarchetypes.disablearchetype` | Disable an archetype |
 | `ancestralarchetypes.distribution` | View the distribution of archetypes on the server |
+| `ancestralarchetypes.enablearchetype` | Enable an archetype, and see disabled archetypes in the selection GUI |
+| `ancestralarchetypes.exportall` | Export the whole archetype setup |
 | `ancestralarchetypes.getallplayerarchetypes` | View all players and their archetypes |
 | `ancestralarchetypes.getarchetype` | View a specific player's archetype |
 | `ancestralarchetypes.getplayersofarchetype` | View all players with a specific archetype |
+| `ancestralarchetypes.importall` | Replace the whole archetype setup with an export |
 | `ancestralarchetypes.removearchetypeability` | Remove an ability from an archetype |
 | `ancestralarchetypes.resetarchetypeabilities` | Reset an archetype's abilities to default |
+| `ancestralarchetypes.resetarchetypeconfigs` | Remove per-archetype config overrides |
 | `ancestralarchetypes.resetcooldowns` | Reset ability cooldowns for players |
 | `ancestralarchetypes.setarchetype` | Set a player's archetype |
 
