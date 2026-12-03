@@ -49,21 +49,21 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
 
       Function<SubArchetype, String> name = sub -> ArchetypeUtils.translatedText(player, sub.getName()).toLowerCase(Locale.ROOT);
       Comparator<SubArchetype> byName = Comparator.comparing(name).thenComparing(SubArchetype::getId);
-      List<Archetype> classOrder = new ArrayList<>(ArchetypeLookup.archetypes());
       curSort(Sort.of(List.of(
-            new Sort.Entry<>("text.ancestralarchetypes.sort_alphabetical", TextColor.AQUA.getValue(), byName),
             new Sort.Entry<>("text.ancestralarchetypes.sort_class", TextColor.GREEN.getValue(),
-                  Comparator.<SubArchetype>comparingInt(sub -> {
-                     int index = classOrder.indexOf(sub.getArchetype());
-                     return index < 0 ? Integer.MAX_VALUE : index;
-                  }).thenComparing(byName))
+                  Comparator.comparing(SubArchetype::getArchetype, Comparator.nullsLast(classOrder(player))).thenComparing(byName)),
+            new Sort.Entry<>("text.ancestralarchetypes.sort_alphabetical", TextColor.AQUA.getValue(), byName)
       )));
-      curFilter(archetypeFilters().get().getFirst());
+      curFilter(archetypeFilters(player).get().getFirst());
       elemClickFunction(this::clickArchetype);
       itemElemBuilder((sub, index) -> archetypeElement(sub));
    }
 
-   private static Supplier<List<Filter<SubArchetype>>> archetypeFilters(){
+   public static Comparator<Archetype> classOrder(ServerPlayer player){
+      return Comparator.<Archetype, String>comparing(archetype -> ArchetypeUtils.translatedText(player, archetype.getName()).toLowerCase(Locale.ROOT)).thenComparing(Archetype::id);
+   }
+   
+   private static Supplier<List<Filter<SubArchetype>>> archetypeFilters(ServerPlayer player){
       return new Supplier<>() {
          @Override
          public List<Filter<SubArchetype>> get(){
@@ -71,7 +71,7 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
             filters.add(new Filter<>("all", Component.translatable("text.ancestralarchetypes.filter_all"), TextColor.WHITE.getValue(), sub -> true, this));
             filters.add(new Filter<>("built_in", Component.translatable("text.ancestralarchetypes.filter_built_in"), TextColor.GOLD.getValue(), SubArchetype::isBuiltIn, this));
             filters.add(new Filter<>("custom", Component.translatable("text.ancestralarchetypes.filter_custom"), TextColor.LIGHT_PURPLE.getValue(), sub -> !sub.isBuiltIn(), this));
-            for(Archetype archetype : ArchetypeLookup.archetypes()){
+            for(Archetype archetype : ArchetypeLookup.archetypes().stream().sorted(classOrder(player)).toList()){
                filters.add(new Filter<>("class:" + archetype.id(), archetype.getName(), archetype.color(), sub -> Objects.equals(sub.getArchetype(), archetype), this));
             }
             return filters;
@@ -90,7 +90,7 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
    private GuiElementBuilder headerElement(){
       PlayerArchetypeData profile = profile(player);
       GuiElementBuilder head = new GuiElementBuilder(Items.PLAYER_HEAD).setProfile(player.getGameProfile());
-      head.setName(getTitle().copy().withStyle(ChatFormatting.AQUA));
+      head.setName(getTitle().copy().withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
       head.addLoreLine(TextUtils.removeItalics(Component.translatable(picker != null ? "text.ancestralarchetypes.gui_subtitle_edit" : "text.ancestralarchetypes.gui_subtitle_1").withStyle(ChatFormatting.DARK_AQUA)));
       SubArchetype current = profile.getSubArchetype();
       if(current != null && picker == null){
@@ -115,16 +115,13 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
       boolean enabled = sub.isSelectable();
       int color = enabled ? sub.getColor() : DISABLED_COLOR;
       GuiElementBuilder element = GuiElementBuilder.from(sub.getDisplayItem().create()).hideDefaultTooltip();
-      element.setName(sub.getName().withColor(color));
+      element.setName(sub.getName().withColor(color).withStyle(ChatFormatting.BOLD));
       Archetype archetype = sub.getArchetype();
       if(archetype != null){
-         element.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.gui_class", archetype.getName().withColor(archetype.color())).withStyle(ChatFormatting.GRAY)));
+         element.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.gui_class", archetype.getName()).withColor(archetype.color())));
       }
       for(MutableComponent line : sub.getDescriptionLines(player)){
          element.addLoreLine(line.withColor(TextUtils.getClosestFormatting(color)));
-      }
-      if(admin){
-         element.addLoreLine(TextUtils.removeItalics(Component.translatable(sub.isBuiltIn() ? "text.ancestralarchetypes.gui_id_built_in" : "text.ancestralarchetypes.gui_id_custom", sub.getId()).withStyle(ChatFormatting.DARK_GRAY)));
       }
       element.addLoreLine(Component.empty());
       if(!sub.isEnabled()){
@@ -136,7 +133,7 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
          element.glow();
          element.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.gui_is_current").withStyle(ChatFormatting.GOLD)));
       }
-      element.addLoreLine(Component.translatable(picker != null ? "text.ancestralarchetypes.gui_click_edit" : "text.ancestralarchetypes.gui_click_view").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+      element.addLoreLine(ArchetypeUtils.clickLine(picker != null ? "text.ancestralarchetypes.gui_click_edit" : "text.ancestralarchetypes.gui_click_view"));
       return element;
    }
 
@@ -204,7 +201,7 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
          GuiHelper.outlineGUI(this, color, Component.empty());
 
          GuiElementBuilder subArchetypeItem = GuiElementBuilder.from(subArchetype.getDisplayItem().create()).hideDefaultTooltip();
-         subArchetypeItem.setName(subArchetype.getName().withColor(color));
+         subArchetypeItem.setName(subArchetype.getName().withColor(color).withStyle(ChatFormatting.BOLD));
          for(MutableComponent line : subArchetype.getDescriptionLines(player)){
             subArchetypeItem.addLoreLine(line.withColor(TextUtils.getClosestFormatting(color)));
          }
@@ -219,9 +216,12 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
             for(int j = 0; j < dynamicSlot.length; j++){
                ArchetypeAbility ability = shown.get(i * 7 + j);
                GuiElementBuilder abilityItem = GuiElementBuilder.from(ability.getDisplayItemStack()).hideDefaultTooltip();
-               abilityItem.setName(ability.getName().withColor(color));
+               abilityItem.setName(ability.getName().withColor(color).withStyle(ChatFormatting.BOLD));
                for(MutableComponent line : ability.getDescriptionLines(player)){
                   abilityItem.addLoreLine(line.withColor(TextUtils.getClosestFormatting(color)));
+               }
+               for(Component line : ArchetypeUtils.configLines(subArchetype, ability)){
+                  abilityItem.addLoreLine(TextUtils.removeItalics(line));
                }
                setSlot((i + 1) * 9 + 1 + dynamicSlot[j], abilityItem);
             }
@@ -235,16 +235,16 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
                   .setCallback(clickType -> choose()));
          }
 
-         setSlot(getSize() - 9, GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.LEFT_ARROW)).hideDefaultTooltip()
+         setSlot(getSize() - 9, GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.ARROW_LEFT, color)).hideDefaultTooltip()
                .setName(Component.translatable("text.ancestralarchetypes.return").withStyle(ChatFormatting.GOLD))
                .setCallback(clickType -> close()));
 
          int pages = abilityPages();
          if(pages > 1){
-            setSlot(getSize() - 7, GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.ARROW_LEFT, color)).hideDefaultTooltip()
+            setSlot(getSize() - 7, GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.LEFT_ARROW)).hideDefaultTooltip()
                   .setName(Component.translatable("gui.borislib.prev_page_title", Math.max(1, abilityPage), pages).withStyle(ChatFormatting.GOLD))
                   .setCallback(clickType -> showAbilityPage(abilityPage - 1)));
-            setSlot(getSize() - 3, GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.ARROW_RIGHT, color)).hideDefaultTooltip()
+            setSlot(getSize() - 3, GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.RIGHT_ARROW)).hideDefaultTooltip()
                   .setName(Component.translatable("gui.borislib.next_page_title", Math.min(pages, abilityPage + 2), pages).withStyle(ChatFormatting.GOLD))
                   .setCallback(clickType -> showAbilityPage(abilityPage + 1)));
          }

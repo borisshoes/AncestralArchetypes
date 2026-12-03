@@ -6,8 +6,6 @@ import eu.pb4.sgui.api.gui.AnvilInputGui;
 import eu.pb4.sgui.api.gui.SimpleGui;
 import net.borisshoes.ancestralarchetypes.*;
 import net.borisshoes.ancestralarchetypes.misc.ArchetypeUtils;
-import net.borisshoes.borislib.config.ConfigValue;
-import net.borisshoes.borislib.config.IConfigSetting;
 import net.borisshoes.borislib.gui.GraphicalItem;
 import net.borisshoes.borislib.gui.GuiHelper;
 import net.borisshoes.borislib.gui.PagedGui;
@@ -179,7 +177,7 @@ public class ArchetypeEditorGui extends SimpleGui {
       GuiElementBuilder preview = GuiElementBuilder.from(item.create()).hideDefaultTooltip();
       preview.setName(previewName().copy().withColor(color));
       if(!forClass && parent != null){
-         preview.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.gui_class", parent.getName().withColor(parent.color())).withStyle(ChatFormatting.GRAY)));
+         preview.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.gui_class", parent.getName()).withColor(parent.color())));
       }
       for(MutableComponent line : ArchetypeUtils.componentLines(player, description, parent != null ? parent.getName() : Component.translatable("text.ancestralarchetypes.archetype"))){
          preview.addLoreLine(line.withColor(TextUtils.getClosestFormatting(color)));
@@ -193,16 +191,16 @@ public class ArchetypeEditorGui extends SimpleGui {
       setSlot(4, preview);
 
       List<GuiElementBuilder> fields = new ArrayList<>();
-      fields.add(field(Step.NAME, new ItemStackTemplate(Items.NAME_TAG), "name", textValue(name)));
-      fields.add(field(Step.DESCRIPTION, new ItemStackTemplate(Items.WRITABLE_BOOK), "description", textValue(description)));
-      fields.add(field(Step.COLOR, new ItemStackTemplate(Items.DYE.pick(closestDye(color))), "color", Component.literal(String.format("#%06X", color)).withColor(color)));
-      fields.add(field(Step.ITEM, item, "display_item", item.create().getHoverName().copy()));
+      fields.add(field(Step.NAME, new ItemStack(Items.NAME_TAG), "name", textValue(name)));
+      fields.add(field(Step.DESCRIPTION, new ItemStack(Items.WRITABLE_BOOK), "description", textValue(description)));
+      fields.add(field(Step.COLOR, new ItemStack(Items.DYE.pick(closestDye(color))), "color", Component.literal(String.format("#%06X", color)).withColor(color)));
+      fields.add(field(Step.ITEM, item.create(), "display_item", item.create().getHoverName().copy()));
       if(!forClass){
-         fields.add(field(Step.CLASS, parent != null ? parent.displayItem() : new ItemStackTemplate(Items.BARRIER), "class",
+         fields.add(field(Step.CLASS, parent != null ? parent.displayItem().create() : GraphicalItem.withColor(GraphicalItem.CANCEL_COLOR, color), "class",
                parent != null ? parent.getName().withColor(parent.color()) : Component.translatable("text.ancestralarchetypes.none")));
-         fields.add(field(Step.ENTITY_TYPE, new ItemStackTemplate(entityType != null && egg(entityType) != null ? egg(entityType) : Items.BARRIER), "entity_type",
+         fields.add(field(Step.ENTITY_TYPE, entityType != null && egg(entityType) != null ? new ItemStack(egg(entityType)) : GraphicalItem.withColor(GraphicalItem.CANCEL_COLOR, color), "entity_type",
                entityType != null ? entityType.getDescription().copy() : Component.translatable("text.ancestralarchetypes.none")));
-         GuiElementBuilder abilityField = field(Step.ABILITIES, new ItemStackTemplate(Items.ENCHANTED_BOOK), "abilities", Component.literal(String.valueOf(abilities.size())));
+         GuiElementBuilder abilityField = field(Step.ABILITIES, new ItemStack(Items.ENCHANTED_BOOK), "abilities", Component.literal(String.valueOf(abilities.size())));
          abilities.stream().map(ability -> ArchetypeUtils.translatedText(player, ability.getName())).sorted().limit(12)
                .forEach(abilityName -> abilityField.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.list_item", abilityName).withStyle(ChatFormatting.DARK_AQUA))));
          if(abilities.size() > 12){
@@ -230,8 +228,8 @@ public class ArchetypeEditorGui extends SimpleGui {
       setSlot(26, confirm);
    }
 
-   private GuiElementBuilder field(Step step, ItemStackTemplate icon, String fieldName, Component value){
-      GuiElementBuilder element = GuiElementBuilder.from(icon.create()).hideDefaultTooltip();
+   private GuiElementBuilder field(Step step, ItemStack icon, String fieldName, Component value){
+      GuiElementBuilder element = GuiElementBuilder.from(icon).hideDefaultTooltip();
       element.setName(Component.translatable("text.ancestralarchetypes.editor_field", Component.translatable("text.ancestralarchetypes.field." + fieldName)).withColor(color));
       element.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_value", value).withStyle(ChatFormatting.GRAY)));
       if(changed.contains(step) && !creating()){
@@ -245,7 +243,7 @@ public class ArchetypeEditorGui extends SimpleGui {
    }
 
    private static Component clickToChange(){
-      return Component.translatable("text.ancestralarchetypes.editor_click_change").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC);
+      return ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_click_change");
    }
 
    private static Component textValue(Component text){
@@ -370,7 +368,7 @@ public class ArchetypeEditorGui extends SimpleGui {
    }
    
    private static Picker<Archetype> classPicker(ServerPlayer player, Archetype selected, int color, String titleKey, Consumer<Archetype> onPick, Runnable onBack){
-      Picker<Archetype> gui = new Picker<>(player, new ArrayList<>(ArchetypeLookup.archetypes()), color, onBack);
+      Picker<Archetype> gui = new Picker<>(player, ArchetypeLookup.archetypes().stream().sorted(ArchetypeSelectionGui.classOrder(player)).toList(), color, onBack);
       gui.setTitle(Component.translatable(titleKey));
       gui.itemElemBuilder((archetype, index) -> {
          GuiElementBuilder element = GuiElementBuilder.from(archetype.displayItem().create()).hideDefaultTooltip();
@@ -418,9 +416,11 @@ public class ArchetypeEditorGui extends SimpleGui {
          return element;
       });
       gui.elemClickFunction((type, index, clickType) -> gui.pick(() -> set(Step.ENTITY_TYPE, () -> entityType = type)));
-      gui.extraButton(50, GuiElementBuilder.from(new ItemStack(Items.BARRIER)).hideDefaultTooltip()
+      gui.extraButton(50, () -> GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.CANCEL_COLOR, color)).hideDefaultTooltip()
             .setName(Component.translatable("text.ancestralarchetypes.editor_no_entity").withStyle(ChatFormatting.RED))
             .addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_no_entity_info").withStyle(ChatFormatting.GRAY)))
+            .addLoreLine(Component.empty())
+            .addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_click_select"))
             .glow(entityType == null)
             .setCallback(clickType -> gui.pick(() -> set(Step.ENTITY_TYPE, () -> entityType = null))));
       return gui;
@@ -454,12 +454,21 @@ public class ArchetypeEditorGui extends SimpleGui {
          if(!selection.remove(ability)) selection.add(ability);
          gui.buildPage();
       });
-      gui.extraButton(50, GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.CONFIRM)).hideDefaultTooltip()
-            .setName(Component.translatable("text.ancestralarchetypes.editor_abilities_confirm").withStyle(ChatFormatting.GREEN))
-            .setCallback(clickType -> gui.pick(() -> set(Step.ABILITIES, () -> {
-               abilities.clear();
-               abilities.addAll(selection);
-            }))));
+      gui.extraButton(50, () -> {
+         GuiElementBuilder confirm = GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.CONFIRM)).hideDefaultTooltip()
+               .setName(Component.translatable("text.ancestralarchetypes.editor_abilities_confirm").withStyle(ChatFormatting.GREEN));
+         confirm.addLoreLine(Component.empty());
+         confirm.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_abilities_list").withStyle(ChatFormatting.DARK_AQUA)));
+         if(selection.isEmpty()){
+            confirm.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.none").withStyle(ChatFormatting.GRAY)));
+         }
+         selection.stream().map(ability -> ArchetypeUtils.translatedText(player, ability.getName())).sorted()
+               .forEach(abilityName -> confirm.addLoreLine(TextUtils.removeItalics(Component.literal(abilityName).withColor(color))));
+         return confirm.setCallback(clickType -> gui.pick(() -> set(Step.ABILITIES, () -> {
+            abilities.clear();
+            abilities.addAll(selection);
+         })));
+      });
       return gui;
    }
 
@@ -473,9 +482,8 @@ public class ArchetypeEditorGui extends SimpleGui {
       if(ability.active()){
          element.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_ability_active").withStyle(ChatFormatting.GOLD)));
       }
-      for(IConfigSetting<?> config : ability.reliantConfigs()){
-         Component value = Component.translatable(ConfigValue.getTranslation(config.getName(), MOD_ID, "getter_setter"), ArchetypeConfig.format(ArchetypeConfig.get(editingArchetype, config)));
-         element.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.list_item", value).withStyle(ChatFormatting.DARK_GREEN)));
+      for(Component line : ArchetypeUtils.configLines(editingArchetype, ability)){
+         element.addLoreLine(TextUtils.removeItalics(line));
       }
       if(ability.overrides().length > 0){
          element.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_ability_overrides",
@@ -490,8 +498,10 @@ public class ArchetypeEditorGui extends SimpleGui {
       if(selected){
          element.glow();
          element.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_ability_selected").withStyle(ChatFormatting.GREEN)));
+         element.addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_click_remove"));
       }else{
          element.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_ability_unselected").withStyle(ChatFormatting.RED)));
+         element.addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_click_add"));
       }
       return element;
    }
@@ -503,7 +513,7 @@ public class ArchetypeEditorGui extends SimpleGui {
    private static class Picker<T> extends PagedGui<T> {
       private final int color;
       private final Runnable onBack;
-      private final Map<Integer, GuiElementBuilder> extraButtons = new HashMap<>();
+      private final Map<Integer, Supplier<GuiElementBuilder>> extraButtons = new HashMap<>();
       private boolean picked = false;
 
       Picker(ServerPlayer player, List<T> items, int color, Runnable onBack){
@@ -513,7 +523,7 @@ public class ArchetypeEditorGui extends SimpleGui {
          blankItem(GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.PAGE_BG, color)).hideTooltip());
       }
 
-      void extraButton(int slot, GuiElementBuilder button){
+      void extraButton(int slot, Supplier<GuiElementBuilder> button){
          extraButtons.put(slot, button);
       }
 
@@ -531,11 +541,11 @@ public class ArchetypeEditorGui extends SimpleGui {
       public void buildPage(){
          GuiHelper.outlineGUI(this, color, Component.empty());
          if(onBack != null){
-            setSlot(48, GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.LEFT_ARROW)).hideDefaultTooltip()
+            setSlot(48, GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.ARROW_LEFT, color)).hideDefaultTooltip()
                   .setName(Component.translatable("text.ancestralarchetypes.editor_back").withStyle(ChatFormatting.GOLD))
                   .setCallback(clickType -> close()));
          }
-         extraButtons.forEach(this::setSlot);
+         extraButtons.forEach((slot, button) -> setSlot(slot, button.get()));
          super.buildPage();
       }
 
@@ -592,7 +602,7 @@ public class ArchetypeEditorGui extends SimpleGui {
             setSlot(1, GuiElementBuilder.from(new ItemStack(keyMode ? Items.WRITABLE_BOOK : Items.PAPER)).hideDefaultTooltip()
                   .setName(Component.translatable(keyMode ? "text.ancestralarchetypes.editor_mode_key" : "text.ancestralarchetypes.editor_mode_literal").withStyle(ChatFormatting.AQUA))
                   .addLoreLine(TextUtils.removeItalics(Component.translatable(keyMode ? "text.ancestralarchetypes.editor_mode_key_info" : "text.ancestralarchetypes.editor_mode_literal_info").withStyle(ChatFormatting.GRAY)))
-                  .addLoreLine(Component.translatable("text.ancestralarchetypes.editor_mode_toggle").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC))
+                  .addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_mode_toggle"))
                   .setCallback(clickType -> {
                      keyMode = !keyMode;
                      update();
@@ -619,7 +629,7 @@ public class ArchetypeEditorGui extends SimpleGui {
          if(keyMode && !input.isEmpty()){
             output.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_key_preview", expandKey(input)).withStyle(ChatFormatting.DARK_GRAY)));
          }
-         output.addLoreLine(Component.translatable("text.ancestralarchetypes.editor_click_confirm").withStyle(ChatFormatting.GREEN, ChatFormatting.ITALIC));
+         output.addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_click_confirm"));
          output.setCallback(clickType -> confirm(input));
          setSlot(2, output);
       }
@@ -662,16 +672,17 @@ public class ArchetypeEditorGui extends SimpleGui {
             int dyeColor = dye.getTextColor();
             setSlot(i < 8 ? i : i + 1, GuiElementBuilder.from(new ItemStack(Items.DYE.pick(dye))).hideDefaultTooltip()
                   .setName(Component.literal(String.format("#%06X", dyeColor)).withColor(dyeColor))
-                  .addLoreLine(Component.translatable("text.ancestralarchetypes.editor_click_confirm").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC))
+                  .addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_click_confirm"))
                   .setCallback(clickType -> pick(dyeColor)));
          }
          setSlot(8, GuiElementBuilder.from(new ItemStack(Items.DYE.pick(closestDye(editor.color)))).hideDefaultTooltip().glow()
                .setName(Component.translatable("text.ancestralarchetypes.editor_color_current", Component.literal(String.format("#%06X", editor.color)).withColor(editor.color)).withStyle(ChatFormatting.WHITE))
-               .addLoreLine(Component.translatable("text.ancestralarchetypes.editor_color_keep").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC))
+               .addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_color_keep"))
                .setCallback(clickType -> pick(editor.color)));
          setSlot(17, GuiElementBuilder.from(new ItemStack(Items.NAME_TAG)).hideDefaultTooltip()
                .setName(Component.translatable("text.ancestralarchetypes.editor_color_custom").withStyle(ChatFormatting.AQUA))
                .addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_color_custom_info").withStyle(ChatFormatting.GRAY)))
+               .addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_click_enter"))
                .setCallback(clickType -> {
                   done = true;
                   new HexStep(editor).open();
@@ -722,7 +733,7 @@ public class ArchetypeEditorGui extends SimpleGui {
          int value = parsed.get().getValue();
          setSlot(2, GuiElementBuilder.from(new ItemStack(Items.DYE.pick(closestDye(value)))).hideDefaultTooltip()
                .setName(Component.literal(String.format("#%06X", value)).withColor(value))
-               .addLoreLine(Component.translatable("text.ancestralarchetypes.editor_click_confirm").withStyle(ChatFormatting.GREEN, ChatFormatting.ITALIC))
+               .addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_click_confirm"))
                .setCallback(clickType -> {
                   done = true;
                   editor.set(Step.COLOR, () -> editor.color = value);
@@ -752,7 +763,7 @@ public class ArchetypeEditorGui extends SimpleGui {
          setSlot(13, GuiElementBuilder.from(editor.item.create()).hideDefaultTooltip()
                .setName(Component.translatable("text.ancestralarchetypes.editor_item_current", editor.item.create().getHoverName()).withColor(editor.color))
                .addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_item_info").withStyle(ChatFormatting.GRAY)))
-               .addLoreLine(Component.translatable("text.ancestralarchetypes.editor_item_keep").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC))
+               .addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_item_keep"))
                .setCallback(clickType -> pick(editor.item)));
          setSlot(18, GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.LEFT_ARROW)).hideDefaultTooltip()
                .setName(Component.translatable("text.ancestralarchetypes.editor_back").withStyle(ChatFormatting.GOLD))

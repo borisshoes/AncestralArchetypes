@@ -3,6 +3,7 @@ package net.borisshoes.ancestralarchetypes.misc;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DynamicOps;
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
+import net.borisshoes.ancestralarchetypes.ArchetypeAbility;
 import net.borisshoes.ancestralarchetypes.ArchetypeConfig;
 import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.borisshoes.ancestralarchetypes.SubArchetype;
@@ -10,6 +11,8 @@ import net.borisshoes.ancestralarchetypes.ArchetypeRegistry;
 import net.borisshoes.ancestralarchetypes.callbacks.StormShieldCallback;
 import net.borisshoes.ancestralarchetypes.mixins.EntityAccessor;
 import net.borisshoes.borislib.BorisLib;
+import net.borisshoes.borislib.config.ConfigValue;
+import net.minecraft.ChatFormatting;
 import net.borisshoes.borislib.utils.MinecraftUtils;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -79,6 +82,18 @@ public class ArchetypeUtils {
          return translatedLines(player, contents.getKey(), args);
       }
       return Arrays.stream(component.getString().split("\n")).map(Component::literal).toList();
+   }
+
+   public static Component clickLine(String actionKey){
+      return Component.translatable("text.borislib.two_elements",
+            Component.translatable("gui.borislib.click").withStyle(ChatFormatting.AQUA),
+            Component.translatable(actionKey).withStyle(ChatFormatting.BLUE));
+   }
+
+   public static List<Component> configLines(SubArchetype subArchetype, ArchetypeAbility ability){
+      return Arrays.stream(ability.reliantConfigs()).<Component>map(config -> Component.translatable("text.ancestralarchetypes.list_item",
+            Component.translatable(ConfigValue.getTranslation(config.getName(), AncestralArchetypes.MOD_ID, "getter_setter"), ArchetypeConfig.format(ArchetypeConfig.get(subArchetype, config))))
+            .withStyle(ChatFormatting.DARK_GREEN)).toList();
    }
 
    public static String translatedText(ServerPlayer player, Component component){
