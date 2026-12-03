@@ -619,7 +619,7 @@ public class PlayerArchetypeData implements StorableData {
          float curAbs = player.getAbsorptionAmount();
          float addedAbs = ArchetypeConfig.getFloat(this, ArchetypeRegistry.METAMORPH_TNT_DEATH_ABSORPTION_HP);
          BorisLib.addTickTimerCallback(new MetamorphTNTShieldCallback(fuseTime, player, addedAbs));
-         MinecraftUtils.addMaxAbsorption(player, archetypesId(ArchetypeRegistry.BERRY_EATER.id()), addedAbs);
+         MinecraftUtils.addMaxAbsorption(player, archetypesId(ArchetypeRegistry.METAMORPH.id()), addedAbs);
          player.setAbsorptionAmount((curAbs + addedAbs));
       }
       metamorphTntShield = true;
@@ -892,13 +892,10 @@ public class PlayerArchetypeData implements StorableData {
       }
 
       boolean boosted = this.oxidationBoostTicks > 0;
-      if(this.oxidationPauseTicks > 0){
-         // A boost waits out the pause instead of running down while it can't do anything
-         this.oxidationPauseTicks--;
-         return;
-      }
       if(boosted) this.oxidationBoostTicks--;
-      if(this.oxidationTicks < getOxidationPeriod()){
+      if(this.oxidationPauseTicks > 0){
+         this.oxidationPauseTicks--;
+      }else if(this.oxidationTicks < getOxidationPeriod()){
          // Oxidized copper speeds oxidation up, the rate is tracked as a fraction so non-whole rates still add up
          this.oxidationRemainder += boosted ? this.oxidationBoostMultiplier : 1.0;
          int whole = (int) this.oxidationRemainder;

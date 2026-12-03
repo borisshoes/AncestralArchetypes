@@ -546,6 +546,19 @@ public class ArchetypeEditorGui extends SimpleGui {
       }
    }
    
+   // The anvil takes at most 50 characters, too few for most of this mod's own keys, so those are shown and typed
+   // without the mod id in front
+   private static final List<String> SHORT_KEY_ROOTS = List.of("archetype.", "subarchetype.", "ability.");
+   
+   public static String shortenKey(String key){
+      String prefix = MOD_ID + ".";
+      return key.startsWith(prefix) && SHORT_KEY_ROOTS.stream().anyMatch(key.substring(prefix.length())::startsWith) ? key.substring(prefix.length()) : key;
+   }
+   
+   public static String expandKey(String input){
+      return SHORT_KEY_ROOTS.stream().anyMatch(input::startsWith) ? MOD_ID + "." + input : input;
+   }
+   
    private static class TextStep extends AnvilInputGui {
       private final ArchetypeEditorGui editor;
       private final Step step;
@@ -554,7 +567,7 @@ public class ArchetypeEditorGui extends SimpleGui {
       private boolean done = false;
 
       TextStep(ArchetypeEditorGui editor, Step step, Component current){
-         this(editor, step, current.getContents() instanceof TranslatableContents contents ? contents.getKey() : current.getString(), true);
+         this(editor, step, current.getContents() instanceof TranslatableContents contents ? shortenKey(contents.getKey()) : current.getString(), true);
          this.keyMode = current.getContents() instanceof TranslatableContents;
          update();
       }
@@ -604,7 +617,7 @@ public class ArchetypeEditorGui extends SimpleGui {
          output.setName(step == Step.ID ? Component.literal(input).withStyle(ChatFormatting.WHITE)
                : result.getString().isEmpty() ? Component.translatable("text.ancestralarchetypes.none").withStyle(ChatFormatting.GRAY) : result.copy().withColor(editor.color));
          if(keyMode && !input.isEmpty()){
-            output.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_key_preview", input).withStyle(ChatFormatting.DARK_GRAY)));
+            output.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_key_preview", expandKey(input)).withStyle(ChatFormatting.DARK_GRAY)));
          }
          output.addLoreLine(Component.translatable("text.ancestralarchetypes.editor_click_confirm").withStyle(ChatFormatting.GREEN, ChatFormatting.ITALIC));
          output.setCallback(clickType -> confirm(input));
@@ -613,7 +626,7 @@ public class ArchetypeEditorGui extends SimpleGui {
 
       private Component result(String input){
          if(input.isEmpty()) return Component.empty();
-         return keyMode ? Component.translatable(input) : Component.literal(input);
+         return keyMode ? Component.translatable(expandKey(input)) : Component.literal(input);
       }
 
       private void confirm(String input){

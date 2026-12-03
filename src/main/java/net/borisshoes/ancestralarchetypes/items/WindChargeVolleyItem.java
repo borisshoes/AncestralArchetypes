@@ -58,7 +58,7 @@ public class WindChargeVolleyItem extends AbilityItem {
       shootWindCharge(player, 7.0f, 0.75f);
       profile(player).setAbilityCooldown(this.ability, ArchetypeConfig.getInt(player, ArchetypeRegistry.WIND_CHARGE_COOLDOWN));
       SoundUtils.playSound(player.level(), player.blockPosition(), SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, 1f, 0.4f / (world.getRandom().nextFloat() * 0.4f + 0.8f));
-      player.connection.send(new ClientboundContainerSetSlotPacket(player.inventoryMenu.containerId, player.inventoryMenu.incrementStateId(), player.getUsedItemHand() == InteractionHand.MAIN_HAND ? 36 + player.getInventory().getSelectedSlot() : 45, player.getItemInHand(hand)));
+      player.connection.send(new ClientboundContainerSetSlotPacket(player.inventoryMenu.containerId, player.inventoryMenu.incrementStateId(), hand == InteractionHand.MAIN_HAND ? 36 + player.getInventory().getSelectedSlot() : 45, player.getItemInHand(hand)));
       return InteractionResult.SUCCESS;
    }
    

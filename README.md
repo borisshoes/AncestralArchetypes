@@ -247,7 +247,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 
 **Copper Golem**
 - ➕ Can apply Honeycomb for absorption
-- ➕ Can deposit items into nearby chests, barrels, shulker boxes, and Arcana Novum Ender Crates, and search for items in them
+- ➕ Can deposit items into nearby chests, barrels, shulker boxes, and Arcana Novum Ender Crates, and search for items in them. Hotbar items are never deposited
 - ➕ Faster while standing on copper
 - ➕ Immune to lightning, which is drawn to them and grants a combat buff
 - ➕ Resistant to projectiles
@@ -788,7 +788,7 @@ These permissions default to requiring operator level 2 (gamemaster).
 |----------------|-------------|
 | `ancestralarchetypes.addarchetypeability` | Add an ability to an archetype |
 | `ancestralarchetypes.addchanges` | Grant archetype change tokens to players |
-| `ancestralarchetypes.config.archetype` | View and set per-archetype config overrides |
+| `ancestralarchetypes.config.archetype` | View and set per-archetype config overrides (also needs `ancestralarchetypes.config`) |
 | `ancestralarchetypes.customarchetype` | Create, edit, delete, reset, export and import archetypes |
 | `ancestralarchetypes.customclass` | Create, edit, delete, reset, export and import classes |
 | `ancestralarchetypes.disablearchetype` | Disable an archetype |
@@ -815,6 +815,8 @@ Config command permissions are generated dynamically for each config value. Thes
 | `ancestralarchetypes.config.<name>.set` | Change a specific config value |
 
 For example, the permission nodes for the `biomeDamage` config would be `ancestralarchetypes.config.biomedamage.get` and `ancestralarchetypes.config.biomedamage.set`.
+
+Per-archetype overrides (`/archetypes config <archetype> ...`) sit under the same `config` command, so they need both `ancestralarchetypes.config` and `ancestralarchetypes.config.archetype`.
 
 ## Building from Source
 Building requires JDK 25.

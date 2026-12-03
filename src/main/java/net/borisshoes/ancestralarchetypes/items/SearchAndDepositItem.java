@@ -151,9 +151,10 @@ public class SearchAndDepositItem extends AbilityItem {
       long totalMoved = 0;
       Set<ContainerTarget> usedTargets = new HashSet<>();
 
-      for(int slot = 0; slot < Inventory.INVENTORY_SIZE && remaining > 0; slot++){
+      // The hotbar is left alone, it holds the tools and weapons the player is using
+      for(int slot = Inventory.SELECTION_SIZE; slot < Inventory.INVENTORY_SIZE && remaining > 0; slot++){
          ItemStack stack = inventory.getItem(slot);
-         if(stack.isEmpty() || stack.getItem() instanceof AbilityItem || slot == inventory.getSelectedSlot()) continue;
+         if(stack.isEmpty() || stack.getItem() instanceof AbilityItem) continue;
 
          List<ContainerTarget> candidates = new ArrayList<>(targets.stream().filter(target -> emptyTargets.contains(target) || containsItem(target.container(), stack)).toList());
          // Containers that already hold the item come first, empty ones are the fallback
@@ -276,8 +277,9 @@ public class SearchAndDepositItem extends AbilityItem {
       return targets;
    }
 
-   // Asks protection mods whether the player could open the container
+   // Checks spawn protection and the world border like opening the container by hand would, then asks protection mods
    private static boolean mayUse(ServerLevel world, ServerPlayer player, BlockPos pos){
+      if(!world.mayInteract(player, pos)) return false;
       BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
       return UseBlockCallback.EVENT.invoker().interact(player, world, InteractionHand.MAIN_HAND, hit) != InteractionResult.FAIL;
    }

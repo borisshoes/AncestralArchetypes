@@ -11,7 +11,8 @@
       "net.borisshoes.ancestralarchetypes.ArchetypeServerDataTests",
       "net.borisshoes.ancestralarchetypes.ArchetypePlayerTests",
       "net.borisshoes.ancestralarchetypes.ArchetypeCommandTests",
-      "net.borisshoes.ancestralarchetypes.CopperGolemTests"
+      "net.borisshoes.ancestralarchetypes.CopperGolemTests",
+      "net.borisshoes.ancestralarchetypes.ArchetypeGuiTests"
     ],
     "main": [
       "net.borisshoes.ancestralarchetypes.test.GameTestBootstrap"

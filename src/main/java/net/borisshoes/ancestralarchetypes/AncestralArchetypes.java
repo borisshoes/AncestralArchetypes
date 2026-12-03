@@ -7,6 +7,7 @@ import net.borisshoes.ancestralarchetypes.misc.SpyglassRevealEvent;
 import net.borisshoes.borislib.BorisLib;
 import net.borisshoes.borislib.config.ConfigManager;
 import net.borisshoes.borislib.datastorage.DataAccess;
+import net.borisshoes.borislib.timers.TickTimerCallback;
 import net.borisshoes.borislib.utils.AlgoUtils;
 import net.borisshoes.borislib.utils.ItemModDataHandler;
 import net.fabricmc.api.ClientModInitializer;
@@ -23,6 +24,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -62,6 +64,7 @@ public class AncestralArchetypes implements ModInitializer, ClientModInitializer
       ServerPlayerEvents.AFTER_RESPAWN.register(PlayerRespawnCallback::onRespawn);
       AttackEntityCallback.EVENT.register(EntityAttackedCallback::attackedEntity);
       ServerLifecycleEvents.SERVER_STARTED.register(ArchetypeServerData::load);
+      ServerLifecycleEvents.SERVER_STOPPING.register(AncestralArchetypes::expireShields);
       ServerLivingEntityEvents.AFTER_DEATH.register(CreakingRespawnManager::onDeath);
       
       ArchetypeRegistry.initialize();
@@ -72,6 +75,18 @@ public class AncestralArchetypes implements ModInitializer, ClientModInitializer
    @Override
    public void onInitializeClient(){
       LOGGER.info("Evolving Ancestral Archetypes Into Your Client!");
+   }
+   
+   // Shield timers aren't saved, so a shield left running at shutdown would keep its absorption for good. They end
+   // before players are saved instead, players who are offline get theirs removed when they next log in
+   public static void expireShields(MinecraftServer server){
+      for(TickTimerCallback callback : new ArrayList<>(BorisLib.SERVER_TIMER_CALLBACKS)){
+         if(callback instanceof WaxShieldCallback || callback instanceof GlowBerryShieldCallback
+               || callback instanceof StormShieldCallback || callback instanceof MetamorphTNTShieldCallback){
+            BorisLib.SERVER_TIMER_CALLBACKS.remove(callback);
+            callback.onTimer();
+         }
+      }
    }
    
    public static Identifier archetypesId(String id){

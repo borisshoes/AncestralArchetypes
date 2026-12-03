@@ -81,7 +81,7 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
 
    @Override
    public void buildPage(){
-      items(ArchetypeLookup.subArchetypes().stream().filter(sub -> admin || sub.isEnabled()).toList());
+      items(ArchetypeLookup.subArchetypes().stream().filter(sub -> admin || sub.isSelectable()).toList());
       GuiHelper.outlineGUI(this, COLOR, Component.empty());
       setSlot(4, headerElement());
       super.buildPage();
@@ -112,7 +112,7 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
    }
 
    private GuiElementBuilder archetypeElement(SubArchetype sub){
-      boolean enabled = sub.isEnabled();
+      boolean enabled = sub.isSelectable();
       int color = enabled ? sub.getColor() : DISABLED_COLOR;
       GuiElementBuilder element = GuiElementBuilder.from(sub.getDisplayItem().create()).hideDefaultTooltip();
       element.setName(sub.getName().withColor(color));
@@ -127,8 +127,10 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
          element.addLoreLine(TextUtils.removeItalics(Component.translatable(sub.isBuiltIn() ? "text.ancestralarchetypes.gui_id_built_in" : "text.ancestralarchetypes.gui_id_custom", sub.getId()).withStyle(ChatFormatting.DARK_GRAY)));
       }
       element.addLoreLine(Component.empty());
-      if(!enabled){
+      if(!sub.isEnabled()){
          element.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.gui_disabled").withStyle(ChatFormatting.RED)));
+      }else if(archetype == null){
+         element.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.gui_no_class").withStyle(ChatFormatting.RED)));
       }
       if(sub.equals(profile(player).getSubArchetype())){
          element.glow();
@@ -151,17 +153,35 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
       open();
    }
    
-   private static class DetailGui extends SimpleGui {
+   public static class DetailGui extends SimpleGui {
       private static final int[][] DYNAMIC_SLOTS = {{}, {3}, {1, 5}, {1, 3, 5}, {0, 2, 4, 6}, {1, 2, 3, 4, 5}, {0, 1, 2, 4, 5, 6}, {0, 1, 2, 3, 4, 5, 6}};
+      public static final int ABILITIES_PER_PAGE = 28;
       private final ArchetypeSelectionGui parent;
       private final SubArchetype subArchetype;
+      private final List<ArchetypeAbility> abilities;
+      private int abilityPage;
       private boolean returnOnClose = true;
 
-      DetailGui(ArchetypeSelectionGui parent, SubArchetype subArchetype){
+      public DetailGui(ArchetypeSelectionGui parent, SubArchetype subArchetype){
          super(screenType(subArchetype), parent.getPlayer(), false);
          this.parent = parent;
          this.subArchetype = subArchetype;
+         this.abilities = new ArrayList<>(subArchetype.getActualAbilities());
+         this.abilities.sort(Comparator.comparing(ability -> ArchetypeUtils.translatedText(player, ability.getName())));
          setTitle(subArchetype.getName());
+         build();
+      }
+      
+      public int abilityPages(){
+         return Math.max(1, (int) Math.ceil(abilities.size() / (double) ABILITIES_PER_PAGE));
+      }
+      
+      public int abilityPage(){
+         return abilityPage;
+      }
+      
+      public void showAbilityPage(int page){
+         this.abilityPage = Math.clamp(page, 0, abilityPages() - 1);
          build();
       }
 
@@ -177,6 +197,10 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
 
       private void build(){
          int color = subArchetype.getColor();
+         // Cleared first, as a page with fewer abilities would leave the last page's behind
+         for(int row = 1; row <= 4 && row * 9 < getSize() - 9; row++){
+            for(int column = 1; column <= 7; column++) clearSlot(row * 9 + column);
+         }
          GuiHelper.outlineGUI(this, color, Component.empty());
 
          GuiElementBuilder subArchetypeItem = GuiElementBuilder.from(subArchetype.getDisplayItem().create()).hideDefaultTooltip();
@@ -187,13 +211,13 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
          subArchetypeItem.setCallback(clickType -> close());
          setSlot(4, subArchetypeItem);
 
-         List<ArchetypeAbility> abilities = new ArrayList<>(subArchetype.getActualAbilities());
-         abilities.sort(Comparator.comparing(ability -> ArchetypeUtils.translatedText(player, ability.getName())));
-         int rows = Math.min(4, (int) Math.ceil(abilities.size() / 7.0));
+         // Abilities past the first 28 go on further pages
+         List<ArchetypeAbility> shown = abilities.subList(abilityPage * ABILITIES_PER_PAGE, Math.min(abilities.size(), (abilityPage + 1) * ABILITIES_PER_PAGE));
+         int rows = (int) Math.ceil(shown.size() / 7.0);
          for(int i = 0; i < rows; i++){
-            int[] dynamicSlot = DYNAMIC_SLOTS[Math.min(7, abilities.size() - 7 * i)];
+            int[] dynamicSlot = DYNAMIC_SLOTS[Math.min(7, shown.size() - 7 * i)];
             for(int j = 0; j < dynamicSlot.length; j++){
-               ArchetypeAbility ability = abilities.get(i * 7 + j);
+               ArchetypeAbility ability = shown.get(i * 7 + j);
                GuiElementBuilder abilityItem = GuiElementBuilder.from(ability.getDisplayItemStack()).hideDefaultTooltip();
                abilityItem.setName(ability.getName().withColor(color));
                for(MutableComponent line : ability.getDescriptionLines(player)){
@@ -204,7 +228,7 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
          }
 
          PlayerArchetypeData profile = profile(player);
-         if(!parent.showOnly && subArchetype.isEnabled() && profile.getSubArchetype() != subArchetype){
+         if(!parent.showOnly && subArchetype.isSelectable() && profile.getSubArchetype() != subArchetype){
             setSlot(getSize() - 5, GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.CONFIRM)).hideDefaultTooltip()
                   .setName(Component.translatable("text.ancestralarchetypes.confirm_selection").withStyle(ChatFormatting.GREEN))
                   .addLoreLine(Component.translatable("text.ancestralarchetypes.warning").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC))
@@ -214,10 +238,20 @@ public class ArchetypeSelectionGui extends PagedGui<SubArchetype> {
          setSlot(getSize() - 9, GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.LEFT_ARROW)).hideDefaultTooltip()
                .setName(Component.translatable("text.ancestralarchetypes.return").withStyle(ChatFormatting.GOLD))
                .setCallback(clickType -> close()));
+
+         int pages = abilityPages();
+         if(pages > 1){
+            setSlot(getSize() - 7, GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.ARROW_LEFT, color)).hideDefaultTooltip()
+                  .setName(Component.translatable("gui.borislib.prev_page_title", Math.max(1, abilityPage), pages).withStyle(ChatFormatting.GOLD))
+                  .setCallback(clickType -> showAbilityPage(abilityPage - 1)));
+            setSlot(getSize() - 3, GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.ARROW_RIGHT, color)).hideDefaultTooltip()
+                  .setName(Component.translatable("gui.borislib.next_page_title", Math.min(pages, abilityPage + 2), pages).withStyle(ChatFormatting.GOLD))
+                  .setCallback(clickType -> showAbilityPage(abilityPage + 1)));
+         }
       }
 
       private void choose(){
-         if(!subArchetype.isEnabled() || ArchetypeLookup.getSubArchetype(subArchetype.getId()) != subArchetype) return;
+         if(!subArchetype.isSelectable() || ArchetypeLookup.getSubArchetype(subArchetype.getId()) != subArchetype) return;
          profile(player).changeArchetype(player, subArchetype, false);
          if(CONFIG.getBoolean(ArchetypeRegistry.LOG_COMMAND_USAGE)){
             log(0, Component.translatable("text.ancestralarchetypes.changed_archetype", player.getPlainTextName(), subArchetype.getName()).getString());

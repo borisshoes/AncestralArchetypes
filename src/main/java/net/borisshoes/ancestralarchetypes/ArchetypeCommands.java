@@ -80,7 +80,7 @@ public class ArchetypeCommands {
    }
    
    public static CompletableFuture<Suggestions> getEnabledSubArchetypeSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder){
-      return getSubArchetypeSuggestions(builder, SubArchetype::isEnabled, true);
+      return getSubArchetypeSuggestions(builder, SubArchetype::isSelectable, true);
    }
    
    public static CompletableFuture<Suggestions> getSubArchetypeSuggestions(SuggestionsBuilder builder, Predicate<SubArchetype> filter, boolean includeNone){
@@ -121,6 +121,10 @@ public class ArchetypeCommands {
          }
          if(subArchetype != null && !subArchetype.isEnabled()){
             source.sendFailure(Component.translatable("command.ancestralarchetypes.archetype_disabled", subArchetype.getName()));
+            return 0;
+         }
+         if(subArchetype != null && !subArchetype.isSelectable()){
+            source.sendFailure(Component.translatable("command.ancestralarchetypes.archetype_no_class", subArchetype.getName(), subArchetype.getId()));
             return 0;
          }
          

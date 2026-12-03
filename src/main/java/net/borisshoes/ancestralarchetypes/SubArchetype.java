@@ -70,6 +70,11 @@ public class SubArchetype {
       this.enabled = enabled;
    }
    
+   // Players can only pick an archetype that is enabled and has a class, a custom class that failed to load leaves none
+   public boolean isSelectable(){
+      return enabled && getArchetype() != null;
+   }
+   
    public boolean isBuiltIn(){
       return builtIn;
    }

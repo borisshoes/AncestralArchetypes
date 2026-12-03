@@ -1,13 +1,21 @@
 package net.borisshoes.ancestralarchetypes;
 
+import net.borisshoes.borislib.BorisLib;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.phys.Vec3;
 
 import static net.borisshoes.ancestralarchetypes.TestUtil.*;
 
@@ -37,14 +45,14 @@ public class CopperGolemTests {
          for(int i = 0; i < 4; i++) profile.tick(player);
          assertEquals(helper, profile.getOxidationTicks(), 31, "fractional rates add up");
 
-         // Waxing pauses oxidation, and a boost eaten during the pause waits for it to end
+         // Waxing pauses oxidation, and a boost keeps running down during the pause
          profile.setOxidationPauseTicks(5);
-         profile.boostOxidation(3.0, 4);
+         profile.boostOxidation(3.0, 7);
          for(int i = 0; i < 5; i++) profile.tick(player);
          assertEquals(helper, profile.getOxidationTicks(), 31, "no oxidation while paused");
-         assertEquals(helper, profile.getOxidationBoostTicks(), 4, "the boost doesn't run down during a pause");
+         assertEquals(helper, profile.getOxidationBoostTicks(), 2, "the boost runs down during a pause");
          for(int i = 0; i < 4; i++) profile.tick(player);
-         assertEquals(helper, profile.getOxidationTicks(), 43, "the boost applies after the pause");
+         assertEquals(helper, profile.getOxidationTicks(), 39, "2 boosted ticks at 3x and 2 plain ticks after the pause");
 
          profile.setOxidation(2.0);
          assertEquals(helper, profile.getOxidation(), 1.0, "oxidation is clamped to fully oxidized");
@@ -142,6 +150,101 @@ public class CopperGolemTests {
          }
          helper.succeed();
       });
+   }
+
+   @GameTest
+   public void depositKeepsTheHotbar(GameTestHelper helper){
+      ServerPlayer player = player(helper);
+      try{
+         ChestBlockEntity chest = chestWithDirt(helper);
+         Vec3 pos = helper.absoluteVec(new Vec3(2.5, 1, 2.5));
+         player.teleportTo(pos.x, pos.y, pos.z);
+         Inventory inventory = player.getInventory();
+         inventory.clearContent();
+         inventory.setSelectedSlot(8);
+         inventory.setItem(0, new ItemStack(Items.DIRT, 10));
+         inventory.setItem(15, new ItemStack(Items.DIRT, 20));
+
+         ArchetypeRegistry.SEARCH_AND_DEPOSIT_ITEM.use(player.level(), player, InteractionHand.MAIN_HAND);
+         assertEquals(helper, inventory.getItem(0).getCount(), 10, "hotbar stack is kept");
+         helper.assertTrue(inventory.getItem(15).isEmpty(), "inventory stack is deposited");
+         assertEquals(helper, chest.countItem(Items.DIRT), 21, "dirt in the chest");
+      }finally{
+         removePlayer(player);
+      }
+      helper.succeed();
+   }
+
+   // Containers the player couldn't open by hand, like ones inside spawn protection, used to take deposits anyway
+   @GameTest
+   public void depositSkipsContainersThePlayerCantReach(GameTestHelper helper){
+      ServerPlayer player = player(helper);
+      WorldBorder border = helper.getLevel().getWorldBorder();
+      double centerX = border.getCenterX(), centerZ = border.getCenterZ(), size = border.getSize();
+      try{
+         ChestBlockEntity chest = chestWithDirt(helper);
+         Vec3 pos = helper.absoluteVec(new Vec3(2.5, 1, 2.5));
+         player.teleportTo(pos.x, pos.y, pos.z);
+         Inventory inventory = player.getInventory();
+         inventory.clearContent();
+         inventory.setSelectedSlot(8);
+         inventory.setItem(15, new ItemStack(Items.DIRT, 20));
+
+         // The chest is outside the border, which the same check as spawn protection refuses
+         border.setCenter(pos.x + 1000, pos.z + 1000);
+         border.setSize(10);
+         ArchetypeRegistry.SEARCH_AND_DEPOSIT_ITEM.use(player.level(), player, InteractionHand.MAIN_HAND);
+         assertEquals(helper, inventory.getItem(15).getCount(), 20, "nothing deposited");
+         assertEquals(helper, chest.countItem(Items.DIRT), 1, "chest unchanged");
+      }finally{
+         border.setCenter(centerX, centerZ);
+         border.setSize(size);
+         removePlayer(player);
+      }
+      helper.succeed();
+   }
+
+   // Shield timers aren't saved, so a restart used to leave the shield on for good
+   @GameTest
+   public void shieldsExpireWhenTheServerStops(GameTestHelper helper){
+      ServerPlayer player = player(helper);
+      try{
+         copperGolem(player);
+         eat(player, Items.HONEYCOMB);
+         helper.assertTrue(player.getAbsorptionAmount() > 0 && player.getMaxAbsorption() > 0, "wax shield is up");
+         AncestralArchetypes.expireShields(helper.getLevel().getServer());
+         assertEquals(helper, player.getAbsorptionAmount(), 0f, "absorption removed");
+         assertEquals(helper, player.getMaxAbsorption(), 0f, "max absorption removed");
+         helper.assertTrue(BorisLib.SERVER_TIMER_CALLBACKS.stream().noneMatch(callback -> callback.getPlayer() == player), "timer removed");
+      }finally{
+         removePlayer(player);
+      }
+      helper.succeed();
+   }
+
+   // Glow berry shields were added under Berry Eater's id but removed under Wax Shield's, so the max stayed raised
+   @GameTest
+   public void glowBerryShieldRemovesItsMaxAbsorption(GameTestHelper helper){
+      ServerPlayer player = player(helper);
+      try{
+         AncestralArchetypes.profile(player).changeArchetype(player, ArchetypeRegistry.FOX, true);
+         eat(player, Items.GLOW_BERRIES);
+         helper.assertTrue(player.getMaxAbsorption() > 0, "glow berry shield is up");
+         AncestralArchetypes.expireShields(helper.getLevel().getServer());
+         assertEquals(helper, player.getMaxAbsorption(), 0f, "max absorption removed");
+         assertEquals(helper, player.getAbsorptionAmount(), 0f, "absorption removed");
+      }finally{
+         removePlayer(player);
+      }
+      helper.succeed();
+   }
+
+   private static ChestBlockEntity chestWithDirt(GameTestHelper helper){
+      BlockPos pos = new BlockPos(1, 1, 1);
+      helper.setBlock(pos, Blocks.CHEST);
+      ChestBlockEntity chest = helper.getBlockEntity(pos, ChestBlockEntity.class);
+      chest.setItem(0, new ItemStack(Items.DIRT, 1));
+      return chest;
    }
 
    private static void eat(ServerPlayer player, net.minecraft.world.item.Item item){

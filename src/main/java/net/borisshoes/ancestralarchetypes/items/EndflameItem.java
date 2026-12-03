@@ -54,7 +54,7 @@ public class EndflameItem extends AbilityItem {
       if(player.isShiftKeyDown()){
          shootFireball(player);
          profile(player).setAbilityCooldown(this.ability, ArchetypeConfig.getInt(player, ArchetypeRegistry.ENDERFLAME_FIREBALL_COOLDOWN));
-         player.connection.send(new ClientboundContainerSetSlotPacket(player.inventoryMenu.containerId, player.inventoryMenu.incrementStateId(), player.getUsedItemHand() == InteractionHand.MAIN_HAND ? 36 + player.getInventory().getSelectedSlot() : 45, user.getItemInHand(hand)));
+         player.connection.send(new ClientboundContainerSetSlotPacket(player.inventoryMenu.containerId, player.inventoryMenu.incrementStateId(), hand == InteractionHand.MAIN_HAND ? 36 + player.getInventory().getSelectedSlot() : 45, user.getItemInHand(hand)));
       }else{
          player.startUsingItem(hand);
       }
