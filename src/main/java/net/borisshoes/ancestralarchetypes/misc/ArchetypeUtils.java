@@ -81,7 +81,7 @@ public class ArchetypeUtils {
       return Arrays.stream(component.getString().split("\n")).map(Component::literal).toList();
    }
 
-   private static String translatedText(ServerPlayer player, Component component){
+   public static String translatedText(ServerPlayer player, Component component){
       if(component.getContents() instanceof TranslatableContents contents){
          String text = Localization.raw(contents.getKey(), player);
          if(text != null) return text;

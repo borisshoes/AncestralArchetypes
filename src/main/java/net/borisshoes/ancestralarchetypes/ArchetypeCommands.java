@@ -5,6 +5,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import me.lucko.fabric.api.permissions.v0.Permissions;
+import net.borisshoes.ancestralarchetypes.gui.ArchetypeEditorGui;
 import net.borisshoes.ancestralarchetypes.gui.ArchetypeSelectionGui;
 import net.borisshoes.borislib.config.ConfigValue;
 import net.borisshoes.borislib.config.IConfigSetting;
@@ -36,6 +37,7 @@ import net.minecraft.world.item.equipment.trim.TrimMaterial;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import static com.mojang.brigadier.arguments.StringArgumentType.getString;
@@ -542,8 +544,7 @@ public class ArchetypeCommands {
             return -1;
          }
          
-         ArchetypeSelectionGui selectionGui = new ArchetypeSelectionGui(player, null, false);
-         selectionGui.open();
+         new ArchetypeSelectionGui(player, false).show();
          
          logCommandSuccess(context);
          return 1;
@@ -564,8 +565,7 @@ public class ArchetypeCommands {
          ServerPlayer player = context.getSource().getPlayerOrException();
          PlayerArchetypeData profile = profile(player);
          
-         ArchetypeSelectionGui selectionGui = new ArchetypeSelectionGui(player, null, true);
-         selectionGui.open();
+         new ArchetypeSelectionGui(player, true).show();
          
          logCommandSuccess(context);
          return 1;
@@ -1031,6 +1031,30 @@ public class ArchetypeCommands {
 
    private static MutableComponent field(String field){
       return Component.translatable("text.ancestralarchetypes.field." + field);
+   }
+
+   public static int openEditor(CommandContext<CommandSourceStack> context, Consumer<ServerPlayer> opener) throws CommandSyntaxException{
+      opener.accept(context.getSource().getPlayerOrException());
+      logCommandSuccess(context);
+      return 1;
+   }
+
+   public static int editClass(CommandContext<CommandSourceStack> context) throws CommandSyntaxException{
+      ServerPlayer player = context.getSource().getPlayerOrException();
+      Archetype archetype = findClass(context.getSource(), getString(context, "class_id"));
+      if(archetype == null) return 0;
+      ArchetypeEditorGui.editClass(player, archetype);
+      logCommandSuccess(context);
+      return 1;
+   }
+
+   public static int editArchetype(CommandContext<CommandSourceStack> context) throws CommandSyntaxException{
+      ServerPlayer player = context.getSource().getPlayerOrException();
+      SubArchetype subArchetype = findArchetype(context.getSource(), getString(context, "archetype_id"));
+      if(subArchetype == null) return 0;
+      ArchetypeEditorGui.editArchetype(player, subArchetype);
+      logCommandSuccess(context);
+      return 1;
    }
 
    public static int createClass(CommandContext<CommandSourceStack> context, boolean hand) throws CommandSyntaxException{

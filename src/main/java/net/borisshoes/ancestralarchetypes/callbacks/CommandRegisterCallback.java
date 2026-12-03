@@ -5,6 +5,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.borisshoes.ancestralarchetypes.AncestralArchetypes;
 import net.borisshoes.ancestralarchetypes.Archetype;
+import net.borisshoes.ancestralarchetypes.gui.ArchetypeEditorGui;
 import net.borisshoes.ancestralarchetypes.ArchetypeCommands;
 import net.borisshoes.ancestralarchetypes.SubArchetype;
 import net.borisshoes.borislib.utils.MinecraftUtils;
@@ -92,14 +93,15 @@ public class CommandRegisterCallback {
                         .then(argument("ability_id", word()).suggests((context, builder) -> ArchetypeCommands.getAbilitySuggestions(context, builder, getString(context, "archetype_id"), true, false))
                               .executes(context -> ArchetypeCommands.removeAbility(context, getString(context, "archetype_id"), getString(context, "ability_id"))))))
             .then(literal("customClass").requires(Permissions.require(MOD_ID + ".customclass", PermissionLevel.GAMEMASTERS))
-                  .then(literal("create")
+                  .then(literal("create").executes(ctx -> ArchetypeCommands.openEditor(ctx, ArchetypeEditorGui::createClass))
                         .then(argument("class_id", word())
                               .then(argument("name", ComponentArgument.textComponent(commandRegistryAccess))
                                     .then(argument("color", string()).suggests(ArchetypeCommands::suggestColors)
                                           .then(argument("item", ItemArgument.item(commandRegistryAccess)).executes(ctx -> ArchetypeCommands.createClass(ctx, false)))
                                           .then(literal("hand").executes(ctx -> ArchetypeCommands.createClass(ctx, true)))))))
-                  .then(literal("modify")
+                  .then(literal("modify").executes(ctx -> ArchetypeCommands.openEditor(ctx, ArchetypeEditorGui::pickClassToEdit))
                         .then(argument("class_id", word()).suggests((ctx, builder) -> ArchetypeCommands.suggestClasses(builder, archetype -> true))
+                              .executes(ArchetypeCommands::editClass)
                               .then(literal("name").then(argument("name", ComponentArgument.textComponent(commandRegistryAccess))
                                     .executes(ctx -> ArchetypeCommands.modifyClass(ctx, "name", archetype -> {
                                        archetype.setName(ComponentArgument.getRawComponent(ctx, "name"));
@@ -127,15 +129,16 @@ public class CommandRegisterCallback {
                         .then(argument("class_id", word()).suggests((ctx, builder) -> ArchetypeCommands.suggestClasses(builder, Archetype::isBuiltIn))
                               .executes(ArchetypeCommands::resetClass))))
             .then(literal("customArchetype").requires(Permissions.require(MOD_ID + ".customarchetype", PermissionLevel.GAMEMASTERS))
-                  .then(literal("create")
+                  .then(literal("create").executes(ctx -> ArchetypeCommands.openEditor(ctx, ArchetypeEditorGui::createArchetype))
                         .then(argument("archetype_id", word())
                               .then(argument("name", ComponentArgument.textComponent(commandRegistryAccess))
                                     .then(argument("class_id", word()).suggests((ctx, builder) -> ArchetypeCommands.suggestClasses(builder, archetype -> true))
                                           .then(argument("color", string()).suggests(ArchetypeCommands::suggestColors)
                                                 .then(withEntityType(argument("item", ItemArgument.item(commandRegistryAccess)), commandRegistryAccess, false))
                                                 .then(withEntityType(literal("hand"), commandRegistryAccess, true)))))))
-                  .then(literal("modify")
+                  .then(literal("modify").executes(ctx -> ArchetypeCommands.openEditor(ctx, ArchetypeEditorGui::pickArchetypeToEdit))
                         .then(argument("archetype_id", word()).suggests((ctx, builder) -> ArchetypeCommands.getSubArchetypeSuggestions(builder, sub -> true, false))
+                              .executes(ArchetypeCommands::editArchetype)
                               .then(literal("name").then(argument("name", ComponentArgument.textComponent(commandRegistryAccess))
                                     .executes(ctx -> ArchetypeCommands.modifyArchetype(ctx, "name", sub -> {
                                        sub.setName(ComponentArgument.getRawComponent(ctx, "name"));
