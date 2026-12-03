@@ -174,11 +174,14 @@ public class ItemMixin {
             if(profile.hasAbility(ArchetypeRegistry.WAX_SHIELD)){
                double maxAbs = ArchetypeConfig.getDouble(playerEntity, ArchetypeRegistry.WAX_SHIELD_MAX_HEALTH);
                float curAbs = playerEntity.getAbsorptionAmount();
-               float addedAbs = (float) Math.min(maxAbs, ArchetypeConfig.getDouble(playerEntity, ArchetypeRegistry.WAX_SHIELD_HEALTH) * profile.getWaxShieldHealthMultiplier());
-               int duration = (int) Math.max(1, Math.round(ArchetypeConfig.getInt(playerEntity, ArchetypeRegistry.WAX_SHIELD_DURATION) * profile.getWaxShieldDurationMultiplier()));
-               BorisLib.addTickTimerCallback(new WaxShieldCallback(duration, playerEntity, addedAbs));
-               MinecraftUtils.addMaxAbsorption(playerEntity, archetypesId(ArchetypeRegistry.WAX_SHIELD.id()), addedAbs);
-               playerEntity.setAbsorptionAmount((curAbs + addedAbs));
+               // Players with Oxidizes can eat honeycomb at full absorption for the oxidation pause, so the shield only tops up to the max
+               float addedAbs = (float) Math.min(maxAbs - curAbs, ArchetypeConfig.getDouble(playerEntity, ArchetypeRegistry.WAX_SHIELD_HEALTH) * profile.getWaxShieldHealthMultiplier());
+               if(addedAbs > 0){
+                  int duration = (int) Math.max(1, Math.round(ArchetypeConfig.getInt(playerEntity, ArchetypeRegistry.WAX_SHIELD_DURATION) * profile.getWaxShieldDurationMultiplier()));
+                  BorisLib.addTickTimerCallback(new WaxShieldCallback(duration, playerEntity, addedAbs));
+                  MinecraftUtils.addMaxAbsorption(playerEntity, archetypesId(ArchetypeRegistry.WAX_SHIELD.id()), addedAbs);
+                  playerEntity.setAbsorptionAmount((curAbs + addedAbs));
+               }
             }
 
             if(profile.hasAbility(ArchetypeRegistry.OXIDIZES)){

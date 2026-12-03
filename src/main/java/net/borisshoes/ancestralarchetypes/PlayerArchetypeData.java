@@ -516,6 +516,17 @@ public class PlayerArchetypeData implements StorableData {
       return subArchetype == null ? null : subArchetype.getArchetype();
    }
    
+   // Colors for ability messages, safe when the archetype was just removed or its class failed to load
+   public int getArchetypeColor(){
+      SubArchetype subArchetype = getSubArchetype();
+      return subArchetype == null ? 0xFFFFFF : subArchetype.getColor();
+   }
+
+   public int getClassColor(){
+      Archetype archetype = getArchetype();
+      return archetype == null ? getArchetypeColor() : archetype.color();
+   }
+
    public SimpleContainer getMountInventory(){
       return this.mountInventory;
    }
@@ -736,10 +747,16 @@ public class PlayerArchetypeData implements StorableData {
 
    // A stronger boost replaces the current one and a weaker one is ignored, equal boosts extend the time
    public void boostOxidation(double multiplier, int ticks){
-      if(ticks <= 0 || (this.oxidationBoostTicks > 0 && multiplier < this.oxidationBoostMultiplier)) return;
+      boolean active = this.oxidationBoostTicks > 0;
+      if(ticks <= 0 || (active && multiplier < this.oxidationBoostMultiplier)) return;
+      boolean extend = active && multiplier == this.oxidationBoostMultiplier;
       this.oxidationBoostMultiplier = multiplier;
-      this.oxidationBoostTicks += ticks;
+      this.oxidationBoostTicks = extend ? this.oxidationBoostTicks + ticks : ticks;
       this.oxidationBoostDuration = this.oxidationBoostTicks;
+   }
+
+   public double getOxidationBoostMultiplier(){
+      return this.oxidationBoostTicks > 0 ? this.oxidationBoostMultiplier : 1.0;
    }
 
    public UUID getLastStormBolt(){
@@ -875,10 +892,13 @@ public class PlayerArchetypeData implements StorableData {
       }
 
       boolean boosted = this.oxidationBoostTicks > 0;
-      if(boosted) this.oxidationBoostTicks--;
       if(this.oxidationPauseTicks > 0){
+         // A boost waits out the pause instead of running down while it can't do anything
          this.oxidationPauseTicks--;
-      }else if(this.oxidationTicks < getOxidationPeriod()){
+         return;
+      }
+      if(boosted) this.oxidationBoostTicks--;
+      if(this.oxidationTicks < getOxidationPeriod()){
          // Oxidized copper speeds oxidation up, the rate is tracked as a fraction so non-whole rates still add up
          this.oxidationRemainder += boosted ? this.oxidationBoostMultiplier : 1.0;
          int whole = (int) this.oxidationRemainder;
@@ -990,9 +1010,9 @@ public class PlayerArchetypeData implements StorableData {
          int maxMetamorphTime = ArchetypeConfig.getInt(this, ArchetypeRegistry.METAMORPH_ABILITY_DURATION);
          double percentage = (double) this.metamorphTime / maxMetamorphTime;
          TextUtils.energyBar(player, percentage, 10,
-               Component.literal("").append(ArchetypeRegistry.METAMORPH.getName().withColor(getSubArchetype().getColor())).append(": ").append(blockComp).append(" "),
+               Component.literal("").append(ArchetypeRegistry.METAMORPH.getName().withColor(getArchetypeColor())).append(": ").append(blockComp).append(" "),
                Component.literal(" ").append(blockComp),
-               (style) -> style.withColor(getSubArchetype().getColor()));
+               (style) -> style.withColor(getArchetypeColor()));
       }
       
       if(this.activeMetamorph == MetamorphTypes.ICE){
@@ -1057,10 +1077,14 @@ public class PlayerArchetypeData implements StorableData {
       if(!player.getUUID().equals(playerID)) return;
       if((!player.isShiftKeyDown() || !player.onGround()) && this.leapCharge > 0) this.leapCharge = 0;
       if(this.leapCooldown > 0){
-         TextUtils.energyBar(player, (double) this.leapCooldown / ArchetypeConfig.getInt(this, ArchetypeRegistry.LEAP_COOLDOWN), 10,
-               Component.literal("\uD83E\uDD7E ").withColor(getSubArchetype().getColor()),
-               Component.literal(" \uD83E\uDD7E").withColor(getSubArchetype().getColor()),
-               (style) -> style.withColor(getSubArchetype().getColor()));
+         // The cooldown keeps running after the ability is lost, but the bar is only shown to players who can leap
+         if(hasAbility(ArchetypeRegistry.LEAP)){
+            int color = getArchetypeColor();
+            TextUtils.energyBar(player, (double) this.leapCooldown / Math.max(1, ArchetypeConfig.getInt(this, ArchetypeRegistry.LEAP_COOLDOWN)), 10,
+                  Component.literal("\uD83E\uDD7E ").withColor(color),
+                  Component.literal(" \uD83E\uDD7E").withColor(color),
+                  (style) -> style.withColor(color));
+         }
          
          this.leapCooldown--;
       }
@@ -1074,15 +1098,15 @@ public class PlayerArchetypeData implements StorableData {
          
          double percentage = (double) this.leapCharge / maxLeapCharge;
          MutableComponent leapMessage = Component.literal("");
-         leapMessage.append(Component.literal("\uD83E\uDD7E [").withColor(getSubArchetype().getColor()));
+         leapMessage.append(Component.literal("\uD83E\uDD7E [").withColor(getArchetypeColor()));
          for(int i = 0; i < 20; i++){
             if(percentage * 20 > i){
-               leapMessage.append(Component.literal("|").withColor(getArchetype().color()));
+               leapMessage.append(Component.literal("|").withColor(getClassColor()));
             }else{
-               leapMessage.append(Component.literal(".").withColor(getArchetype().color()));
+               leapMessage.append(Component.literal(".").withColor(getClassColor()));
             }
          }
-         leapMessage.append(Component.literal("] \uD83E\uDD7E").withColor(getSubArchetype().getColor()));
+         leapMessage.append(Component.literal("] \uD83E\uDD7E").withColor(getArchetypeColor()));
          player.sendSystemMessage(leapMessage, true);
       }
    }

@@ -1,0 +1,214 @@
+package net.borisshoes.ancestralarchetypes;
+
+import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+
+import java.util.List;
+
+import static net.borisshoes.ancestralarchetypes.TestUtil.*;
+
+public class ArchetypePlayerTests {
+
+   @GameTest
+   public void disablingRevertsAndRefundsPlayers(GameTestHelper helper){
+      MinecraftServer server = helper.getLevel().getServer();
+      ServerPlayer player = player(helper);
+      try{
+         SubArchetype subArchetype = customArchetype("pt_disable", customClass("pt_disable_class"), ArchetypeRegistry.SPEEDY);
+         PlayerArchetypeData profile = AncestralArchetypes.profile(player);
+         profile.changeArchetype(player, subArchetype, false);
+         helper.assertTrue(profile.hasAbility(ArchetypeRegistry.SPEEDY), "player has the archetype's ability");
+         helper.assertTrue(!profile.canChangeArchetype(), "the player's only change was used");
+
+         assertEquals(helper, ArchetypeServerData.setEnabled(server, subArchetype, false), 1, "players reverted");
+         helper.assertTrue(profile.getSubArchetype() == null && profile.getSubArchetypeId().isEmpty(), "player lost the disabled archetype");
+         helper.assertTrue(!profile.hasAbility(ArchetypeRegistry.SPEEDY), "player lost its abilities");
+         helper.assertTrue(profile.canChangeArchetype(), "the change is refunded and can be used right away");
+         assertEquals(helper, ArchetypeServerData.setEnabled(server, subArchetype, false), -1, "disabling again reports no change");
+      }finally{
+         removePlayer(player);
+         cleanUp(server, "pt_disable", "pt_disable_class");
+      }
+      helper.succeed();
+   }
+
+   @GameTest
+   public void deletingRevertsPlayers(GameTestHelper helper){
+      MinecraftServer server = helper.getLevel().getServer();
+      ServerPlayer player = player(helper);
+      try{
+         SubArchetype subArchetype = customArchetype("pt_delete", customClass("pt_delete_class"));
+         PlayerArchetypeData profile = AncestralArchetypes.profile(player);
+         profile.changeArchetype(player, subArchetype, true);
+         assertEquals(helper, ArchetypeServerData.deleteArchetype(server, subArchetype), 1, "players reverted");
+         helper.assertTrue(profile.getSubArchetypeId().isEmpty(), "player lost the deleted archetype");
+      }finally{
+         removePlayer(player);
+         cleanUp(server, "pt_delete", "pt_delete_class");
+      }
+      helper.succeed();
+   }
+
+   @GameTest
+   public void joiningWithUnavailableArchetypeReverts(GameTestHelper helper){
+      MinecraftServer server = helper.getLevel().getServer();
+      ServerPlayer player = player(helper);
+      try{
+         SubArchetype subArchetype = customArchetype("pt_join", customClass("pt_join_class"));
+         PlayerArchetypeData profile = AncestralArchetypes.profile(player);
+         profile.changeArchetype(player, subArchetype, true);
+
+         profile.playerJoin(player);
+         assertEquals(helper, profile.getSubArchetypeId(), "pt_join", "an available archetype is kept on join");
+
+         // Disabled while the player was offline
+         subArchetype.setEnabled(false);
+         ArchetypeLookup.invalidate();
+         profile.playerJoin(player);
+         helper.assertTrue(profile.getSubArchetypeId().isEmpty(), "a disabled archetype is removed on join");
+      }finally{
+         removePlayer(player);
+         cleanUp(server, "pt_join", "pt_join_class");
+      }
+      helper.succeed();
+   }
+
+   @GameTest
+   public void abilityEditsReachOnlinePlayers(GameTestHelper helper){
+      MinecraftServer server = helper.getLevel().getServer();
+      ServerPlayer player = player(helper);
+      try{
+         SubArchetype subArchetype = customArchetype("pt_edit", customClass("pt_edit_class"), ArchetypeRegistry.SPEEDY);
+         PlayerArchetypeData profile = AncestralArchetypes.profile(player);
+         profile.changeArchetype(player, subArchetype, true);
+
+         ArchetypeServerData.addAbility(server, subArchetype, ArchetypeRegistry.GOOD_SWIMMER);
+         helper.assertTrue(profile.hasAbility(ArchetypeRegistry.GOOD_SWIMMER), "added ability applies");
+         ArchetypeServerData.addAbility(server, subArchetype, ArchetypeRegistry.TALL_SIZED);
+         ArchetypeServerData.addAbility(server, subArchetype, ArchetypeRegistry.GIANT_SIZED);
+         helper.assertTrue(profile.hasAbility(ArchetypeRegistry.GIANT_SIZED) && !profile.hasAbility(ArchetypeRegistry.TALL_SIZED), "overriding ability applies");
+         ArchetypeServerData.removeAbility(server, subArchetype, ArchetypeRegistry.SPEEDY);
+         helper.assertTrue(!profile.hasAbility(ArchetypeRegistry.SPEEDY), "removed ability no longer applies");
+      }finally{
+         removePlayer(player);
+         cleanUp(server, "pt_edit", "pt_edit_class");
+      }
+      helper.succeed();
+   }
+
+   @GameTest
+   public void configOverridesFollowOwners(GameTestHelper helper){
+      MinecraftServer server = helper.getLevel().getServer();
+      ServerPlayer player = player(helper);
+      Wolf wolf = null;
+      Wolf netherWolf = null;
+      try{
+         SubArchetype subArchetype = customArchetype("pt_config", customClass("pt_config_class"), ArchetypeRegistry.PACK_HUNTER);
+         ArchetypeServerData.setConfig(subArchetype, ArchetypeRegistry.LEAP_COOLDOWN, 3);
+         PlayerArchetypeData profile = AncestralArchetypes.profile(player);
+         profile.changeArchetype(player, subArchetype, true);
+
+         assertEquals(helper, ArchetypeConfig.getInt(player, ArchetypeRegistry.LEAP_COOLDOWN), 3, "player override");
+         assertEquals(helper, ArchetypeConfig.getInt(profile, ArchetypeRegistry.LEAP_COOLDOWN), 3, "profile override");
+
+         wolf = EntityTypes.WOLF.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+         helper.assertTrue(wolf != null, "wolf created");
+         int global = AncestralArchetypes.CONFIG.getInt(ArchetypeRegistry.LEAP_COOLDOWN);
+         assertEquals(helper, ArchetypeConfig.getInt(wolf, ArchetypeRegistry.LEAP_COOLDOWN), global, "an untamed mob uses the global value");
+         wolf.tame(player);
+         assertEquals(helper, ArchetypeConfig.getInt(wolf, ArchetypeRegistry.LEAP_COOLDOWN), 3, "a tamed mob uses its owner's override");
+
+         // getOwner only searches the mob's own level, so an owner in another dimension used to fall back to global
+         netherWolf = EntityTypes.WOLF.create(server.getLevel(Level.NETHER), EntitySpawnReason.COMMAND);
+         helper.assertTrue(netherWolf != null, "nether wolf created");
+         netherWolf.tame(player);
+         assertEquals(helper, ArchetypeConfig.getInt(netherWolf, ArchetypeRegistry.LEAP_COOLDOWN), 3, "an owner in another dimension still applies");
+      }finally{
+         if(wolf != null) wolf.discard();
+         if(netherWolf != null) netherWolf.discard();
+         removePlayer(player);
+         cleanUp(server, "pt_config", "pt_config_class");
+      }
+      helper.succeed();
+   }
+
+   // Leap's cooldown bar used the archetype's color every tick, which crashed once the archetype was gone
+   @GameTest
+   public void leapCooldownSurvivesLosingArchetype(GameTestHelper helper){
+      MinecraftServer server = helper.getLevel().getServer();
+      ServerPlayer player = player(helper);
+      try{
+         SubArchetype subArchetype = customArchetype("pt_leap", customClass("pt_leap_class"), ArchetypeRegistry.LEAP);
+         PlayerArchetypeData profile = AncestralArchetypes.profile(player);
+         profile.changeArchetype(player, subArchetype, true);
+         profile.leap(player);
+         profile.tick(player);
+
+         ArchetypeServerData.setEnabled(server, subArchetype, false);
+         helper.assertTrue(profile.getSubArchetype() == null, "player was reverted");
+         for(int i = 0; i < 5; i++) profile.tick(player);
+      }finally{
+         removePlayer(player);
+         cleanUp(server, "pt_leap", "pt_leap_class");
+      }
+      helper.succeed();
+   }
+
+   // A custom archetype keeps no class if its class failed to load, which crashed anything coloring text by class
+   @GameTest
+   public void classlessArchetypeDoesNotCrash(GameTestHelper helper){
+      MinecraftServer server = helper.getLevel().getServer();
+      ServerPlayer player = player(helper);
+      try{
+         SubArchetype subArchetype = new SubArchetype("pt_classless", false, Component.literal("Classless"), Component.empty(),
+               null, new ItemStackTemplate(Items.STONE), 0xABCDEF, null, List.of(ArchetypeRegistry.LEAP));
+         ArchetypeServerData.createArchetype(subArchetype);
+         PlayerArchetypeData profile = AncestralArchetypes.profile(player);
+         profile.changeArchetype(player, subArchetype, true);
+         assertEquals(helper, profile.getClassColor(), 0xABCDEF, "class color falls back to the archetype color");
+
+         player.setShiftKeyDown(true);
+         player.setOnGround(true);
+         for(int i = 0; i < 3; i++) profile.tick(player);
+         helper.assertTrue(profile.getLeapCharge() > 0, "leap charges without a class");
+         assertEquals(helper, command(helper, "archetypes abilities pt_classless"), -1, "abilities needs a player, so the console is refused");
+      }finally{
+         removePlayer(player);
+         cleanUp(server, "pt_classless");
+      }
+      helper.succeed();
+   }
+
+   @GameTest
+   public void setupImportRevertsMissingArchetypes(GameTestHelper helper){
+      MinecraftServer server = helper.getLevel().getServer();
+      ServerPlayer kept = player(helper);
+      ServerPlayer lost = player(helper);
+      try{
+         JsonObject withoutCustom = ArchetypeServerData.exportSetup(server);
+         SubArchetype custom = customArchetype("pt_setup", customClass("pt_setup_class"));
+         AncestralArchetypes.profile(kept).changeArchetype(kept, ArchetypeRegistry.FOX, true);
+         AncestralArchetypes.profile(lost).changeArchetype(lost, custom, true);
+
+         int reverted = ArchetypeServerData.importSetup(server, withoutCustom, note -> {});
+         assertEquals(helper, reverted, 1, "players reverted");
+         assertEquals(helper, AncestralArchetypes.profile(kept).getSubArchetypeId(), "fox", "built-in archetype is kept");
+         helper.assertTrue(AncestralArchetypes.profile(lost).getSubArchetypeId().isEmpty(), "removed archetype is reverted");
+      }finally{
+         removePlayer(kept);
+         removePlayer(lost);
+         cleanUp(server, "pt_setup", "pt_setup_class");
+      }
+      helper.succeed();
+   }
+}

@@ -202,10 +202,10 @@ public class ArchetypeServerData implements StorableData {
       subArchetype.setEnabled(enabled);
       changed(server, subArchetype);
    }
-
-   public static void resetToDefaults(MinecraftServer server, Archetype archetype){
+   
+   public static void resetToDefaults(Archetype archetype){
       archetype.resetToDefaults();
-      changed(server, archetype);
+      edited();
    }
 
    public static void resetAbilities(MinecraftServer server, SubArchetype subArchetype){
@@ -217,14 +217,6 @@ public class ArchetypeServerData implements StorableData {
       DataAccess.markGlobalDirty();
       ArchetypeLookup.invalidate();
       pushUpdateToPlayers(server, subArchetype);
-   }
-
-   public static void changed(MinecraftServer server, Archetype archetype){
-      DataAccess.markGlobalDirty();
-      ArchetypeLookup.invalidate();
-      for(SubArchetype subArchetype : ArchetypeLookup.subArchetypesOf(archetype)){
-         pushUpdateToPlayers(server, subArchetype);
-      }
    }
 
    public static void pushUpdateToPlayers(MinecraftServer server, SubArchetype subArchetype){
@@ -380,7 +372,7 @@ public class ArchetypeServerData implements StorableData {
       }
       existing.resetToDefaults();
       applyClass(existing, entry, notes);
-      changed(server, existing);
+      edited();
       return existing;
    }
 
@@ -397,13 +389,18 @@ public class ArchetypeServerData implements StorableData {
       }else{
          checkNewId(id);
          if(entry.get("displayItem").result().isEmpty()) throw new ImportException(note("missing_field", "displayItem"));
-         String classId = entry.get("class").asString("");
-         if(classId.isEmpty()) throw new ImportException(note("missing_field", "class"));
-         if(ArchetypeLookup.getArchetype(classId) == null && !classId.equals(includedClassId(root))){
-            throw new ImportException(note("unknown_class", classId, id));
+         String newClassId = entry.get("class").asString("");
+         if(newClassId.isEmpty()) throw new ImportException(note("missing_field", "class"));
+         if(ArchetypeLookup.getArchetype(newClassId) == null && !newClassId.equals(includedClassId(root))){
+            throw new ImportException(note("unknown_class", newClassId, id));
          }
       }
       importIncludedClass(server, root, notes);
+      // The bundled class may have failed to import, and an archetype without a class can't be picked or shown
+      String classId = entry.get("class").asString("");
+      if(existing == null && ArchetypeLookup.getArchetype(classId) == null){
+         throw new ImportException(note("unknown_class", classId, id));
+      }
 
       SubArchetype subArchetype;
       if(existing != null){
@@ -682,7 +679,11 @@ public class ArchetypeServerData implements StorableData {
          Archetype archetype = archetypeClass(classId, id, notes);
          if(archetype != null) subArchetype.setArchetype(archetype);
       });
-      entry.get("entityType").asString().result().ifPresent(typeId -> subArchetype.setEntityType(entityType(typeId, id, notes)));
+      // An entity type that doesn't exist here (e.g. from a removed mod) is skipped rather than clearing the type
+      entry.get("entityType").asString().result().ifPresent(typeId -> {
+         EntityType<?> type = entityType(typeId, id, notes);
+         if(type != null || typeId.isEmpty()) subArchetype.setEntityType(type);
+      });
       if(entry.get("abilities").result().isPresent()){
          subArchetype.setAbilities(new HashSet<>(abilities(entry.get("abilities"), id, notes)));
       }

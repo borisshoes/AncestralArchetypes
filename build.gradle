@@ -10,6 +10,13 @@ fabricApi {
     configureDataGeneration {
         modId = "ancestralarchetypes"
     }
+    // Server game tests in src/gametest, run with ./gradlew runGameTest
+    configureTests {
+        createSourceSet = true
+        modId = "ancestralarchetypes-test"
+        enableClientGameTests = false
+        eula = true
+    }
 }
 
 base {

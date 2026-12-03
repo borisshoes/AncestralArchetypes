@@ -64,7 +64,7 @@ public class FortifyItem extends AbilityItem {
             }
          }
          message.append(" \uD83D\uDEE1");
-         player.sendSystemMessage(Component.literal(message.toString()).withColor(profile.getSubArchetype().getColor()), true);
+         player.sendSystemMessage(Component.literal(message.toString()).withColor(profile.getArchetypeColor()), true);
       }
    }
    
@@ -105,7 +105,7 @@ public class FortifyItem extends AbilityItem {
          }
       }
       message.append(" \uD83D\uDEE1");
-      player.sendSystemMessage(Component.literal(message.toString()).withColor(profile.getSubArchetype().getColor()), true);
+      player.sendSystemMessage(Component.literal(message.toString()).withColor(profile.getArchetypeColor()), true);
       
       if(remainingTime < 1 || profile.getAbilityCooldown(this.ability) > 0){
          player.releaseUsingItem();

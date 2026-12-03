@@ -82,7 +82,7 @@ public class CommandRegisterCallback {
                   .then(argument("archetype_id", word()).suggests((context, builder) -> ArchetypeCommands.getSubArchetypeSuggestions(builder, SubArchetype::isEnabled, false))
                         .executes(context -> ArchetypeCommands.setArchetypeEnabled(context, getString(context, "archetype_id"), false))))
             .then(literal("resetArchetypeAbilities").requires(Permissions.require(MOD_ID + ".resetarchetypeabilities", PermissionLevel.GAMEMASTERS))
-                  .then(argument("archetype_id", word()).suggests(ArchetypeCommands::getSubArchetypeSuggestions)
+                  .then(argument("archetype_id", word()).suggests((context, builder) -> ArchetypeCommands.getSubArchetypeSuggestions(builder, SubArchetype::isBuiltIn, false))
                         .executes(context -> ArchetypeCommands.resetAbilities(context, getString(context, "archetype_id")))))
             .then(literal("addArchetypeAbility").requires(Permissions.require(MOD_ID + ".addarchetypeability", PermissionLevel.GAMEMASTERS))
                   .then(argument("archetype_id", word()).suggests(ArchetypeCommands::getSubArchetypeSuggestions)

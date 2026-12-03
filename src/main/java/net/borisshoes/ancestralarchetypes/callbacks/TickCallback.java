@@ -126,6 +126,7 @@ public class TickCallback {
          }
          
          importantAttributes(profile, player);
+         windrider(profile, player);
          
          if(server.getTickCount() % 5 == 0){
             attributes(profile, player);
@@ -523,9 +524,7 @@ public class TickCallback {
    public static void attributes(PlayerArchetypeData profile, ServerPlayer player){
       MinecraftUtils.attributeEffect(player, Attributes.AIR_DRAG_MODIFIER, -ArchetypeConfig.getFloat(player, ArchetypeRegistry.LIGHTWEIGHT_DRAG_REDUCTION), AttributeModifier.Operation.ADD_VALUE, archetypesId("lightweight_drag"), !profile.hasAbility(ArchetypeRegistry.LIGHTWEIGHT));
       MinecraftUtils.attributeEffect(player, Attributes.BOUNCINESS, ArchetypeConfig.getFloat(player, ArchetypeRegistry.BOUNCY_BOUNCINESS), AttributeModifier.Operation.ADD_VALUE, archetypesId("bouncy"), !profile.hasAbility(ArchetypeRegistry.BOUNCY));
-
-      // Zero burning time means nothing can set these players alight, and it syncs so their client doesn't predict the flames either.
-      // Putting the fire out afterwards instead made it flicker in lava, lava relights it every tick
+      
       boolean fireproof = profile.hasAbility(ArchetypeRegistry.FIRE_IMMUNE) || profile.getMetamorph() == MetamorphTypes.MAGMA || profile.getMetamorph() == MetamorphTypes.NETHERITE;
       MinecraftUtils.attributeEffect(player, Attributes.BURNING_TIME, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, archetypesId("fireproof"), !fireproof);
       
@@ -534,8 +533,7 @@ public class TickCallback {
       
       MinecraftUtils.attributeEffect(player, Attributes.SCALE, -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("half_sized"), !profile.hasAbility(ArchetypeRegistry.HALF_SIZED));
       MinecraftUtils.attributeEffect(player, Attributes.MAX_HEALTH, -ArchetypeUtils.HALF_SIZED_HEALTH_REDUCTION, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("half_sized"), !profile.hasAbility(ArchetypeRegistry.HALF_SIZED));
-
-      // Oxidation restores the health that Half-Sized takes away
+      
       double oxidationHealth = profile.getOxidationHealthMultiplier();
       if(oxidationHealth > 0){
          MinecraftUtils.updateAttributeEffect(player, Attributes.MAX_HEALTH, oxidationHealth, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, archetypesId("oxidation_health"), true);
@@ -570,8 +568,6 @@ public class TickCallback {
          }
       }
       
-      windrider(profile, player);
-
       ServerLevel stormWorld = player.level();
       boolean stormBuffed = Conditions.getConditionInstance(player.getUUID(), Conditions.MIGHT, archetypesId("storm_charged_might")) != null
             || Conditions.getConditionInstance(player.getUUID(), Conditions.CELERITY, archetypesId("storm_charged_speed")) != null;

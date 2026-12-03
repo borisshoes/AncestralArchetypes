@@ -188,15 +188,11 @@ public class ArchetypeCommands {
          }
          
          MutableComponent feedback = Component.empty();
-         if(personal){
-            feedback.append(Component.translatable("command.ancestralarchetypes.abilities_get_personal",
-                  subArchetype.getName().withColor(subArchetype.getColor()).withStyle(ChatFormatting.BOLD),
-                  subArchetype.getArchetype().getName().withColor(subArchetype.getArchetype().color()).withStyle(ChatFormatting.BOLD)).withStyle(ChatFormatting.AQUA)).append(Component.literal("\n"));
-         }else{
-            feedback.append(Component.translatable("command.ancestralarchetypes.archetype_get",
-                  subArchetype.getName().withColor(subArchetype.getColor()).withStyle(ChatFormatting.BOLD),
-                  subArchetype.getArchetype().getName().withColor(subArchetype.getArchetype().color()).withStyle(ChatFormatting.BOLD)).withStyle(ChatFormatting.AQUA)).append(Component.literal("\n"));
-         }
+         Archetype archetype = subArchetype.getArchetype();
+         MutableComponent className = archetype == null ? Component.translatable("text.ancestralarchetypes.none") : archetype.getName().withColor(archetype.color());
+         feedback.append(Component.translatable(personal ? "command.ancestralarchetypes.abilities_get_personal" : "command.ancestralarchetypes.archetype_get",
+               subArchetype.getName().withColor(subArchetype.getColor()).withStyle(ChatFormatting.BOLD),
+               className.withStyle(ChatFormatting.BOLD)).withStyle(ChatFormatting.AQUA)).append(Component.literal("\n"));
          for(ArchetypeAbility ability : subArchetype.getActualAbilities()){
             feedback.append(ability.getName().withStyle(ChatFormatting.DARK_AQUA)).append(Component.literal("\n"));
             for(IConfigSetting<?> config : ability.reliantConfigs()){
@@ -746,6 +742,11 @@ public class ArchetypeCommands {
             src.sendFailure(Component.translatable("command.ancestralarchetypes.invalid_archetype", archetypeId));
             return 0;
          }
+         // A custom archetype's defaults are whatever it had when created or last loaded, so a reset isn't meaningful
+         if(!subArchetype.isBuiltIn()){
+            src.sendFailure(Component.translatable("command.ancestralarchetypes.archetype_custom_reset", subArchetype.getName()));
+            return 0;
+         }
          MutableComponent subName = subArchetype.getName();
          ArchetypeServerData.resetAbilities(src.getServer(), subArchetype);
          src.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.reset_abilities", subName), true);
@@ -1137,13 +1138,11 @@ public class ArchetypeCommands {
          source.sendFailure(Component.translatable("command.ancestralarchetypes.nothing_to_reset", archetype.getName()));
          return 0;
       }
-      ArchetypeServerData.resetToDefaults(source.getServer(), archetype);
+      ArchetypeServerData.resetToDefaults(archetype);
       source.sendSuccess(() -> Component.translatable("command.ancestralarchetypes.class_reset", archetype.getName().withColor(archetype.color())).withStyle(ChatFormatting.AQUA), true);
       logCommandSuccess(context);
       return 1;
    }
-
-   // Archetypes
 
    public static int createArchetype(CommandContext<CommandSourceStack> context, boolean hand, EntityType<?> entityType) throws CommandSyntaxException{
       CommandSourceStack source = context.getSource();

@@ -86,23 +86,23 @@ public class BackpackItem extends AbilityItem {
             
             if(count > item.getDefaultMaxStackSize()){
                lore.add(Component.translatable("text.ancestralarchetypes.backpack_contents_stack",
-                     Component.literal(count + "").withColor(profile.getArchetype().color()),
-                     Component.translatable("text.ancestralarchetypes.stacks", stacks).withColor(profile.getArchetype().color()),
-                     Component.literal(leftover + "").withColor(profile.getArchetype().color()),
-                     item.getName(new ItemStack(item)).copy().withColor(profile.getSubArchetype().getColor())
+                     Component.literal(count + "").withColor(profile.getClassColor()),
+                     Component.translatable("text.ancestralarchetypes.stacks", stacks).withColor(profile.getClassColor()),
+                     Component.literal(leftover + "").withColor(profile.getClassColor()),
+                     item.getName(new ItemStack(item)).copy().withColor(profile.getArchetypeColor())
                ).withStyle(ChatFormatting.DARK_PURPLE));
             }else{
                lore.add(Component.translatable("text.ancestralarchetypes.backpack_contents_item",
-                     Component.literal(count + "").withColor(profile.getArchetype().color()),
-                     item.getName(new ItemStack(item)).copy().withColor(profile.getSubArchetype().getColor())
+                     Component.literal(count + "").withColor(profile.getClassColor()),
+                     item.getName(new ItemStack(item)).copy().withColor(profile.getArchetypeColor())
                ).withStyle(ChatFormatting.DARK_PURPLE));
             }
          }
          
          if(leftOverCount > 0){
             lore.add(Component.translatable("text.ancestralarchetypes.backpack_contents_more",
-                  Component.literal(leftOverCount + "").withColor(profile.getArchetype().color()),
-                  Component.literal((cargo.size() - numDisplayed) + "").withColor(profile.getArchetype().color())
+                  Component.literal(leftOverCount + "").withColor(profile.getClassColor()),
+                  Component.literal((cargo.size() - numDisplayed) + "").withColor(profile.getClassColor())
             ).withStyle(ChatFormatting.LIGHT_PURPLE));
          }
       }

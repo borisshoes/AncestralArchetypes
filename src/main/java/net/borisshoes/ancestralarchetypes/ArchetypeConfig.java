@@ -108,8 +108,15 @@ public final class ArchetypeConfig {
    
    private static SubArchetype subArchetypeOf(Entity entity){
       Entity owner = entity;
-      if(entity instanceof OwnableEntity ownable) owner = ownable.getOwner();
-      else if(entity instanceof TraceableEntity traceable) owner = traceable.getOwner();
+      if(entity instanceof OwnableEntity ownable){
+         owner = ownable.getOwner();
+         // getOwner only finds owners in the entity's own level, an owner in another dimension is still online
+         if(owner == null && ownable.getOwnerReference() != null && entity.level().getServer() != null){
+            owner = entity.level().getServer().getPlayerList().getPlayer(ownable.getOwnerReference().getUUID());
+         }
+      }else if(entity instanceof TraceableEntity traceable){
+         owner = traceable.getOwner();
+      }
       return owner instanceof ServerPlayer player ? AncestralArchetypes.profile(player).getSubArchetype() : null;
    }
    

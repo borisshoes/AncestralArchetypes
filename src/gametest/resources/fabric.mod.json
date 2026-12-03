@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "ancestralarchetypes-test",
+  "version": "1.0.0",
+  "name": "Ancestral Archetypes Game Tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.borisshoes.ancestralarchetypes.ArchetypeLookupTests",
+      "net.borisshoes.ancestralarchetypes.ArchetypeConfigTests",
+      "net.borisshoes.ancestralarchetypes.ArchetypeServerDataTests",
+      "net.borisshoes.ancestralarchetypes.ArchetypePlayerTests",
+      "net.borisshoes.ancestralarchetypes.ArchetypeCommandTests",
+      "net.borisshoes.ancestralarchetypes.CopperGolemTests"
+    ],
+    "main": [
+      "net.borisshoes.ancestralarchetypes.test.GameTestBootstrap"
+    ]
+  },
+  "depends": {
+    "ancestralarchetypes": "*"
+  }
+}

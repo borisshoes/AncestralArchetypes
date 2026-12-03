@@ -57,9 +57,9 @@ public abstract class AbilityItem extends Item implements PolymerItem {
                }
                if((slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND) && player.level().getServer().getTickCount() % 2 == 0 && showsCooldownBar(player)){
                   TextUtils.energyBar(player, 1.0 - profile.getAbilityCooldownPercent(this.ability), 10,
-                        Component.literal(textCharacter + " ").withColor(profile.getSubArchetype().getColor()),
-                        Component.literal(" " + textCharacter).withColor(profile.getSubArchetype().getColor()),
-                        (style) -> style.withColor(profile.getSubArchetype().getColor()));
+                        Component.literal(textCharacter + " ").withColor(profile.getArchetypeColor()),
+                        Component.literal(" " + textCharacter).withColor(profile.getArchetypeColor()),
+                        (style) -> style.withColor(profile.getArchetypeColor()));
                }
             }else{
                if(player.getCooldowns().isOnCooldown(stack)){

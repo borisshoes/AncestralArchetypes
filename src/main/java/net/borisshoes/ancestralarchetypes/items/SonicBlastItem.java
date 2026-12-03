@@ -70,15 +70,15 @@ public class SonicBlastItem extends AbilityItem {
          PlayerArchetypeData profile = AncestralArchetypes.profile(player);
          double percentage = (windup - 0.25) / 0.75;
          MutableComponent leapMessage = Component.literal("");
-         leapMessage.append(Component.literal("\uD83D\uDD0A [").withColor(profile.getSubArchetype().getColor()));
+         leapMessage.append(Component.literal("\uD83D\uDD0A [").withColor(profile.getArchetypeColor()));
          for(int i = 0; i < 20; i++){
             if(percentage * 20 > i){
-               leapMessage.append(Component.literal("|").withColor(profile.getArchetype().color()));
+               leapMessage.append(Component.literal("|").withColor(profile.getClassColor()));
             }else{
-               leapMessage.append(Component.literal(".").withColor(profile.getArchetype().color()));
+               leapMessage.append(Component.literal(".").withColor(profile.getClassColor()));
             }
          }
-         leapMessage.append(Component.literal("] \uD83D\uDD0A").withColor(profile.getSubArchetype().getColor()));
+         leapMessage.append(Component.literal("] \uD83D\uDD0A").withColor(profile.getArchetypeColor()));
          player.sendSystemMessage(leapMessage, true);
       }
       if(windup > 0.10){
