@@ -367,6 +367,24 @@ public class TickCallback {
       }
    }
    
+   // Mob.isSunBurnTick, with the odds scaled up since this runs every 5 ticks instead of every tick
+   private static void burnInDaylight(ServerPlayer player){
+      if(player.isCreative() || player.isSpectator()) return;
+      float brightness = player.getLightLevelDependentMagicValue();
+      if(brightness <= 0.5F || player.getRandom().nextFloat() * 6.0F >= (brightness - 0.4F) * 2.0F) return;
+      if(player.isInWaterOrRain() || player.isInPowderSnow || player.wasInPowderSnow) return;
+      if(!player.level().canSeeSky(BlockPos.containing(player.getX(), player.getEyeY(), player.getZ()))) return;
+      
+      ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
+      if(!helmet.isEmpty()){
+         if(helmet.isDamageableItem() && ArchetypeConfig.getBoolean(player, ArchetypeRegistry.BURNS_IN_DAYLIGHT_DAMAGES_HELMET)){
+            helmet.hurtAndBreak(player.getRandom().nextInt(2), player, EquipmentSlot.HEAD);
+         }
+      }else{
+         player.igniteForSeconds(ArchetypeConfig.getFloat(player, ArchetypeRegistry.BURNS_IN_DAYLIGHT_FIRE_DURATION));
+      }
+   }
+   
    private static void effects(PlayerArchetypeData profile, ServerPlayer player){
       if(profile.hasAbility(ArchetypeRegistry.FIRE_IMMUNE)){
          MobEffectInstance fireRes = new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 210, 0, false, false, true);
@@ -381,6 +399,18 @@ public class TickCallback {
       
       if(profile.hasAbility(ArchetypeRegistry.WEAVING)){
          player.addEffect(new MobEffectInstance(MobEffects.WEAVING, 210, 0, false, false, true));
+      }
+      
+      if(profile.hasAbility(ArchetypeRegistry.NIGHT_VISION)){
+         player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 220, 0, false, false, true));
+      }
+      
+      if(profile.hasAbility(ArchetypeRegistry.INVISIBILITY)){
+         player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 210, 0, false, false, true));
+      }
+      
+      if(profile.hasAbility(ArchetypeRegistry.BURNS_IN_DAYLIGHT)){
+         burnInDaylight(player);
       }
       
       
@@ -556,6 +586,15 @@ public class TickCallback {
       if(profile.hasAbility(ArchetypeRegistry.SPEEDY)){
          ArchetypeUtils.passiveCondition(player, Conditions.CELERITY, "speedy", "speedy", ArchetypeConfig.getFloat(player, ArchetypeRegistry.SPEEDY_SPEED_BOOST), AttributeModifier.Operation.ADD_VALUE);
       }
+      
+      ArchetypeRegistry.CONDITION_ABILITIES.forEach((ability, conditionAbility) -> {
+         if(!profile.hasAbility(ability)) return;
+         float value = ArchetypeConfig.getFloat(player, conditionAbility.config());
+         if(conditionAbility.scale() == ArchetypeRegistry.ConditionScale.REDUCTION){
+            value = Math.min(ConditionMath.reductionToMagnitude(Mth.clamp(value, 0, 1)), conditionAbility.condition().value().getCap());
+         }
+         ArchetypeUtils.passiveCondition(player, conditionAbility.condition(), ability.id(), ability.id(), value, AttributeModifier.Operation.ADD_VALUE);
+      });
 
       if(profile.hasAbility(ArchetypeRegistry.THIRD_RAIL)){
          boolean onCopper = player.onGround() && player.level().getBlockState(player.getBlockPosBelowThatAffectsMyMovement()).is(ArchetypeRegistry.THIRD_RAIL_BLOCKS);

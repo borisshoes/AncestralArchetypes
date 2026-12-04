@@ -214,7 +214,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Fatal damage reduces size and max health instead of killing, twice per life
 - ➕ Can eat slime balls to regrow
 - ➕ Increased jump strength
-- ➕ Bounces on terrain
+- ➕ Bounces on terrain, unless sneaking
 - ➖ Drastically increased hunger rate
 
 **Magma Cube**
@@ -223,7 +223,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Fatal damage reduces size and max health instead of killing, twice per life
 - ➕ Can eat magma cream to regrow
 - ➕ Increased jump strength
-- ➕ Bounces on terrain
+- ➕ Bounces on terrain, unless sneaking
 - ➖ Damaged by snowballs and cold biomes without Water Breathing
 - ➖ Drastically increased hunger rate
 
@@ -232,7 +232,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Fatal damage reduces size and max health instead of killing, once per life
 - ➕ Can eat sulfur spikes to regrow
 - ➕ Increased jump strength
-- ➕ Bounces on terrain
+- ➕ Bounces on terrain, unless sneaking
 - ➖ Reduced melee damage
 - ➖ Drastically increased hunger rate
 - ➖ Cannot absorb blocks when small
@@ -247,7 +247,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 
 **Copper Golem**
 - ➕ Can apply Honeycomb for absorption
-- ➕ Can deposit items into nearby chests, barrels, shulker boxes, and Arcana Novum Ender Crates, and search for items in them. Hotbar items are never deposited
+- ➕ Can deposit items into nearby chests, barrels, shulker boxes, and Arcana Novum Ender Crates, and search them for the item in your off-hand. Hotbar items are never deposited
 - ➕ Faster while standing on copper
 - ➕ Immune to lightning, which is drawn to them and grants a combat buff
 - ➕ Resistant to projectiles
@@ -264,7 +264,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➖ No natural regeneration
 
 **Tuff Golem**
-- ➕ Permanent haste and attack speed
+- ➕ Faster attack and mining speed
 - ➕ Resistant to projectiles
 - 🔹 Eats Tuff items to heal directly
 - 🔹 Sprint is based on health percentage
@@ -393,7 +393,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Gains slow falling when falling quickly
 - ➕ Much faster while in the air
 - 🔹 Takes increased knockback
-- ➖ Allergic to chocolate
+- ➖ Poisoned by cookies
 
 **Ghastling**
 - ➕ Can hover slowly for a prolonged period
@@ -477,6 +477,12 @@ There are a few variants of abilities that are not used by any Archetype by defa
 * `Vulnerable in Water` You take 50% extra damage when in water and rain.
 * `Vulnerable when Dry` You take 50% extra damage when in hot biomes without a Turtle Shell or Fire Resistance.
 * `Vulnerable when Cold` You take 50% extra damage when in cold biomes without Water Breathing.
+* `Smite Vulnerable` You take 2.5 extra damage per level of Smite.
+* `Bane of Arthropods Vulnerable` You take 2.5 extra damage per level of Bane of Arthropods.
+* `Night Vision` You can see in the dark.
+* `Invisibility` You are invisible, though your armor and held items are not.
+* `Burns in Daylight` You catch fire in direct sunlight like a zombie, unless you wear a helmet, which slowly wears down instead.
+* `Fast Miner`, `Slow Miner`, `Fast Hitter`, `Slow Hitter`, `Resistant`, `Vulnerable`, `Sluggish`, `Rejuvenating`, `Decaying`, `Light Faller`, `Heavy Faller`, `Far Placing`, `Short Placing`, `Far Hitting`, `Short Hitting`, `Naturally Armored`, `Naturally Un-Armored`, `Tough Armored`, `Weak Armored`, `Knockback Resistant`, `Knockback Vulnerable`, `Blast Dampened`, `Blast Ruptured`, `Efficient Healer`, `Blighted`, `Obscured` and `Exposed` each give one BorisLib condition at all times, with the strength set by its own config.
 
 ## Commands
 ### Player Commands
@@ -518,6 +524,7 @@ The following commands can be used to adjust configurable settings in the Ancest
 
 * `/archetypes config addedStarveDamage` The amount of added starvation damage dealt to those with Insatiable. (default: 3.0)
 * `/archetypes config archetypeChangeCooldown` The cooldown period, in ticks, after changing Archetypes before another change can be made. (default: 0)
+* `/archetypes config baneVulnerableModifier` The damage added per level of Bane of Arthropods to attacks against those with Bane of Arthropods Vulnerable. (default: 2.5)
 * `/archetypes config berryEaterEatDuration` The duration to eat berries with Berry Eater, in ticks. (default: 30)
 * `/archetypes config berryEaterGlowAbsorption` The absorption HP granted by glow berries to Berry Eater. (default: 2.0)
 * `/archetypes config berryEaterGlowAbsorptionDuration` The duration of glow berry absorption from Berry Eater, in ticks. (default: 600)
@@ -534,8 +541,13 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config biomeAdaptiveTemperateFeeble` The damage reduction modifier applied by Biome Adaptive in temperate biomes. (default: 0.25)
 * `/archetypes config biomeAdaptiveTemperateFeebleDuration` The duration of the temperate-biome feeble effect from Biome Adaptive, in ticks. (default: 100)
 * `/archetypes config biomeDamage` The amount of damage dealt to Aquarians or Infernals for being in an incompatible biome. (default: 2.5)
+* `/archetypes config blastDampenedReduction` The fraction of explosion knockback taken removed by Blast Dampened, from 0 to 1, so 0.25 is -25%. (default: 0.5)
+* `/archetypes config blastRupturedBonus` The fraction added to explosion knockback taken by Blast Ruptured, so 0.25 is +25%. (default: 0.5)
 * `/archetypes config blazingStrikeDuration` The duration, in ticks, that Blazing Strikes ignites enemies for. (default: 100)
+* `/archetypes config blightedReduction` The fraction of healing received removed by Blighted, from 0 to 1, so 0.25 is -25%. (default: 0.3)
 * `/archetypes config bouncyBounciness` The bounciness modifier for those with Bouncy. (default: 0.95)
+* `/archetypes config burnsInDaylightDamagesHelmet` Whether sunlight wears down the helmet of those with Burns in Daylight, like it does for zombies. (default: true)
+* `/archetypes config burnsInDaylightFireDuration` How many seconds sunlight sets those with Burns in Daylight on fire for. (default: 8.0)
 * `/archetypes config burrowCooldown` The cooldown of Burrow, in ticks. (default: 600)
 * `/archetypes config burrowRange` The range of Burrow, in blocks. (default: 32.0)
 * `/archetypes config canAlwaysChangeArchetype` Whether players can change their Archetype at will, or use the limited change system. (default: false)
@@ -563,19 +575,26 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config creakingHeartWeaknessDuration` The duration of Creaking Heart weakness, in ticks. (default: 600)
 * `/archetypes config damageStunDuration` The duration of the movement stun applied to Centaurs. (default: 15)
 * `/archetypes config daylightWeakWeakness` The weakness modifier applied by Daylight Weak in sunlight. (default: 0.25)
+* `/archetypes config decayingAmount` The damage per second dealt by Decaying. (default: 0.1)
 * `/archetypes config depositCooldown` The cooldown of Search & Deposit's deposit, in ticks. (default: 100)
 * `/archetypes config depositIntoEmptyContainers` Whether Search & Deposit can put items into empty containers when no matching container has room for them. (default: false)
 * `/archetypes config depositMaxItems` The maximum number of items that can be moved by a single use of Search & Deposit's deposit. (default: 512)
 * `/archetypes config depositRange` The range of Search & Deposit's deposit, in blocks. (default: 16.0)
 * `/archetypes config depositRangeOxidized` The range of Search & Deposit's deposit when fully oxidized, in blocks. Scales linearly for lower oxidation. (default: 4.0)
 * `/archetypes config echolocationRange` The detection range of Echolocation, in blocks. (default: 24.0)
+* `/archetypes config efficientHealerBonus` The fraction added to healing received by Efficient Healer, so 0.25 is +25%. (default: 0.25)
 * `/archetypes config enderflameBuffetCooldown` The cooldown of Enderflame's Buffet ability, in ticks. (default: 800)
 * `/archetypes config enderflameBuffetDamage` The damage dealt by Enderflame's Buffet attack. (default: 1.5)
 * `/archetypes config enderflameBuffetDuration` The duration of Enderflame's Buffet ability, in ticks. (default: 100)
 * `/archetypes config enderflameFireballCooldown` The cooldown of Enderflame's Fireball ability, in ticks. (default: 600)
+* `/archetypes config exposedBonus` The fraction added to mob detection range by Exposed, so 0.25 is +25%. (default: 0.5)
 * `/archetypes config exposedFoodRateDuration` How long each exposed copper food speeds up oxidation, in ticks. Eating more of the same extends it. (default: 400)
 * `/archetypes config exposedFoodRateMultiplier` How many times faster oxidation runs after eating exposed copper. (default: 2.0)
 * `/archetypes config fallDamageReduction` The modifier multiplied to fall damage dealt to those with Reduced Fall Damage. (default: 0.5)
+* `/archetypes config farHittingBonus` The fraction added to entity reach by Far Hitting, so 0.25 is +25%. (default: 0.25)
+* `/archetypes config farPlacingBonus` The fraction added to block reach by Far Placing, so 0.25 is +25%. (default: 0.25)
+* `/archetypes config fastHitterBonus` The fraction added to attack speed by Fast Hitter, so 0.25 is +25%. (default: 0.25)
+* `/archetypes config fastMinerBonus` The fraction added to mining speed by Fast Miner, so 0.25 is +25%. (default: 0.5)
 * `/archetypes config fireballCooldown` The cooldown duration of the Blaze's volley ability. (default: 600)
 * `/archetypes config fishLoverDuration` The duration of the regeneration granted by Fish Lover, in ticks. (default: 60)
 * `/archetypes config fishLoverRegeneration` The health regenerated per tick after eating fish with Fish Lover. (default: 0.0834)
@@ -601,6 +620,7 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config hastyAttackSpeedIncrease` The attack speed increase given to those with Hasty (default: 0.2)
 * `/archetypes config hastyMiningModifier` The modifier multiplied against mining speed to those with Hasty (default: 1.9)
 * `/archetypes config healthSprintCutoff` The fraction of a Golem's max health that allows them to sprint. (default: 0.33)
+* `/archetypes config heavyFallerBonus` The fraction added to gravity by Heavy Faller, so 0.25 is +25%. (default: 0.5)
 * `/archetypes config hurtByWaterRainDamage` The damage dealt by rain to those with Hurt By Water. (default: 1.0)
 * `/archetypes config hurtByWaterSwimDamage` The damage dealt while touching water to those with Hurt By Water. (default: 4.0)
 * `/archetypes config ignoredByMobType` Mobs will not attack those of their Archetype. (default: true)
@@ -611,6 +631,8 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config jumpyJumpBoost` The extra jump power given to those with Jumpy (default: 0.35)
 * `/archetypes config knockbackIncrease` The modifier multiplied against the knockback dealt to those with Increased Knockback. (default: 2.0)
 * `/archetypes config knockbackReduction` The modifier multiplied against the knockback dealt to those with Decreased Knockback (default: 0.5)
+* `/archetypes config knockbackResistantReduction` The fraction of knockback taken removed by Knockback Resistant, from 0 to 1, so 0.25 is -25%. (default: 0.5)
+* `/archetypes config knockbackVulnerableBonus` The fraction added to knockback taken by Knockback Vulnerable, so 0.25 is +25%. (default: 0.5)
 * `/archetypes config lavaWalkerSpeedMultiplier` The movement speed multiplier applied to lava walkers while walking across lava. (default: 1.5)
 * `/archetypes config leapCooldown` The cooldown of Leap, in ticks. (default: 100)
 * `/archetypes config leapJumpPowerModifier` The jump power modifier applied by Leap. (default: 1.0)
@@ -620,6 +642,7 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config levitationBulletDamage` The damage done by Levitation Bullet. (default: 4.0)
 * `/archetypes config levitationBulletDuration` The duration of levitation applied by a Levitation Bullet, in ticks. (default: 200)
 * `/archetypes config levitationBulletLevel` The level of levitation applied by a Levitation Bullet. (default: 1)
+* `/archetypes config lightFallerAmount` The fraction of gravity removed by Light Faller. 1 is weightless and above 1 pulls upward. (default: 0.25)
 * `/archetypes config lightweightDragReduction` The amount of air drag reduction for those with Lightweight. (default: 0.35)
 * `/archetypes config lightweightIncreasedKnockback` The modifier multiplied against the attack knockback dealt by those with Lightweight. (default: 2.0)
 * `/archetypes config logCommandUsage` Whether to log admin command usage to the server console. (default: false)
@@ -657,7 +680,10 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config moonlitSlimeHealthPerPhase` The health fraction granted to Slimes with Moonlit per moon-phase. (default: 0.25)
 * `/archetypes config moonlitSlimeSizePerPhase` The extra health fraction given per moon phase to Slimes (default: 0.125)
 * `/archetypes config mountedRange` The additional reach granted to Centaurs by being on their mount. (default: 1.5)
+* `/archetypes config naturallyArmoredBonus` The fraction added to armor by Naturally Armored, so 0.25 is +25%. (default: 0.25)
+* `/archetypes config naturallyUnarmoredReduction` The fraction of armor removed by Naturally Un-Armored, from 0 to 1, so 0.25 is -25%. (default: 0.25)
 * `/archetypes config nearsightRange` The maximum clear-sight range of Nearsighted, in blocks. (default: 5.0)
+* `/archetypes config obscuredReduction` The fraction of mob detection range removed by Obscured, from 0 to 1, so 0.25 is -25%. (default: 0.5)
 * `/archetypes config oxidationHealthBonus` The extra max health granted by being fully oxidized, as a fraction of the Copper Golem's reduced max health (1.0 doubles it). Scales linearly for lower oxidation. (default: 1.0)
 * `/archetypes config oxidationPeriod` The time it takes to fully oxidize, in ticks. (default: 72000)
 * `/archetypes config oxidationResetOnDeath` Whether a player's oxidation is reset when they die. (default: true)
@@ -679,8 +705,10 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config randomTeleportRange` The range for Random Teleport, in blocks. (default: 12.0)
 * `/archetypes config reducedParticles` Effects will use less particles to help players with worse connections. (default: false)
 * `/archetypes config regenerationRate` The amount of health restored to those with Regenerate When Low per tick when below half health. (default: 0.05)
+* `/archetypes config rejuvenatingAmount` The health per second healed by Rejuvenating. (default: 0.1)
 * `/archetypes config remindersOnByDefault` Whether new players receive reminders about missing an Archetype or Ability Item. (default: true)
 * `/archetypes config resilientJointsExtraFallBlocks` The additional blocks that can be fallen before taking fall damage for those with Resilient Joints. (default: 4.0)
+* `/archetypes config resistantReduction` The fraction of damage taken removed by Resistant, from 0 to 1, so 0.25 is -25%. (default: 0.2)
 * `/archetypes config rideableTeamOnly` Whether the Rideable ability only allows teammates to ride the player. (default: true)
 * `/archetypes config scrapeDurabilityCost` The durability lost by the item used to scrape oxidation, the default is a quarter of an iron axe's durability. (default: 62)
 * `/archetypes config scrapeOxidationAmount` The fraction of full oxidation removed by scraping with an iron axe. (default: 0.25)
@@ -688,7 +716,9 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config searchCooldown` The cooldown of Search & Deposit's search, in ticks. (default: 100)
 * `/archetypes config searchRange` The range of Search & Deposit's search, in blocks. (default: 16.0)
 * `/archetypes config searchRangeOxidized` The range of Search & Deposit's search when fully oxidized, in blocks. Scales linearly for lower oxidation. (default: 4.0)
+* `/archetypes config shortHittingReduction` The fraction of entity reach removed by Short Hitting, from 0 to 1, so 0.25 is -25%. (default: 0.25)
 * `/archetypes config shortLeggedStepReduction` The step height reduction applied by Short-Legged. (default: 0.5)
+* `/archetypes config shortPlacingReduction` The fraction of block reach removed by Short Placing, from 0 to 1, so 0.25 is -25%. (default: 0.25)
 * `/archetypes config shyNoticingAngle` The cone angle for Shy where presence is detected, in degrees. (default: 100.0)
 * `/archetypes config shyViewingAngle` The viewing cone angle for Shy where direct looking is detected, in degrees. (default: 12.5)
 * `/archetypes config skiddishAllyTeamedWithRogue` Whether Skiddish counts someone without a team as an ally when you are on a team. (default: false)
@@ -699,10 +729,14 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config skiddishWeakness` The weakness modifier applied by Skiddish. (default: 0.15)
 * `/archetypes config slipperyDamageModifier` The modifier multiplied against damage to those in water with Slippery (default: 0.9)
 * `/archetypes config slowFallerTriggerSpeed` The minimum downwards speed to trigger the Slow Faller ability in blocks per tick. (default: 0.3)
+* `/archetypes config slowHitterReduction` The fraction of attack speed removed by Slow Hitter, from 0 to 1, so 0.25 is -25%. (default: 0.2)
 * `/archetypes config slowHoverFlightCooldown` The cooldown between uses of Slow Hover Flight, in ticks. (default: 100)
 * `/archetypes config slowHoverFlightDuration` The max duration of Slow Hover Flight, in ticks. (default: 12000)
 * `/archetypes config slowHoverFlightRecoveryTime` The recovery time before Slow Hover Flight can be regained, in seconds per second. (default: 0.15)
 * `/archetypes config slowHoverFlightSpeed` The movement speed modifier while in Slow Hover Flight. (default: 0.015)
+* `/archetypes config slowMinerReduction` The fraction of mining speed removed by Slow Miner, from 0 to 1, so 0.25 is -25%. (default: 0.3)
+* `/archetypes config sluggishReduction` The fraction of movement speed removed by Sluggish, from 0 to 1, so 0.25 is -25%. (default: 0.2)
+* `/archetypes config smiteVulnerableModifier` The damage added per level of Smite to attacks against those with Smite Vulnerable. (default: 2.5)
 * `/archetypes config sneakySpeedBoost` The additional speed modifier added when sneaking to those with Sneaky. (default: 0.5)
 * `/archetypes config snowballDamage` The amount of damage done to those with Damaged by Cold by snowballs. (default: 3.0)
 * `/archetypes config snowBlastCooldown` The cooldown of Snow Blast, in ticks. (default: 500)
@@ -739,10 +773,12 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config tongueCooldown` The cooldown of Tongue, in ticks. (default: 100)
 * `/archetypes config tongueDamage` The damage dealt by Tongue. (default: 3.0)
 * `/archetypes config tongueRange` The maximum range of Tongue, in blocks. (default: 10.0)
+* `/archetypes config toughArmoredBonus` The fraction added to armor toughness by Tough Armored, so 0.25 is +25%. (default: 0.5)
 * `/archetypes config tuffFoodDurationModifier` The modifier applied to the consume duration of foods for Tuff Eater. (default: 1.0)
 * `/archetypes config tuffFoodHealthModifier` The modifier applied to the health regained by Tuff Eater. (default: 1.0)
 * `/archetypes config venomousPoisonDuration` The duration of poison applied by Venomous, in ticks. (default: 100)
 * `/archetypes config venomousPoisonStrength` The effect level of poison applied by Venomous. (default: 1)
+* `/archetypes config vulnerableBonus` The fraction added to damage taken by Vulnerable, so 0.25 is +25%. (default: 0.25)
 * `/archetypes config vulnerableInColdVulnerability` The extra damage modifier for those with Vulnerable in Cold in cold biomes. (default: 0.5)
 * `/archetypes config vulnerableInWaterVulnerability` The extra damage modifier for those with Vulnerable in Water in water or rain. (default: 0.5)
 * `/archetypes config vulnerableWhenDryVulnerability` The extra damage modifier for those with Vulnerable when Dry in hot biomes. (default: 0.5)
@@ -753,6 +789,7 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config waxShieldMaxHealth` The maximum amount of absorption HP granted from eating a Honeycomb with Wax Shield. (default: 20.0)
 * `/archetypes config waxShieldOxidationDurationReduction` The multiplier applied to the duration of Wax Shield when fully oxidized. Scales linearly for lower oxidation. (default: 0.5)
 * `/archetypes config waxShieldOxidationHealthReduction` The multiplier applied to the absorption granted by Wax Shield when fully oxidized. Scales linearly for lower oxidation. (default: 0.5)
+* `/archetypes config weakArmoredReduction` The fraction of armor toughness removed by Weak Armored, from 0 to 1, so 0.25 is -25%. (default: 0.5)
 * `/archetypes config weatheredFoodRateDuration` How long each weathered copper food speeds up oxidation, in ticks. Eating more of the same extends it. (default: 800)
 * `/archetypes config weatheredFoodRateMultiplier` How many times faster oxidation runs after eating weathered copper. (default: 3.0)
 * `/archetypes config weavingWebCooldown` The cooldown between uses of Weaving's Webbing, in ticks. (default: 100)

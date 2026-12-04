@@ -319,6 +319,14 @@ public abstract class LivingEntityMixin {
             int impaleLvl = EnchantmentHelper.getItemEnchantmentLevel(MinecraftUtils.getEnchantment(Enchantments.IMPALING), weapon);
             newReturn += (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.IMPALE_VULNERABLE_MODIFIER) * impaleLvl;
          }
+         if(profile.hasAbility(ArchetypeRegistry.SMITE_VULNERABLE) && weapon != null){
+            int smiteLvl = EnchantmentHelper.getItemEnchantmentLevel(MinecraftUtils.getEnchantment(Enchantments.SMITE), weapon);
+            newReturn += (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.SMITE_VULNERABLE_MODIFIER) * smiteLvl;
+         }
+         if(profile.hasAbility(ArchetypeRegistry.BANE_VULNERABLE) && weapon != null){
+            int baneLvl = EnchantmentHelper.getItemEnchantmentLevel(MinecraftUtils.getEnchantment(Enchantments.BANE_OF_ARTHROPODS), weapon);
+            newReturn += (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.BANE_VULNERABLE_MODIFIER) * baneLvl;
+         }
          if(profile.hasAbility(ArchetypeRegistry.DAMAGED_BY_COLD) && source.is(DamageTypeTags.IS_FREEZING)){
             newReturn *= (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.COLD_DAMAGE_MODIFIER);
          }

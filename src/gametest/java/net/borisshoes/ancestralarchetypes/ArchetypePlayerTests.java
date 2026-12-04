@@ -1,11 +1,14 @@
 package net.borisshoes.ancestralarchetypes;
 
 import com.google.gson.JsonObject;
+import net.borisshoes.borislib.conditions.ConditionInstance;
+import net.borisshoes.borislib.conditions.Conditions;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -210,5 +213,29 @@ public class ArchetypePlayerTests {
          cleanUp(server, "pt_setup", "pt_setup_class");
       }
       helper.succeed();
+   }
+
+   @GameTest
+   public void passiveAbilitiesApplyTheirEffects(GameTestHelper helper){
+      MinecraftServer server = helper.getLevel().getServer();
+      ServerPlayer player = player(helper);
+      SubArchetype subArchetype = customArchetype("pt_passive", customClass("pt_passive_class"),
+            ArchetypeRegistry.FAST_HITTER, ArchetypeRegistry.RESISTANT, ArchetypeRegistry.NIGHT_VISION, ArchetypeRegistry.INVISIBILITY);
+      AncestralArchetypes.profile(player).changeArchetype(player, subArchetype, true);
+      helper.runAfterDelay(10, () -> {
+         try{
+            ConditionInstance fervor = Conditions.getConditionInstance(player.getUUID(), Conditions.FERVOR, AncestralArchetypes.archetypesId("fast_hitter"));
+            ConditionInstance fortitude = Conditions.getConditionInstance(player.getUUID(), Conditions.FORTITUDE, AncestralArchetypes.archetypesId("resistant"));
+            helper.assertTrue(fervor != null && Math.abs(fervor.getValue() - 0.25f) < 1e-4, "Fast Hitter gives its bonus as the magnitude");
+            // A 20% reduction is the attenuating magnitude 0.25
+            helper.assertTrue(fortitude != null && Math.abs(fortitude.getValue() - 0.25f) < 1e-4, "Resistant converts its reduction to a magnitude");
+            helper.assertTrue(player.hasEffect(MobEffects.NIGHT_VISION) && player.getEffect(MobEffects.NIGHT_VISION).getDuration() > 200, "Night Vision is applied without flickering");
+            helper.assertTrue(player.hasEffect(MobEffects.INVISIBILITY), "Invisibility is applied");
+         }finally{
+            removePlayer(player);
+            cleanUp(server, "pt_passive", "pt_passive_class");
+         }
+         helper.succeed();
+      });
    }
 }

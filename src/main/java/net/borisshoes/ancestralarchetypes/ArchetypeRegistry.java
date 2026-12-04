@@ -23,6 +23,8 @@ import net.borisshoes.borislib.BorisLib;
 import net.borisshoes.borislib.callbacks.LoginCallback;
 import net.borisshoes.borislib.config.ConfigSetting;
 import net.borisshoes.borislib.config.IConfigSetting;
+import net.borisshoes.borislib.conditions.Condition;
+import net.borisshoes.borislib.conditions.Conditions;
 import net.borisshoes.borislib.config.values.BooleanConfigValue;
 import net.borisshoes.borislib.config.values.DoubleConfigValue;
 import net.borisshoes.borislib.config.values.IntConfigValue;
@@ -31,6 +33,9 @@ import net.borisshoes.borislib.utils.TextUtils;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentPatch;
@@ -59,8 +64,11 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 
 import java.text.DecimalFormat;
+import com.google.common.base.CaseFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.UUID;
 
@@ -71,6 +79,7 @@ import static net.borisshoes.borislib.utils.MinecraftUtils.makeEnchantComponent;
 
 public class ArchetypeRegistry {
    public static final Registry<ArchetypeAbility> ABILITIES = new MappedRegistry<>(ResourceKey.createRegistryKey(archetypesId("ability")), Lifecycle.stable());
+   public static final Map<ArchetypeAbility, ConditionAbility> CONDITION_ABILITIES = new LinkedHashMap<>();
    public static final Registry<Item> ITEMS = new MappedRegistry<>(ResourceKey.createRegistryKey(archetypesId("item")), Lifecycle.stable());
    public static final Registry<IConfigSetting<?>> CONFIG_SETTINGS = new MappedRegistry<>(ResourceKey.createRegistryKey(archetypesId("config_settings")), Lifecycle.stable());
    public static final HashMap<Item, Pair<Float, Integer>> TUFF_FOODS = new HashMap<>();
@@ -450,6 +459,18 @@ public class ArchetypeRegistry {
    
    public static final IConfigSetting<?> IMPALE_VULNERABLE_MODIFIER = registerConfigSetting(new ConfigSetting<>(
          new DoubleConfigValue("impaleVulnerableModifier", 2.5, new DoubleConfigValue.DoubleLimits(0))));
+   
+   public static final IConfigSetting<?> SMITE_VULNERABLE_MODIFIER = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("smiteVulnerableModifier", 2.5, new DoubleConfigValue.DoubleLimits(0))));
+   
+   public static final IConfigSetting<?> BANE_VULNERABLE_MODIFIER = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("baneVulnerableModifier", 2.5, new DoubleConfigValue.DoubleLimits(0))));
+   
+   public static final IConfigSetting<?> BURNS_IN_DAYLIGHT_FIRE_DURATION = registerConfigSetting(new ConfigSetting<>(
+         new DoubleConfigValue("burnsInDaylightFireDuration", 8.0, new DoubleConfigValue.DoubleLimits(0))));
+   
+   public static final IConfigSetting<?> BURNS_IN_DAYLIGHT_DAMAGES_HELMET = registerConfigSetting(new ConfigSetting<>(
+         new BooleanConfigValue("burnsInDaylightDamagesHelmet", true)));
    
    public static final IConfigSetting<?> SLOW_FALLER_TRIGGER_SPEED = registerConfigSetting(new ConfigSetting<>(
          new DoubleConfigValue("slowFallerTriggerSpeed", 0.3, new DoubleConfigValue.DoubleLimits(0))));
@@ -971,8 +992,40 @@ public class ArchetypeRegistry {
    public static final ArchetypeAbility THIRD_RAIL = register(new ArchetypeAbility.ArchetypeAbilityBuilder("third_rail").setReliantConfigs(THIRD_RAIL_SPEED_BOOST, THIRD_RAIL_SPEED_BOOST_OXIDATION).setDisplayStack(new ItemStackTemplate(Items.CUT_COPPER.weathering().unaffected())).build());
    public static final ArchetypeAbility SEARCH_AND_DEPOSIT = register(new ArchetypeAbility.ArchetypeAbilityBuilder("search_and_deposit").setReliantConfigs(SEARCH_RANGE, SEARCH_RANGE_OXIDIZED, DEPOSIT_RANGE, DEPOSIT_RANGE_OXIDIZED, SEARCH_COOLDOWN, DEPOSIT_COOLDOWN, DEPOSIT_MAX_ITEMS, DEPOSIT_INTO_EMPTY_CONTAINERS).setDisplayStack(new ItemStackTemplate(Items.COPPER_CHEST.weathering().unaffected())).setActive().build());
    public static final ArchetypeAbility FISH_LOVER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("fish_lover").setReliantConfigs(FISH_LOVER_REGENERATION, FISH_LOVER_DURATION).setDisplayStack(new ItemStackTemplate(Items.COOKED_SALMON)).build());
+   public static final ArchetypeAbility SMITE_VULNERABLE = register(new ArchetypeAbility.ArchetypeAbilityBuilder("smite_vulnerable").setReliantConfigs(SMITE_VULNERABLE_MODIFIER).setDisplayStack(new ItemStackTemplate(Items.GOLDEN_SWORD)).build());
+   public static final ArchetypeAbility BANE_VULNERABLE = register(new ArchetypeAbility.ArchetypeAbilityBuilder("bane_vulnerable").setReliantConfigs(BANE_VULNERABLE_MODIFIER).setDisplayStack(new ItemStackTemplate(Items.FERMENTED_SPIDER_EYE)).build());
+   public static final ArchetypeAbility NIGHT_VISION = register(new ArchetypeAbility.ArchetypeAbilityBuilder("night_vision").setDisplayStack(new ItemStackTemplate(Items.GOLDEN_CARROT)).build());
+   public static final ArchetypeAbility INVISIBILITY = register(new ArchetypeAbility.ArchetypeAbilityBuilder("invisibility").setDisplayStack(new ItemStackTemplate(Items.GLASS)).build());
+   public static final ArchetypeAbility BURNS_IN_DAYLIGHT = register(new ArchetypeAbility.ArchetypeAbilityBuilder("burns_in_daylight").setReliantConfigs(BURNS_IN_DAYLIGHT_FIRE_DURATION, BURNS_IN_DAYLIGHT_DAMAGES_HELMET).setDisplayStack(new ItemStackTemplate(Items.ZOMBIE_HEAD)).build());
    public static final ArchetypeAbility WINDRIDER = register(new ArchetypeAbility.ArchetypeAbilityBuilder("windrider").setReliantConfigs(WINDRIDER_MODIFIER, WINDRIDER_LEVITY, WINDRIDER_ACTIVATION_TIME).setDisplayStack(new ItemStackTemplate(Items.PHANTOM_MEMBRANE)).build());
-
+   public static final ArchetypeAbility DECAYING = conditionAbility("decaying", Conditions.DECAY, ConditionScale.AMOUNT, 0.1);
+   public static final ArchetypeAbility RESISTANT = conditionAbility("resistant", Conditions.FORTITUDE, ConditionScale.REDUCTION, 0.2);
+   public static final ArchetypeAbility REJUVENATING = conditionAbility("rejuvenating", Conditions.REJUVENATION, ConditionScale.AMOUNT, 0.1);
+   public static final ArchetypeAbility SLUGGISH = conditionAbility("sluggish", Conditions.TORPOR, ConditionScale.REDUCTION, 0.2);
+   public static final ArchetypeAbility VULNERABLE = conditionAbility("vulnerable", Conditions.VULNERABILITY, ConditionScale.BONUS, 0.25);
+   public static final ArchetypeAbility FAST_MINER = conditionAbility("fast_miner", Conditions.ALACRITY, ConditionScale.BONUS, 0.5);
+   public static final ArchetypeAbility SLOW_MINER = conditionAbility("slow_miner", Conditions.LETHARGY, ConditionScale.REDUCTION, 0.3);
+   public static final ArchetypeAbility FAST_HITTER = conditionAbility("fast_hitter", Conditions.FERVOR, ConditionScale.BONUS, 0.25);
+   public static final ArchetypeAbility SLOW_HITTER = conditionAbility("slow_hitter", Conditions.LASSITUDE, ConditionScale.REDUCTION, 0.2);
+   public static final ArchetypeAbility LIGHT_FALLER = conditionAbility("light_faller", Conditions.LEVITY, ConditionScale.AMOUNT, 0.25);
+   public static final ArchetypeAbility HEAVY_FALLER = conditionAbility("heavy_faller", Conditions.GRAVITAS, ConditionScale.BONUS, 0.5);
+   public static final ArchetypeAbility FAR_PLACING = conditionAbility("far_placing", Conditions.SPAN, ConditionScale.BONUS, 0.25);
+   public static final ArchetypeAbility SHORT_PLACING = conditionAbility("short_placing", Conditions.BOUND, ConditionScale.REDUCTION, 0.25);
+   public static final ArchetypeAbility FAR_HITTING = conditionAbility("far_hitting", Conditions.LUNGE, ConditionScale.BONUS, 0.25);
+   public static final ArchetypeAbility SHORT_HITTING = conditionAbility("short_hitting", Conditions.RESTRAINT, ConditionScale.REDUCTION, 0.25);
+   public static final ArchetypeAbility NATURALLY_ARMORED = conditionAbility("naturally_armored", Conditions.BULWARK, ConditionScale.BONUS, 0.25);
+   public static final ArchetypeAbility NATURALLY_UNARMORED = conditionAbility("naturally_unarmored", Conditions.SUNDER, ConditionScale.REDUCTION, 0.25);
+   public static final ArchetypeAbility TOUGH_ARMORED = conditionAbility("tough_armored", Conditions.TEMPER, ConditionScale.BONUS, 0.5);
+   public static final ArchetypeAbility WEAK_ARMORED = conditionAbility("weak_armored", Conditions.FRACTURE, ConditionScale.REDUCTION, 0.5);
+   public static final ArchetypeAbility KNOCKBACK_RESISTANT = conditionAbility("knockback_resistant", Conditions.POISE, ConditionScale.REDUCTION, 0.5);
+   public static final ArchetypeAbility KNOCKBACK_VULNERABLE = conditionAbility("knockback_vulnerable", Conditions.FALTER, ConditionScale.BONUS, 0.5);
+   public static final ArchetypeAbility BLAST_DAMPENED = conditionAbility("blast_dampened", Conditions.DAMPING, ConditionScale.REDUCTION, 0.5);
+   public static final ArchetypeAbility BLAST_RUPTURED = conditionAbility("blast_ruptured", Conditions.RUPTURE, ConditionScale.BONUS, 0.5);
+   public static final ArchetypeAbility EFFICIENT_HEALER = conditionAbility("efficient_healer", Conditions.VITALITY, ConditionScale.BONUS, 0.25);
+   public static final ArchetypeAbility BLIGHTED = conditionAbility("blighted", Conditions.BLIGHT, ConditionScale.REDUCTION, 0.3);
+   public static final ArchetypeAbility OBSCURED = conditionAbility("obscured", Conditions.OBSCURITY, ConditionScale.REDUCTION, 0.5);
+   public static final ArchetypeAbility EXPOSED = conditionAbility("exposed", Conditions.EXPOSURE, ConditionScale.BONUS, 0.5);
+   
    public static final Archetype AQUARIAN = register(new Archetype("aquarian", new ItemStackTemplate(Items.TROPICAL_FISH), 0x0f89f0));
    public static final Archetype CANID = register(new Archetype("canid", new ItemStackTemplate(Items.BONE), 0xc27224));
    public static final Archetype CENTAUR = register(new Archetype("centaur", new ItemStackTemplate(Items.SADDLE), 0xbd8918));
@@ -1000,10 +1053,10 @@ public class ArchetypeRegistry {
    public static final SubArchetype TUFF_GOLEM = register(new SubArchetype("tuff_golem", null, new ItemStackTemplate(Items.CHISELED_TUFF_BRICKS), 0x648076, GOLEM, TUFF_EATER, HASTY, NO_REGEN, HEALTH_BASED_SPRINT, PROJECTILE_RESISTANT));
    public static final SubArchetype IRON_GOLEM = register(new SubArchetype("iron_golem", EntityTypes.IRON_GOLEM, new ItemStackTemplate(Items.IRON_GOLEM_SPAWN_EGG), 0xbebebe, GOLEM, IRON_EATER, GIANT_SIZED, REDUCED_KNOCKBACK, LONG_ARMS, HARD_HITTER, NO_REGEN, HEALTH_BASED_SPRINT, PROJECTILE_RESISTANT));
    public static final SubArchetype BLAZE = register(new SubArchetype("blaze", EntityTypes.BLAZE, new ItemStackTemplate(Items.BLAZE_SPAWN_EGG), 0xe88a0f, INFERNAL, FIREBALL_VOLLEY, SLOW_FALLER, BLAZING_STRIKE, FIRE_IMMUNE, DAMAGED_BY_COLD));
-   public static final SubArchetype WITHER_SKELETON = register(new SubArchetype("wither_skeleton", EntityTypes.WITHER_SKELETON, new ItemStackTemplate(Items.WITHER_SKELETON_SPAWN_EGG), 0x423c3c, INFERNAL, WITHERING, TALL_SIZED, FIRE_IMMUNE, DAMAGED_BY_COLD));
+   public static final SubArchetype WITHER_SKELETON = register(new SubArchetype("wither_skeleton", EntityTypes.WITHER_SKELETON, new ItemStackTemplate(Items.WITHER_SKELETON_SPAWN_EGG), 0x423c3c, INFERNAL, WITHERING, TALL_SIZED, FIRE_IMMUNE, DAMAGED_BY_COLD, SMITE_VULNERABLE));
    public static final SubArchetype STRIDER = register(new SubArchetype("strider", EntityTypes.STRIDER, new ItemStackTemplate(Items.STRIDER_SPAWN_EGG), 0x943019, INFERNAL, RIDEABLE, LAVA_WALKER, FUNGUS_SPEED_BOOST, FIRE_IMMUNE, DAMAGED_BY_COLD));
    public static final SubArchetype WITCH = register(new SubArchetype("witch", EntityTypes.WITCH, new ItemStackTemplate(Items.WITCH_SPAWN_EGG), 0x7a0fe8, SWAMPER, POTION_BREWER, MOONLIT_WITCH, ANTIVENOM));
-   public static final SubArchetype CAVE_SPIDER = register(new SubArchetype("cave_spider", EntityTypes.CAVE_SPIDER, new ItemStackTemplate(Items.CAVE_SPIDER_SPAWN_EGG), 0x1a7264, SWAMPER, HALF_SIZED, SOFT_HITTER, CLIMBING, VENOMOUS, LIGHTWEIGHT, MOONLIT_CAVE_SPIDER, WEAVING, RESILIENT_JOINTS, ANTIVENOM));
+   public static final SubArchetype CAVE_SPIDER = register(new SubArchetype("cave_spider", EntityTypes.CAVE_SPIDER, new ItemStackTemplate(Items.CAVE_SPIDER_SPAWN_EGG), 0x1a7264, SWAMPER, HALF_SIZED, SOFT_HITTER, CLIMBING, VENOMOUS, LIGHTWEIGHT, MOONLIT_CAVE_SPIDER, WEAVING, RESILIENT_JOINTS, ANTIVENOM, BANE_VULNERABLE));
    public static final SubArchetype FROG = register(new SubArchetype("frog", EntityTypes.FROG, new ItemStackTemplate(Items.FROG_SPAWN_EGG), 0x467243, SWAMPER, HALF_SIZED, SOFT_HITTER, MOONLIT_FROG, RESILIENT_JOINTS, ANTIVENOM, LEAP, BIOME_ADAPTIVE, TONGUE));
    public static final SubArchetype BREEZE = register(new SubArchetype("breeze", EntityTypes.BREEZE, new ItemStackTemplate(Items.BREEZE_SPAWN_EGG), 0x6ac1e6, WINDSWEPT, PROJECTILE_RESISTANT, SOFT_HITTER, LEAP, WIND_CHARGE_VOLLEY, SLOW_FALLER, WINDRIDER));
    public static final SubArchetype PARROT = register(new SubArchetype("parrot", EntityTypes.PARROT, new ItemStackTemplate(Items.PARROT_SPAWN_EGG), 0xb7d3df, WINDSWEPT, WING_GLIDER, LIGHTWEIGHT, CHOCOLATE_ALLERGY, SLOW_FALLER, WINDRIDER));
@@ -1301,6 +1354,35 @@ public class ArchetypeRegistry {
    
    private static ArchetypeAbility register(ArchetypeAbility ability){
       Registry.register(ABILITIES, archetypesId(ability.id()), ability);
+      return ability;
+   }
+   
+   // BONUS amplifies by 1 + value, REDUCTION removes that fraction (1 = all of it), AMOUNT is the condition's own unit
+   public enum ConditionScale { BONUS, REDUCTION, AMOUNT }
+   
+   public record ConditionAbility(Holder<Condition> condition, ConditionScale scale, IConfigSetting<?> config) {}
+   
+   // Same data GraphicalItem.with writes, which can't be used here because item stacks can't be made before components are bound
+   private static ItemStackTemplate conditionIcon(Holder<Condition> condition){
+      CompoundTag graphic = new CompoundTag();
+      graphic.putString(GraphicalItem.GRAPHICS_TAG, condition.value().getIcon().id().toString());
+      CompoundTag data = new CompoundTag();
+      data.put(BorisLib.MOD_ID, graphic);
+      return new ItemStackTemplate(BorisLib.GRAPHICAL_ITEM, DataComponentPatch.builder().set(DataComponents.CUSTOM_DATA, CustomData.of(data)).build());
+   }
+   
+   private static ArchetypeAbility conditionAbility(String id, Holder<Condition> condition, ConditionScale scale, double defaultValue){
+      String suffix = switch(scale){
+         case BONUS -> "Bonus";
+         case REDUCTION -> "Reduction";
+         case AMOUNT -> "Amount";
+      };
+      IConfigSetting<?> config = registerConfigSetting(new ConfigSetting<>(new DoubleConfigValue(
+            CaseFormat.LOWER_UNDERSCORE.to(CaseFormat.LOWER_CAMEL, id) + suffix, defaultValue,
+            scale == ConditionScale.REDUCTION ? new DoubleConfigValue.DoubleLimits(0, 1) : new DoubleConfigValue.DoubleLimits(0))));
+      ArchetypeAbility ability = register(new ArchetypeAbility.ArchetypeAbilityBuilder(id).setReliantConfigs(config)
+            .setDisplayStack(conditionIcon(condition)).build());
+      CONDITION_ABILITIES.put(ability, new ConditionAbility(condition, scale, config));
       return ability;
    }
    
