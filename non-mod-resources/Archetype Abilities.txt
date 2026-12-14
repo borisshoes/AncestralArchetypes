@@ -92,6 +92,7 @@ Cat
  + Faster while sneaking
  + Permanent speed increase
  + Scares creepers and phantoms
+ + Eating fish grants brief regeneration
  - Can only eat meat
 
 Ocelot
@@ -99,6 +100,7 @@ Ocelot
  + Attacking a player from behind deals bonus damage
  + Permanent speed increase
  + Reduced fall damage taken
+ + Eating fish grants brief regeneration
  - Can only eat meat
 
 
@@ -137,11 +139,16 @@ Golems
 
 Copper Golem
  + Can apply Honeycomb for absorption
+ + Can deposit items into nearby chests, barrels, shulker boxes, and Arcana Novum Ender Crates, and search them for the item in your off-hand. Hotbar items are never deposited
+ + Faster while standing on copper
+ + Immune to lightning, which is drawn to them and grants a combat buff
  + Resistant to projectiles
  + Can fall safely from higher
  + Can walk over crops, magma blocks and sculk safely
+ * Slowly oxidizes, regaining max health but shrinking deposit and search range and copper speed and weakening Wax Shield
  * 1 block tall
  * Eats Copper items to heal directly
+ * Honeycomb pauses oxidation, an iron axe scrapes it off and oxidized copper speeds it up
  * Sprint is based on health percentage
  * Takes increased knockback
  - Halved max health
@@ -149,7 +156,7 @@ Copper Golem
  - No natural regeneration
 
 Tuff Golem
- + Permanent haste and attack speed
+ + Faster attack and mining speed
  + Resistant to projectiles
  * Eats Tuff items to heal directly
  * Sprint is based on health percentage
@@ -182,6 +189,7 @@ Wither Skeleton
  + Immune to fire
  * 2.5 blocks tall
  - Damaged by snowballs and cold biomes without Water Breathing
+ - Takes bonus damage from Smite
 
 Strider
  + Can be ridden by other players
@@ -232,6 +240,7 @@ Cave Spider
  * Takes increased knockback
  - Halved max health
  - Deals reduced melee damage
+ - Takes bonus damage from Bane of Arthropods
 
 Frog
  + Sticky tongue attack applies a biome-specific debuff
@@ -253,12 +262,14 @@ Breeze
  + Resistant to projectiles
  + Sneaking charges a big leap
  + Gains slow falling when falling quickly
+ + Much faster while in the air
  - Deals reduced melee damage
 
 Parrot
  + Wings allow brief gliding and grant a speed boost
  + Can walk over crops, magma blocks and sculk safely
  + Gains slow falling when falling quickly
+ + Much faster while in the air
  * Takes increased knockback
  - Allergic to chocolate
 
@@ -266,5 +277,6 @@ Ghastling
  + Can hover slowly for a prolonged period
  + Can launch a freezing blast
  + Gains slow falling when falling quickly
+ + Much faster while in the air
  + Can be ridden by other players
  - Takes damage in dry biomes without Fire Resistance or a Turtle Shell

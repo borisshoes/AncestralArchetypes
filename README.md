@@ -12,6 +12,7 @@
 [![Latest Release](https://img.shields.io/github/v/release/borisshoes/AncestralArchetypes?style=for-the-badge&label=Release&color=00B7EB)](https://github.com/borisshoes/AncestralArchetypes/releases/latest)
 
 [![Discord](https://img.shields.io/discord/1403978074550439966?style=for-the-badge&logo=discord&logoColor=white&label=Discord&color=5865F2)](https://discord.gg/dTKPeNEg6r)
+[![Donate](https://img.shields.io/badge/Support-Donate-EA4AAA?style=for-the-badge)](https://borisshoes.net/donate)
 [![Requires Fabric API](https://img.shields.io/badge/Requires-Fabric_API-DBD0B4?style=for-the-badge)](https://modrinth.com/mod/fabric-api)
 [![Server-side](https://img.shields.io/badge/Environment-Server--side-C65135?style=for-the-badge)](#installation)
 
@@ -25,12 +26,14 @@ Ancestral Archetypes is an Origins-style Fabric mod that only needs to be instal
 - [Archetypes](#archetypes)
 - [Videos](#videos)
 - [Installation](#installation)
+- [Need a Server?](#need-a-server)
 - [Customizing Archetypes](#customizing-archetypes)
 - [Commands](#commands)
 - [Admin Configuration Commands](#admin-configuration-commands)
 - [Permission Nodes](#permission-nodes)
 - [Building from Source](#building-from-source)
 - [Support and Contributing](#support-and-contributing)
+- [Support My Work](#support-my-work)
 - [Try My Other Mods!](#try-my-other-mods)
 - [License](#license)
 
@@ -38,7 +41,7 @@ The Admin Configuration Commands section is long. Use the outline button at the 
 
 ## Features
 - **30 playable mobs in 11 Archetypes**, from Axolotl and Fox to Warden and Ender Dragon, each with its own strengths and drawbacks.
-- **Around 100 abilities.** Fire volleys of fireballs, teleport like an Enderman, glide on wings, ride a soulbound Spirit Mount, burrow through the ground or brew free potions.
+- **Over 130 abilities.** Fire volleys of fireballs, teleport like an Enderman, glide on wings, ride a soulbound Spirit Mount, burrow through the ground or brew free potions.
 - **Meaningful weaknesses.** Aquarians dry out on land, Infernals freeze in the cold, Golems cannot regenerate naturally. Every pick is a trade-off.
 - **Balanced for multiplayer.** Designed around a competitive environment, with team-aware abilities and a spyglass mechanic for scouting what other players are.
 - **In-game GUIs.** Players browse and pick Archetypes from a menu, and can read every ability with its exact numbers.
@@ -214,7 +217,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Fatal damage reduces size and max health instead of killing, twice per life
 - ➕ Can eat slime balls to regrow
 - ➕ Increased jump strength
-- ➕ Bounces on terrain, unless sneaking
+- ➕ Bounces on terrain
 - ➖ Drastically increased hunger rate
 
 **Magma Cube**
@@ -223,7 +226,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Fatal damage reduces size and max health instead of killing, twice per life
 - ➕ Can eat magma cream to regrow
 - ➕ Increased jump strength
-- ➕ Bounces on terrain, unless sneaking
+- ➕ Bounces on terrain
 - ➖ Damaged by snowballs and cold biomes without Water Breathing
 - ➖ Drastically increased hunger rate
 
@@ -232,7 +235,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Fatal damage reduces size and max health instead of killing, once per life
 - ➕ Can eat sulfur spikes to regrow
 - ➕ Increased jump strength
-- ➕ Bounces on terrain, unless sneaking
+- ➕ Bounces on terrain
 - ➖ Reduced melee damage
 - ➖ Drastically increased hunger rate
 - ➖ Cannot absorb blocks when small
@@ -259,7 +262,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - 🔹 Honeycomb pauses oxidation, an iron axe scrapes it off and oxidized copper speeds it up
 - 🔹 Sprint is based on health percentage
 - 🔹 Takes increased knockback
-- ➖ Halved max health while freshly polished
+- ➖ Halved max health
 - ➖ Reduced melee damage
 - ➖ No natural regeneration
 
@@ -301,11 +304,12 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Immune to fire
 - 🔹 2.5 blocks tall
 - ➖ Damaged by snowballs and cold biomes without Water Breathing
+- ➖ Takes bonus damage from Smite
 
 **Strider**
 - ➕ Can be ridden by other players
 - ➕ Can eat Warped Fungus for a speed boost
-- ➕ Can walk across lava quickly, sneak to sink in
+- ➕ Can stride through lava
 - ➕ Immune to fire
 - 🔹 2.5 blocks tall
 - ➖ Damaged by snowballs and cold biomes without Water Breathing
@@ -359,6 +363,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - 🔹 Takes increased knockback
 - ➖ Halved max health
 - ➖ Deals reduced melee damage
+- ➖ Takes bonus damage from Bane of Arthropods
 
 **Frog**
 - ➕ Sticky tongue attack applies a biome-specific debuff
@@ -393,7 +398,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Gains slow falling when falling quickly
 - ➕ Much faster while in the air
 - 🔹 Takes increased knockback
-- ➖ Poisoned by cookies
+- ➖ Allergic to chocolate
 
 **Ghastling**
 - ➕ Can hover slowly for a prolonged period
@@ -427,6 +432,13 @@ The server has the ability to automatically generate and serve the mod's resourc
 4. (Optional) You can also set the value to make the resource pack required by players, or set the `"message"` line to inform players why the resource pack is important to download when they are prompted to have it be auto downloaded.
 
 If everything is done correctly, then players will automatically load into the server with the resource pack installed. Without the resource pack the mod still works, but Ability Items show as vanilla items instead of their own textures.
+
+## Need a Server?
+[![RealisticNode Server Hosting](https://raw.githubusercontent.com/borisshoes/ArcanaNovum/main/non-mod-resources/realistic_node.png)](https://realisticnode.com/boris)
+
+I've partnered with **[RealisticNode](https://realisticnode.com/boris)** for Minecraft server hosting. As someone with 15 years of Server Hosting experience, I can say they do everything right: You know exactly what hardware you are paying for, their dashboard is modern and their prices are fair. I put their Ryzen 9 9950X plan through hell with a group of friends and it held up. Use code **`BORIS`** at checkout for **10% off**.
+
+*Disclaimer: I do earn a commission anytime someone uses my link and code, so if you are looking to host a server for you and your friends and you want to support my work, this is one way to do so.*
 
 ## Customizing Archetypes
 Every Archetype's ability list can be edited in game, without a restart:
@@ -477,8 +489,6 @@ There are a few variants of abilities that are not used by any Archetype by defa
 * `Vulnerable in Water` You take 50% extra damage when in water and rain.
 * `Vulnerable when Dry` You take 50% extra damage when in hot biomes without a Turtle Shell or Fire Resistance.
 * `Vulnerable when Cold` You take 50% extra damage when in cold biomes without Water Breathing.
-* `Smite Vulnerable` You take 2.5 extra damage per level of Smite.
-* `Bane of Arthropods Vulnerable` You take 2.5 extra damage per level of Bane of Arthropods.
 * `Night Vision` You can see in the dark.
 * `Invisibility` You are invisible, though your armor and held items are not.
 * `Burns in Daylight` You catch fire in direct sunlight like a zombie, unless you wear a helmet, which slowly wears down instead.
@@ -868,6 +878,9 @@ The mod jar is written to `build/libs/`.
 - Questions and discussion: [Discord](https://discord.gg/dTKPeNEg6r)
 - Bug reports and suggestions: [GitHub Issues](https://github.com/borisshoes/AncestralArchetypes/issues)
 - Translations are welcome. The language files are in `src/main/resources/data/ancestralarchetypes/lang` and `src/main/resources/assets/ancestralarchetypes/lang`, and both need the same entries.
+
+## Support My Work
+Ancestral Archetypes and all of my other mods are free and will stay that way. I make them in my spare time, so if they have been useful to you or your server and you would like to help keep development going, you can chip in at [borisshoes.net/donate](https://borisshoes.net/donate). Supporters get access to special skins in [Arcana Novum](https://modrinth.com/mod/arcana-novum), along with a special role and channel on the [Discord](https://discord.gg/dTKPeNEg6r). Every bit is always appreciated.
 
 ## Try My Other Mods!
 All server-side Fabric mods — no client installation required.
