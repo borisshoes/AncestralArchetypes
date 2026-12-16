@@ -1,7 +1,9 @@
 package net.borisshoes.ancestralarchetypes;
 
+import com.mojang.brigadier.context.ContextChain;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -72,7 +74,9 @@ final class TestUtil {
       MinecraftServer server = helper.getLevel().getServer();
       CommandSourceStack source = server.createCommandSourceStack().withSuppressedOutput();
       try{
-         return server.getCommands().getDispatcher().execute(command, source);
+         // 26.4 no longer exposes the dispatcher, this parses like Commands#performPrefixedCommand but runs the command directly for its result
+         ContextChain<CommandSourceStack> chain = server.getCommands().parseBox().parse(command, ParseContext.of(source)).unpack();
+         return chain.executeAll(source, (context, success, result) -> {});
       }catch(CommandSyntaxException e){
          throw new GameTestAssertException(Component.literal("Command '" + command + "' failed to parse: " + e.getMessage()), 0);
       }

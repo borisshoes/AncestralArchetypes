@@ -1,20 +1,28 @@
 package net.borisshoes.ancestralarchetypes;
 
+import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import eu.pb4.sgui.api.elements.GuiElement;
 import eu.pb4.sgui.api.gui.SimpleGui;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.borisshoes.ancestralarchetypes.gui.ArchetypeEditorGui;
 import net.borisshoes.ancestralarchetypes.gui.ArchetypeSelectionGui;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +31,23 @@ import static net.borisshoes.ancestralarchetypes.TestUtil.*;
 
 public class ArchetypeGuiTests {
 
+   // 26.4 clients wrap long tooltip lines, but the abilities' lore has its own line breaks, so every Archetypes item a
+   // vanilla client is sent turns the wrapping off
+   @GameTest
+   public void itemLoreKeepsItsLineBreaksOnClients(GameTestHelper helper){
+      RegistryAccess registries = helper.getLevel().registryAccess();
+      List<String> problems = new ArrayList<>();
+      PacketContext.runWithContext(new Connection(PacketFlow.SERVERBOUND), () -> {
+         for(Item item : ArchetypeRegistry.ITEMS){
+            ItemStack client = PolymerItemUtils.getPolymerItemStack(item.getDefaultInstance(), PacketContext.get(), registries);
+            if(client.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT).splitLines()) problems.add(ArchetypeRegistry.ITEMS.getKey(item).toString());
+         }
+      });
+      helper.assertFalse(ArchetypeRegistry.ITEMS.size() == 0, "No Archetypes items to check");
+      helper.assertTrue(problems.isEmpty(), "Lore would be wrapped on clients for: " + String.join(", ", problems));
+      helper.succeed();
+   }
+   
    // The detail screen had room for 28 abilities and dropped the rest
    @GameTest
    public void abilityListIsPaged(GameTestHelper helper){
@@ -77,7 +102,7 @@ public class ArchetypeGuiTests {
 
          ArchetypeSelectionGui selection = new ArchetypeSelectionGui(player, false);
          selection.buildPage();
-         boolean admin = Permissions.check(player, AncestralArchetypes.MOD_ID + ".enablearchetype", PermissionLevel.GAMEMASTERS);
+         boolean admin = player.checkPermission(Identifier.fromNamespaceAndPath(AncestralArchetypes.MOD_ID, "enablearchetype"), PermissionLevel.GAMEMASTERS);
          assertEquals(helper, selection.getItemList().contains(classless), admin, "only admins see a classless archetype");
          helper.assertTrue(selection.getItemList().contains(normal), "a normal archetype is listed");
 

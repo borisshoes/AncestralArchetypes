@@ -18,7 +18,7 @@ public class ArcanaCompat {
    // Matches EnderCrateGui, only locked channels may hold Arcana items
    public static Slot enderCrateSlot(BlockEntity blockEntity, int index){
       EnderCrateBlockEntity crate = (EnderCrateBlockEntity) blockEntity;
-      return crate.getChannel().isLocked() ? new Slot(crate, index, 0, 0) : new NoArcanaSlot(crate, index, 0, 0);
+      return crate.getChannel().isLocked() ? new Slot(crate, index, 0, 0, Slot.Section.CONTAINER) : new NoArcanaSlot(crate, index, 0, 0);
    }
 
    public static boolean prepareEnderCrate(BlockEntity blockEntity){

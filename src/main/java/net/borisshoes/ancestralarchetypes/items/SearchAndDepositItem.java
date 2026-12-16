@@ -304,7 +304,7 @@ public class SearchAndDepositItem extends AbilityItem {
          }else if(AncestralArchetypes.hasArcana && ArcanaCompat.isEnderCrate(blockEntity)){
             slots.add(ArcanaCompat.enderCrateSlot(blockEntity, i));
          }else{
-            slots.add(new Slot(container, i, 0, 0));
+            slots.add(new Slot(container, i, 0, 0, Slot.Section.CONTAINER));
          }
       }
       return slots;

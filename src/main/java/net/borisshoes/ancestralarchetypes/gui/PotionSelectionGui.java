@@ -11,6 +11,7 @@ import net.borisshoes.borislib.gui.GuiHelper;
 import net.borisshoes.borislib.utils.SoundUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
@@ -105,7 +106,7 @@ public class PotionSelectionGui extends SimpleGui {
       this.map.clear();
       GuiHelper.outlineGUI(this, 0x6316c4, Component.empty());
       
-      GuiElementBuilder potionTypeItem = GuiElementBuilder.from(PotionContents.createItemStack(splash ? Items.SPLASH_POTION : Items.POTION, Potions.HEALING)).hideDefaultTooltip();
+      GuiElementBuilder potionTypeItem = GuiElementBuilder.from(PotionContents.createItemStack(splash ? Items.SPLASH_POTION : Items.POTION, Potions.HEALING)).hideDefaultTooltip().splitLines(false);
       potionTypeItem.setName(Component.translatable(splash ? "item.minecraft.splash_potion" : "item.minecraft.potion").withStyle(splash ? ChatFormatting.AQUA : ChatFormatting.GREEN));
       potionTypeItem.addLoreLineRaw(Component.translatable("text.ancestralarchetypes.potion_brewer_gui_toggle"));
       setSlot(8, potionTypeItem);
@@ -124,13 +125,14 @@ public class PotionSelectionGui extends SimpleGui {
          GuiElementBuilder potionItem;
          if(potion != null){
             potionItem = GuiElementBuilder.from(PotionContents.createItemStack(entry.lingering() ? Items.LINGERING_POTION : (splash ? Items.SPLASH_POTION : Items.POTION), potion));
+            potionItem.setComponent(DataComponents.TOOLTIP_DISPLAY, GraphicalItem.NO_SPLIT_TOOLTIP);
             potionItem.addLoreLineRaw(Component.literal(""));
             potionItem.addLoreLineRaw(Component.translatable("text.ancestralarchetypes.potion_brewer_gui_select").withStyle(ChatFormatting.LIGHT_PURPLE));
             if(entry.getUpgradePhase(moonLevel) != 5){
                potionItem.addLoreLineRaw(Component.translatable("text.ancestralarchetypes.potion_brewer_gui_upgrades").append(getTranslationForMoonPhase(entry.getUpgradePhase(moonLevel)).withStyle(ChatFormatting.WHITE)));
             }
          }else{
-            potionItem = GuiElementBuilder.from(GraphicalItem.with(entry.lingering() ? ArchetypeRegistry.LOCKED_LINGERING_POTION : (splash ? ArchetypeRegistry.LOCKED_SPLASH_POTION : ArchetypeRegistry.LOCKED_POTION))).hideDefaultTooltip();
+            potionItem = GuiElementBuilder.from(GraphicalItem.with(entry.lingering() ? ArchetypeRegistry.LOCKED_LINGERING_POTION : (splash ? ArchetypeRegistry.LOCKED_SPLASH_POTION : ArchetypeRegistry.LOCKED_POTION))).hideDefaultTooltip().splitLines(false);
             potionItem.setName(PotionContents.createItemStack(entry.lingering() ? Items.LINGERING_POTION : (splash ? Items.SPLASH_POTION : Items.POTION), entry.getPotion(entry.getMinPhase())).getHoverName());
             potionItem.addLoreLineRaw(Component.translatable("text.ancestralarchetypes.potion_brewer_gui_locked").append(getTranslationForMoonPhase(entry.getMinPhase()).withStyle(ChatFormatting.WHITE)));
          }

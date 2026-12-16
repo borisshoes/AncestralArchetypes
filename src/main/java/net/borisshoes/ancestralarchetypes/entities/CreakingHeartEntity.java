@@ -214,7 +214,7 @@ public class CreakingHeartEntity extends LivingEntity implements PolymerEntity, 
                   Conditions.addCondition(player.level().getServer(), player, new ConditionInstance(
                         Conditions.FORTITUDE,
                         archetypesId("creaking_fortitude"),
-                        10, ConditionMath.reductionToMagnitude(Mth.clamp(resist, 0, 1)),
+                        10, ConditionMath.reductionToMagnitude(Math.clamp(resist, 0, 1)),
                         true, ArchetypeUtils.particles(false), true,
                         AttributeModifier.Operation.ADD_VALUE, null, ArchetypeUtils.conditionName("creaking_bond", player)));
                   Conditions.addCondition(player.level().getServer(), player, new ConditionInstance(

@@ -38,10 +38,10 @@ public class BlockUseCallback {
 
       List<SoundEvent> meows = new ArrayList<>();
       CatSoundVariant.CatSoundSet cat = SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds();
-      meows.add(cat.ambientSound().value());
-      meows.add(cat.strayAmbientSound().value());
-      meows.add(cat.purreowSound().value());
-      meows.add(SoundEvents.CAT_AMBIENT_BABY.value());
+      meows.add(cat.ambientSound().orElseThrow().value());
+      meows.add(cat.strayAmbientSound().orElseThrow().value());
+      meows.add(cat.purreowSound().orElseThrow().value());
+      meows.add(SoundEvents.BABY_CAT_SOUND_SET.ambientSound().orElseThrow().value());
       if(profile.getSubArchetype() == ArchetypeRegistry.OCELOT){
          meows.add(SoundEvents.OCELOT_AMBIENT);
          meows.add(SoundEvents.OCELOT_AMBIENT);

@@ -34,7 +34,7 @@
     "ServerLevelMixin",
     "ServerPlayerGameModeMixin",
     "ServerPlayerMixin",
-    "SnowballMixin",
+    "ThrowableBallProjectileMixin",
     "ThrowableItemProjectileAccessor"
   ],
   "client": [

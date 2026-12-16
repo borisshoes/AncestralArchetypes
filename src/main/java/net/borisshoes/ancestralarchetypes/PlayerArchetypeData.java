@@ -693,16 +693,16 @@ public class PlayerArchetypeData implements StorableData {
    }
 
    public void setOxidationTicks(int ticks){
-      this.oxidationTicks = Mth.clamp(ticks, 0, getOxidationPeriod());
+      this.oxidationTicks = Math.clamp(ticks, 0, getOxidationPeriod());
    }
 
    // Oxidation as a decimal from 0 (fresh) to 1 (fully oxidized), for lerping
    public double getOxidation(){
-      return Mth.clamp((double) this.oxidationTicks / getOxidationPeriod(), 0.0, 1.0);
+      return Math.clamp((double) this.oxidationTicks / getOxidationPeriod(), 0.0, 1.0);
    }
 
    public void setOxidation(double percent){
-      setOxidationTicks((int) Math.round(Mth.clamp(percent, 0.0, 1.0) * getOxidationPeriod()));
+      setOxidationTicks((int) Math.round(Math.clamp(percent, 0.0, 1.0) * getOxidationPeriod()));
    }
 
    public int getOxidationPauseTicks(){
@@ -862,7 +862,7 @@ public class PlayerArchetypeData implements StorableData {
 
    // The time remaining as pipes on the right, '.' and '|' are the same width so the title doesn't shift
    private static String miniBar(int remaining, int duration){
-      int filled = Mth.clamp(Mth.ceil((double) remaining * MINI_BAR_LENGTH / Math.max(1, Math.max(remaining, duration))), 0, MINI_BAR_LENGTH);
+      int filled = Math.clamp(Mth.ceil((double) remaining * MINI_BAR_LENGTH / Math.max(1, Math.max(remaining, duration))), 0, MINI_BAR_LENGTH);
       return "[" + ".".repeat(MINI_BAR_LENGTH - filled) + "|".repeat(filled) + "]";
    }
    

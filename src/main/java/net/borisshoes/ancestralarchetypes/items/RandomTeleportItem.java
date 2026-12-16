@@ -15,7 +15,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -68,7 +67,7 @@ public class RandomTeleportItem extends AbilityItem {
       
       for(int i = 0; i < 16; i++){
          double d = user.getX() + (user.getRandom().nextDouble() - 0.5) * diameter;
-         double e = Mth.clamp(
+         double e = Math.clamp(
                user.getY() + (user.getRandom().nextDouble() - 0.5) * diameter,
                world.getMinY(),
                world.getMinY() + world.getLogicalHeight() - 1

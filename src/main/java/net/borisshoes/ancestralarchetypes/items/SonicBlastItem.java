@@ -15,7 +15,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -64,7 +63,7 @@ public class SonicBlastItem extends AbilityItem {
       if(!(user instanceof ServerPlayer player)) return;
       int useTime = this.getUseDuration(stack, user) - remainingUseTicks;
       int maxWindup = ArchetypeConfig.getInt(player, ArchetypeRegistry.SONIC_BLAST_CHARGE_DURATION);
-      float windup = Mth.clamp((float) useTime / maxWindup, 0, 1);
+      float windup = Math.clamp((float) useTime / maxWindup, 0, 1);
       
       if(windup > 0.25){
          PlayerArchetypeData profile = AncestralArchetypes.profile(player);
@@ -106,11 +105,11 @@ public class SonicBlastItem extends AbilityItem {
       int maxWindup = ArchetypeConfig.getInt(player, ArchetypeRegistry.SONIC_BLAST_CHARGE_DURATION);
       int cooldown = ArchetypeConfig.getInt(player, ArchetypeRegistry.SONIC_BLAST_COOLDOWN);
       
-      float windup = Mth.clamp((float) useTime / maxWindup, 0, 1);
+      float windup = Math.clamp((float) useTime / maxWindup, 0, 1);
       if(windup < 0.25) return false;
       float damage = windup * maxDamage;
-      float range = Mth.clamp(windup * 1.5f, 0, 1) * maxRange;
-      float width = Mth.clamp(windup * 2f, 0, 1) * maxWidth;
+      float range = Math.clamp(windup * 1.5f, 0, 1) * maxRange;
+      float width = Math.clamp(windup * 2f, 0, 1) * maxWidth;
       float knockback = 1.5f * (windup > 0.75f ? 1.0f : 0.5f) * maxKnockbackMod;
       
       SoundUtils.playSound(player.level(), player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 3.0F, 1.0F);

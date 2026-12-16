@@ -2,8 +2,6 @@ package net.borisshoes.ancestralarchetypes;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.serialization.Dynamic;
@@ -138,15 +136,15 @@ public final class ArchetypeConfig {
          case BooleanConfigValue ignored when value instanceof Boolean bool -> bool;
          default -> throw new IllegalArgumentException("Value " + value + " does not fit config " + setting.getName());
       };
-      ArgumentType<?> type = configValue.getArgumentType();
-      if(type instanceof IntegerArgumentType ints){
+      if(configValue instanceof IntConfigValue ints){
          int number = (Integer) normalized;
-         if(number < ints.getMinimum() || number > ints.getMaximum()){
+         if(ints.getFromString(String.valueOf(number)) != number){
             throw new IllegalArgumentException("Value " + number + " is outside the limits of config " + setting.getName());
          }
-      }else if(type instanceof DoubleArgumentType doubles){
+      }else if(configValue instanceof DoubleConfigValue doubles){
          double number = (Double) normalized;
-         if(number < doubles.getMinimum() || number > doubles.getMaximum()){
+         Double clamped = doubles.getFromString(String.valueOf(number));
+         if(clamped != null && clamped != number){
             throw new IllegalArgumentException("Value " + number + " is outside the limits of config " + setting.getName());
          }
       }

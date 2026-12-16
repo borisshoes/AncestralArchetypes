@@ -14,7 +14,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -146,7 +145,7 @@ public class LevitationBulletEntity extends Projectile implements PolymerEntity 
             Vec3 myPos = this.position();
             Vec3 tgtPos = new Vec3(entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ());
             double dist = myPos.distanceTo(tgtPos);
-            double t = Mth.clamp(dist / farFull, 0.0, 1.0);
+            double t = Math.clamp(dist / farFull, 0.0, 1.0);
             double speedScale = minSpeed + t * (maxSpeed - minSpeed);
             if(dist <= burstRange){
                if(burstTicks > 0){

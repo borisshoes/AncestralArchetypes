@@ -21,7 +21,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 
@@ -168,7 +167,7 @@ public final class LavaWalkerPlatforms {
 
       // Floats a submerged Lava Walker up to the platforms. Falling lava is skipped so lavafalls don't carry players up them
       FluidState feetFluid = this.world.getFluidState(this.player.blockPosition());
-      if(this.player.isInLava() && feetFluid.is(FluidTags.LAVA) && !feetFluid.getValue(FlowingFluid.FALLING)){
+      if(this.player.isInLava() && feetFluid.is(FluidTags.LAVA) && !feetFluid.isFalling()){
          Vec3 motion = new Vec3(velocity.x, Math.max(velocity.y, RISE_SPEED), velocity.z);
          this.player.connection.send(new ClientboundSetEntityMotionPacket(this.player.getId(), motion));
       }
@@ -202,7 +201,7 @@ public final class LavaWalkerPlatforms {
       double dx = end.x - start.x;
       double dz = end.z - start.z;
       double lengthSqr = dx * dx + dz * dz;
-      double t = lengthSqr < 1.0e-7 ? 0 : Mth.clamp(((x - start.x) * dx + (z - start.z) * dz) / lengthSqr, 0, 1);
+      double t = lengthSqr < 1.0e-7 ? 0 : Math.clamp(((x - start.x) * dx + (z - start.z) * dz) / lengthSqr, 0, 1);
       double offX = x - (start.x + t * dx);
       double offZ = z - (start.z + t * dz);
       return offX * offX + offZ * offZ;

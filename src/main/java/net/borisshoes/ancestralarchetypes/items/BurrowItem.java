@@ -294,7 +294,7 @@ public class BurrowItem extends DirectionalTeleportItem {
       static BurrowSequence create(ServerPlayer player, Vec3 dest, List<Vec3> waypoints, double maxRange){
          Vec3 origin = player.position();
          double dist = origin.distanceTo(dest);
-         int travelTicks = (int) Mth.clamp(10.0 + (dist / maxRange) * 100.0, 10, 110);
+         int travelTicks = (int) Math.clamp(10.0 + (dist / maxRange) * 100.0, 10, 110);
          int total = SINK_TICKS + travelTicks + RISE_TICKS;
          
          CameraPath path = buildPath(origin, dest, waypoints, player.getYRot(), player.getXRot(), total, travelTicks);

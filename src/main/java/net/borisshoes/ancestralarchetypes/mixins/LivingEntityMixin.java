@@ -91,6 +91,17 @@ public abstract class LivingEntityMixin {
       return original;
    }
    
+   // Player#isHurt is gone in 26.4, food regeneration checks LivingEntity#canHealNaturally instead
+   @ModifyReturnValue(method = "canHealNaturally", at = @At("RETURN"))
+   private boolean archetypes$canFoodHeal(boolean original){
+      if(!original) return false;
+      LivingEntity entity = (LivingEntity) (Object) this;
+      if(entity.level().isClientSide() || !(entity instanceof ServerPlayer serverPlayer)) return original;
+      PlayerArchetypeData profile = profile(serverPlayer);
+      if(profile.hasAbility(ArchetypeRegistry.NO_REGEN)) return false;
+      return original;
+   }
+   
    @Inject(method = "remove", at = @At("HEAD"))
    private void archetypes$removeMount(Entity.RemovalReason reason, CallbackInfo ci){
       LivingEntity entity = (LivingEntity) (Object) this;
@@ -338,7 +349,7 @@ public abstract class LivingEntityMixin {
          }
          if(profile.hasAbility(ArchetypeRegistry.FORTIFY) && profile.isFortifyActive() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)){
             newReturn *= (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.FORTIFY_DAMAGE_MODIFIER);
-            SoundUtils.playSound(player.level(), player.blockPosition(), SoundEvents.HEAVY_CORE_STEP, SoundSource.PLAYERS, 2f, player.getRandom().nextFloat() + 0.5F);
+            SoundUtils.playSound(player.level(), player.blockPosition(), SoundEvents.HEAVY_CORE.stepSound().orElseThrow(), SoundSource.PLAYERS, 2f, player.getRandom().nextFloat() + 0.5F);
          }
          if(profile.hasAbility(ArchetypeRegistry.INSATIABLE) && source.is(DamageTypes.STARVE)){
             newReturn += (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.ADDED_STARVE_DAMAGE);

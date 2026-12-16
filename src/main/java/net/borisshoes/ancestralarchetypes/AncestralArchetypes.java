@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes;
 
 import eu.pb4.polymer.common.api.PolymerCommonUtils;
+import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import net.borisshoes.ancestralarchetypes.callbacks.*;
 import net.borisshoes.ancestralarchetypes.misc.CreakingRespawnManager;
 import net.borisshoes.ancestralarchetypes.misc.SpyglassRevealEvent;
@@ -22,10 +23,15 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TooltipDisplay;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -66,6 +72,7 @@ public class AncestralArchetypes implements ModInitializer, ClientModInitializer
       ServerLifecycleEvents.SERVER_STARTED.register(ArchetypeServerData::load);
       ServerLifecycleEvents.SERVER_STOPPING.register(AncestralArchetypes::expireShields);
       ServerLivingEntityEvents.AFTER_DEATH.register(CreakingRespawnManager::onDeath);
+      PolymerItemUtils.ITEM_MODIFICATION_EVENT.register(AncestralArchetypes::keepLoreLineBreaks);
       
       ArchetypeRegistry.initialize();
       
@@ -87,6 +94,13 @@ public class AncestralArchetypes implements ModInitializer, ClientModInitializer
             callback.onTimer();
          }
       }
+   }
+   
+   public static ItemStack keepLoreLineBreaks(ItemStack original, ItemStack client, PacketContext context){
+      if(BuiltInRegistries.ITEM.getKey(original.getItem()).getNamespace().equals(MOD_ID)){
+         client.update(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT, display -> new TooltipDisplay(false, display.hideTooltip(), display.hiddenComponents()));
+      }
+      return client;
    }
    
    public static Identifier archetypesId(String id){

@@ -6,6 +6,7 @@ import net.borisshoes.ancestralarchetypes.PlayerArchetypeData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableBallProjectile;
 import net.minecraft.world.phys.EntityHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,12 +15,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.profile;
 
-@Mixin(Snowball.class)
-public class SnowballMixin {
+@Mixin(ThrowableBallProjectile.class)
+public class ThrowableBallProjectileMixin {
    
    @Inject(method = "onHitEntity", at = @At("TAIL"))
    private void archetypes$snowballDamage(EntityHitResult entityHitResult, CallbackInfo ci){
-      Snowball snowball = (Snowball) (Object) this;
+      ThrowableBallProjectile proj = (ThrowableBallProjectile) (Object) this;
+      if(!(proj instanceof Snowball snowball)) return;
       Entity entity = entityHitResult.getEntity();
       if(entity instanceof ServerPlayer player){
          PlayerArchetypeData profile = profile(player);

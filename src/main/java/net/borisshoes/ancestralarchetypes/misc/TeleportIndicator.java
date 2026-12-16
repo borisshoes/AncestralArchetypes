@@ -10,7 +10,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Brightness;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -93,7 +92,7 @@ public final class TeleportIndicator {
             it.remove();
          }else{
             double distance = indicator.display.getCurrentPos().distanceTo(indicator.player.position());
-            float scale = (float) Mth.clamp(4.5 / 128.0 * distance + 0.5, 0.5, 5.0) + 0.25f;
+            float scale = (float) Math.clamp(4.5 / 128.0 * distance + 0.5, 0.5, 5.0) + 0.25f;
             indicator.display.setScale(new Vector3f(scale, scale, scale));
          }
       }

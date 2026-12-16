@@ -30,16 +30,6 @@ public abstract class PlayerMixin {
    @Shadow
    public abstract boolean hurtServer(ServerLevel world, DamageSource source, float amount);
    
-   @ModifyReturnValue(method = "isHurt", at = @At("RETURN"))
-   private boolean archetypes$canFoodHeal(boolean original){
-      if(!original) return false;
-      Player player = (Player) (Object) this;
-      if(player.level().isClientSide() || !(player instanceof ServerPlayer serverPlayer)) return original;
-      PlayerArchetypeData profile = profile(serverPlayer);
-      if(profile.hasAbility(ArchetypeRegistry.NO_REGEN)) return false;
-      return original;
-   }
-   
    @ModifyExpressionValue(method = "getDestroySpeed", at = @At(value = "CONSTANT", args = "floatValue=5.0"))
    private float archetypes$offGroundBlockBreakingSpeed(float constant){
       Player player = (Player) (Object) this;

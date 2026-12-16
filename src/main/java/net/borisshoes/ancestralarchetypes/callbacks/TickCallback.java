@@ -468,7 +468,7 @@ public class TickCallback {
    private static void damageTaken(PlayerArchetypeData profile, ServerPlayer player){
       if(profile.hasAbility(ArchetypeRegistry.SLIPPERY) && player.isInWaterOrRain()){
          double modifier = ArchetypeConfig.getDouble(player, profile.hasAbility(ArchetypeRegistry.GREAT_SWIMMER) ? ArchetypeRegistry.GREAT_SWIMMER_SLIPPERY_DAMAGE_MODIFIER : ArchetypeRegistry.SLIPPERY_DAMAGE_MODIFIER);
-         ArchetypeUtils.passiveCondition(player, Conditions.FORTITUDE, "slippery", "slippery", ConditionMath.reductionToMagnitude((float) Mth.clamp(1 - modifier, 0, 1)), AttributeModifier.Operation.ADD_VALUE);
+         ArchetypeUtils.passiveCondition(player, Conditions.FORTITUDE, "slippery", "slippery", ConditionMath.reductionToMagnitude((float) Math.clamp(1 - modifier, 0, 1)), AttributeModifier.Operation.ADD_VALUE);
       }
 
       if(profile.hasAbility(ArchetypeRegistry.VULNERABLE_IN_WATER) && player.isInWaterOrRain()){
@@ -591,7 +591,7 @@ public class TickCallback {
          if(!profile.hasAbility(ability)) return;
          float value = ArchetypeConfig.getFloat(player, conditionAbility.config());
          if(conditionAbility.scale() == ArchetypeRegistry.ConditionScale.REDUCTION){
-            value = Math.min(ConditionMath.reductionToMagnitude(Mth.clamp(value, 0, 1)), conditionAbility.condition().value().getCap());
+            value = Math.min(ConditionMath.reductionToMagnitude(Math.clamp(value, 0, 1)), conditionAbility.condition().value().getCap());
          }
          ArchetypeUtils.passiveCondition(player, conditionAbility.condition(), ability.id(), ability.id(), value, AttributeModifier.Operation.ADD_VALUE);
       });
@@ -796,7 +796,7 @@ public class TickCallback {
          }
       }else if(shouldHaveWaxEatComponent){
          if(!stack.has(DataComponents.CONSUMABLE)){
-            Consumable comp = Consumable.builder().sound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.HONEYCOMB_WAX_ON)).animation(ItemUseAnimation.EAT).consumeSeconds(ArchetypeConfig.getInt(player, ArchetypeRegistry.WAX_SHIELD_CONSUME_DURATION) / 20.0f).hasConsumeParticles(true).build();
+            Consumable comp = Consumable.builder().sound(SoundEvents.HONEYCOMB_WAX_ON).animation(ItemUseAnimation.EAT).consumeSeconds(ArchetypeConfig.getInt(player, ArchetypeRegistry.WAX_SHIELD_CONSUME_DURATION) / 20.0f).hasConsumeParticles(true).build();
             stack.set(DataComponents.CONSUMABLE, comp);
          }
       }else if(shouldHaveScrapeComponent){

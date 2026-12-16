@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 public class BackpackSlot extends Slot {
    
    public BackpackSlot(Container inventory, int index, int x, int y){
-      super(inventory, index, x, y);
+      super(inventory, index, x, y, Slot.Section.CONTAINER);
    }
    
    @Override

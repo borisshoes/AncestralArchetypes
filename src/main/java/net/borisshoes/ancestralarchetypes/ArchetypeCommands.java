@@ -5,7 +5,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.borisshoes.ancestralarchetypes.gui.ArchetypeEditorGui;
 import net.borisshoes.ancestralarchetypes.gui.ArchetypeSelectionGui;
 import net.borisshoes.borislib.config.ConfigValue;
@@ -15,6 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
@@ -45,7 +45,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-import static com.mojang.brigadier.arguments.StringArgumentType.getString;
+import static net.minecraft.commands.arguments.StringArgument.getString;
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.*;
 
 public class ArchetypeCommands {
@@ -58,7 +58,7 @@ public class ArchetypeCommands {
       }
    }
    
-   public static CompletableFuture<Suggestions> getAbilitySuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder, String archetypeId, boolean curAbilities, boolean invert){
+   public static CompletableFuture<Suggestions> getAbilitySuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder, String archetypeId, boolean curAbilities, boolean invert){
       String start = builder.getRemaining().toLowerCase(Locale.ROOT);
       Set<String> items = new HashSet<>();
       SubArchetype subArchetype = ArchetypeLookup.getSubArchetype(archetypeId);
@@ -75,11 +75,11 @@ public class ArchetypeCommands {
       return builder.buildFuture();
    }
    
-   public static CompletableFuture<Suggestions> getSubArchetypeSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder){
+   public static CompletableFuture<Suggestions> getSubArchetypeSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder){
       return getSubArchetypeSuggestions(builder, sub -> true, true);
    }
    
-   public static CompletableFuture<Suggestions> getEnabledSubArchetypeSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder){
+   public static CompletableFuture<Suggestions> getEnabledSubArchetypeSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder){
       return getSubArchetypeSuggestions(builder, SubArchetype::isSelectable, true);
    }
    
@@ -92,16 +92,16 @@ public class ArchetypeCommands {
       return builder.buildFuture();
    }
    
-   public static CompletableFuture<Suggestions> getTrimSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder){
+   public static CompletableFuture<Suggestions> getTrimSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder){
       String start = builder.getRemaining().toLowerCase(Locale.ROOT);
       Set<String> items = new HashSet<>();
-      context.getSource().getServer().registryAccess().lookupOrThrow(Registries.TRIM_MATERIAL).listElements().forEach(entry -> items.add(entry.getRegisteredName().replaceAll("^minecraft:", "").toLowerCase(Locale.ROOT)));
+      context.getSource().server().registryAccess().lookupOrThrow(Registries.TRIM_MATERIAL).listElements().forEach(entry -> items.add(entry.getRegisteredName().replaceAll("^minecraft:", "").toLowerCase(Locale.ROOT)));
       items.add("");
       items.stream().filter(s -> s.startsWith(start)).forEach(builder::suggest);
       return builder.buildFuture();
    }
    
-   public static <E extends Enum<E>> CompletableFuture<Suggestions> getEnumSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder, Class<E> enumClass){
+   public static <E extends Enum<E>> CompletableFuture<Suggestions> getEnumSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder, Class<E> enumClass){
       String start = builder.getRemaining().toLowerCase(Locale.ROOT);
       Set<String> items = new HashSet<>();
       for(E value : enumClass.getEnumConstants()){
@@ -445,7 +445,7 @@ public class ArchetypeCommands {
    public static int getItems(CommandContext<CommandSourceStack> context){
       try{
          CommandSourceStack source = context.getSource();
-         if(!Permissions.check(source, MOD_ID + ".items", PermissionLevel.ALL)){
+         if(!source.checkPermission(Identifier.fromNamespaceAndPath(MOD_ID, "items"), PermissionLevel.ALL)){
             source.sendFailure(Component.translatable("command.ancestralarchetypes.no_permission").withStyle(ChatFormatting.RED));
             return -1;
          }
@@ -474,7 +474,7 @@ public class ArchetypeCommands {
    public static int toggleOxidationBar(CommandContext<CommandSourceStack> context){
       try{
          CommandSourceStack source = context.getSource();
-         if(!Permissions.check(source, MOD_ID + ".toggleoxidationbar", PermissionLevel.ALL)){
+         if(!source.checkPermission(Identifier.fromNamespaceAndPath(MOD_ID, "toggleoxidationbar"), PermissionLevel.ALL)){
             source.sendFailure(Component.translatable("command.ancestralarchetypes.no_permission").withStyle(ChatFormatting.RED));
             return -1;
          }
@@ -500,7 +500,7 @@ public class ArchetypeCommands {
    public static int toggleReminders(CommandContext<CommandSourceStack> context){
       try{
          CommandSourceStack source = context.getSource();
-         if(!Permissions.check(source, MOD_ID + ".togglereminders", PermissionLevel.ALL)){
+         if(!source.checkPermission(Identifier.fromNamespaceAndPath(MOD_ID, "togglereminders"), PermissionLevel.ALL)){
             source.sendFailure(Component.translatable("command.ancestralarchetypes.no_permission").withStyle(ChatFormatting.RED));
             return -1;
          }
@@ -526,7 +526,7 @@ public class ArchetypeCommands {
    public static int changeArchetype(CommandContext<CommandSourceStack> context){
       try{
          CommandSourceStack source = context.getSource();
-         if(!Permissions.check(source, MOD_ID + ".changearchetype", PermissionLevel.ALL)){
+         if(!source.checkPermission(Identifier.fromNamespaceAndPath(MOD_ID, "changearchetype"), PermissionLevel.ALL)){
             source.sendFailure(Component.translatable("command.ancestralarchetypes.no_permission").withStyle(ChatFormatting.RED));
             return -1;
          }
@@ -835,7 +835,7 @@ public class ArchetypeCommands {
       return builder.buildFuture();
    }
 
-   public static CompletableFuture<Suggestions> getArchetypeConfigValueSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder, String configName){
+   public static CompletableFuture<Suggestions> getArchetypeConfigValueSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder, String configName){
       if("reset".startsWith(builder.getRemaining().toLowerCase(Locale.ROOT))) builder.suggest("reset");
       IConfigSetting<?> setting = ArchetypeConfig.getOverridable(configName);
       if(setting == null) return builder.buildFuture();
@@ -994,7 +994,7 @@ public class ArchetypeCommands {
       return builder.buildFuture();
    }
 
-   public static CompletableFuture<Suggestions> suggestColors(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder){
+   public static CompletableFuture<Suggestions> suggestColors(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder){
       String start = builder.getRemaining().toLowerCase(Locale.ROOT);
       COLOR_NAMES.stream().filter(name -> name.startsWith(start)).forEach(builder::suggest);
       return builder.buildFuture();
@@ -1228,7 +1228,7 @@ public class ArchetypeCommands {
       return 1;
    }
 
-   public static CompletableFuture<Suggestions> suggestImportFiles(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder){
+   public static CompletableFuture<Suggestions> suggestImportFiles(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder){
       String start = builder.getRemaining().toLowerCase(Locale.ROOT);
       ArchetypeServerData.exportFiles().stream().filter(name -> name.toLowerCase(Locale.ROOT).startsWith(start)).forEach(builder::suggest);
       return builder.buildFuture();

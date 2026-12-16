@@ -24,6 +24,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.ColorCollection;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -39,6 +40,11 @@ public class ArchetypeEditorGui extends SimpleGui {
    private static final int[] ARCHETYPE_FIELD_SLOTS = {10, 11, 12, 13, 14, 15, 16};
    private static List<EntityType<?>> eggTypes;
    private static final Map<EntityType<?>, Item> EGGS = new HashMap<>();
+   // DyeColor#getTextColor was removed in 26.4, these are its 26.3 values without the alpha channel
+   private static final ColorCollection<Integer> DYE_TEXT_COLORS = new ColorCollection<>(
+         0xFFFFFF, 0xFF681F, 0xFF00FF, 0x9AC0CD, 0xFFFF00, 0xBFFF00, 0xFF69B4, 0x808080,
+         0xD3D3D3, 0x00FFFF, 0xA020F0, 0x0000FF, 0x8B4513, 0x00FF00, 0xFF0000, 0x000000
+   );
 
    private final boolean forClass;
    private final Archetype editingClass;
@@ -174,7 +180,7 @@ public class ArchetypeEditorGui extends SimpleGui {
             : (forClass ? "text.ancestralarchetypes.editor_edit_class" : "text.ancestralarchetypes.editor_edit_archetype")));
       GuiHelper.outlineGUI(this, color, Component.empty());
 
-      GuiElementBuilder preview = GuiElementBuilder.from(item.create()).hideDefaultTooltip();
+      GuiElementBuilder preview = GuiElementBuilder.from(item.create()).hideDefaultTooltip().splitLines(false);
       preview.setName(previewName().copy().withColor(color));
       if(!forClass && parent != null){
          preview.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.gui_class", parent.getName()).withColor(parent.color())));
@@ -213,12 +219,12 @@ public class ArchetypeEditorGui extends SimpleGui {
          setSlot(slots[i], fields.get(i));
       }
 
-      setSlot(18, GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.CANCEL)).hideDefaultTooltip()
+      setSlot(18, GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.CANCEL)).hideDefaultTooltip().splitLines(false)
             .setName(Component.translatable("text.ancestralarchetypes.editor_cancel").withStyle(ChatFormatting.RED))
             .setCallback(clickType -> close()));
 
       List<Component> problems = problems();
-      GuiElementBuilder confirm = GuiElementBuilder.from(GraphicalItem.with(problems.isEmpty() ? GraphicalItem.CONFIRM : GraphicalItem.CANCEL)).hideDefaultTooltip()
+      GuiElementBuilder confirm = GuiElementBuilder.from(GraphicalItem.with(problems.isEmpty() ? GraphicalItem.CONFIRM : GraphicalItem.CANCEL)).hideDefaultTooltip().splitLines(false)
             .setName(Component.translatable(creating() ? "text.ancestralarchetypes.editor_create" : "text.ancestralarchetypes.editor_save")
                   .withStyle(problems.isEmpty() ? ChatFormatting.GREEN : ChatFormatting.GRAY));
       for(Component problem : problems){
@@ -229,7 +235,7 @@ public class ArchetypeEditorGui extends SimpleGui {
    }
 
    private GuiElementBuilder field(Step step, ItemStack icon, String fieldName, Component value){
-      GuiElementBuilder element = GuiElementBuilder.from(icon).hideDefaultTooltip();
+      GuiElementBuilder element = GuiElementBuilder.from(icon).hideDefaultTooltip().splitLines(false);
       element.setName(Component.translatable("text.ancestralarchetypes.editor_field", Component.translatable("text.ancestralarchetypes.field." + fieldName)).withColor(color));
       element.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_value", value).withStyle(ChatFormatting.GRAY)));
       if(changed.contains(step) && !creating()){
@@ -335,7 +341,7 @@ public class ArchetypeEditorGui extends SimpleGui {
       DyeColor best = DyeColor.WHITE;
       double bestDistance = Double.MAX_VALUE;
       for(DyeColor dye : DyeColor.values()){
-         int other = dye.getTextColor();
+         int other = DYE_TEXT_COLORS.pick(dye);
          double dr = ((color >> 16) & 0xFF) - ((other >> 16) & 0xFF);
          double dg = ((color >> 8) & 0xFF) - ((other >> 8) & 0xFF);
          double db = (color & 0xFF) - (other & 0xFF);
@@ -371,7 +377,7 @@ public class ArchetypeEditorGui extends SimpleGui {
       Picker<Archetype> gui = new Picker<>(player, ArchetypeLookup.archetypes().stream().sorted(ArchetypeSelectionGui.classOrder(player)).toList(), color, onBack);
       gui.setTitle(Component.translatable(titleKey));
       gui.itemElemBuilder((archetype, index) -> {
-         GuiElementBuilder element = GuiElementBuilder.from(archetype.displayItem().create()).hideDefaultTooltip();
+         GuiElementBuilder element = GuiElementBuilder.from(archetype.displayItem().create()).hideDefaultTooltip().splitLines(false);
          element.setName(archetype.getName().withColor(archetype.color()));
          for(MutableComponent line : archetype.getDescriptionLines(player)){
             element.addLoreLine(line.withColor(TextUtils.getClosestFormatting(archetype.color())));
@@ -406,7 +412,7 @@ public class ArchetypeEditorGui extends SimpleGui {
       };
       gui.curFilter(filters.get().getFirst());
       gui.itemElemBuilder((type, index) -> {
-         GuiElementBuilder element = GuiElementBuilder.from(new ItemStack(egg(type))).hideDefaultTooltip();
+         GuiElementBuilder element = GuiElementBuilder.from(new ItemStack(egg(type))).hideDefaultTooltip().splitLines(false);
          element.setName(type.getDescription().copy().withColor(color));
          element.addLoreLine(TextUtils.removeItalics(Component.literal(EntityType.getKey(type).toString()).withStyle(ChatFormatting.DARK_GRAY)));
          if(type == entityType){
@@ -416,7 +422,7 @@ public class ArchetypeEditorGui extends SimpleGui {
          return element;
       });
       gui.elemClickFunction((type, index, clickType) -> gui.pick(() -> set(Step.ENTITY_TYPE, () -> entityType = type)));
-      gui.extraButton(50, () -> GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.CANCEL_COLOR, color)).hideDefaultTooltip()
+      gui.extraButton(50, () -> GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.CANCEL_COLOR, color)).hideDefaultTooltip().splitLines(false)
             .setName(Component.translatable("text.ancestralarchetypes.editor_no_entity").withStyle(ChatFormatting.RED))
             .addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_no_entity_info").withStyle(ChatFormatting.GRAY)))
             .addLoreLine(Component.empty())
@@ -455,7 +461,7 @@ public class ArchetypeEditorGui extends SimpleGui {
          gui.buildPage();
       });
       gui.extraButton(50, () -> {
-         GuiElementBuilder confirm = GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.CONFIRM)).hideDefaultTooltip()
+         GuiElementBuilder confirm = GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.CONFIRM)).hideDefaultTooltip().splitLines(false)
                .setName(Component.translatable("text.ancestralarchetypes.editor_abilities_confirm").withStyle(ChatFormatting.GREEN));
          confirm.addLoreLine(Component.empty());
          confirm.addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_abilities_list").withStyle(ChatFormatting.DARK_AQUA)));
@@ -474,7 +480,7 @@ public class ArchetypeEditorGui extends SimpleGui {
 
    private GuiElementBuilder abilityElement(ArchetypeAbility ability, Set<ArchetypeAbility> selection, List<ArchetypeAbility> all){
       boolean selected = selection.contains(ability);
-      GuiElementBuilder element = GuiElementBuilder.from(ability.getDisplayItemStack()).hideDefaultTooltip();
+      GuiElementBuilder element = GuiElementBuilder.from(ability.getDisplayItemStack()).hideDefaultTooltip().splitLines(false);
       element.setName(ability.getName().withColor(selected ? color : TextColor.GRAY.getValue()));
       for(MutableComponent line : ability.getDescriptionLines(player)){
          element.addLoreLine(line.withStyle(ChatFormatting.GRAY));
@@ -541,7 +547,7 @@ public class ArchetypeEditorGui extends SimpleGui {
       public void buildPage(){
          GuiHelper.outlineGUI(this, color, Component.empty());
          if(onBack != null){
-            setSlot(48, GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.ARROW_LEFT, color)).hideDefaultTooltip()
+            setSlot(48, GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.ARROW_LEFT, color)).hideDefaultTooltip().splitLines(false)
                   .setName(Component.translatable("text.ancestralarchetypes.editor_back").withStyle(ChatFormatting.GOLD))
                   .setCallback(clickType -> close()));
          }
@@ -599,7 +605,7 @@ public class ArchetypeEditorGui extends SimpleGui {
 
       private void update(){
          if(allowKey){
-            setSlot(1, GuiElementBuilder.from(new ItemStack(keyMode ? Items.WRITABLE_BOOK : Items.PAPER)).hideDefaultTooltip()
+            setSlot(1, GuiElementBuilder.from(new ItemStack(keyMode ? Items.WRITABLE_BOOK : Items.PAPER)).hideDefaultTooltip().splitLines(false)
                   .setName(Component.translatable(keyMode ? "text.ancestralarchetypes.editor_mode_key" : "text.ancestralarchetypes.editor_mode_literal").withStyle(ChatFormatting.AQUA))
                   .addLoreLine(TextUtils.removeItalics(Component.translatable(keyMode ? "text.ancestralarchetypes.editor_mode_key_info" : "text.ancestralarchetypes.editor_mode_literal_info").withStyle(ChatFormatting.GRAY)))
                   .addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_mode_toggle"))
@@ -618,12 +624,12 @@ public class ArchetypeEditorGui extends SimpleGui {
             default -> null;
          };
          if(problem != null){
-            setSlot(2, GuiElementBuilder.from(new ItemStack(Items.BARRIER)).hideDefaultTooltip()
+            setSlot(2, GuiElementBuilder.from(new ItemStack(Items.BARRIER)).hideDefaultTooltip().splitLines(false)
                   .setName(Component.translatable(problem, input).withStyle(ChatFormatting.RED)));
             return;
          }
          Component result = result(input);
-         GuiElementBuilder output = GuiElementBuilder.from(new ItemStack(Items.NAME_TAG)).hideDefaultTooltip();
+         GuiElementBuilder output = GuiElementBuilder.from(new ItemStack(Items.NAME_TAG)).hideDefaultTooltip().splitLines(false);
          output.setName(step == Step.ID ? Component.literal(input).withStyle(ChatFormatting.WHITE)
                : result.getString().isEmpty() ? Component.translatable("text.ancestralarchetypes.none").withStyle(ChatFormatting.GRAY) : result.copy().withColor(editor.color));
          if(keyMode && !input.isEmpty()){
@@ -669,17 +675,17 @@ public class ArchetypeEditorGui extends SimpleGui {
          DyeColor[] dyes = DyeColor.values();
          for(int i = 0; i < dyes.length; i++){
             DyeColor dye = dyes[i];
-            int dyeColor = dye.getTextColor();
-            setSlot(i < 8 ? i : i + 1, GuiElementBuilder.from(new ItemStack(Items.DYE.pick(dye))).hideDefaultTooltip()
+            int dyeColor = DYE_TEXT_COLORS.pick(dye);
+            setSlot(i < 8 ? i : i + 1, GuiElementBuilder.from(new ItemStack(Items.DYE.pick(dye))).hideDefaultTooltip().splitLines(false)
                   .setName(Component.literal(String.format("#%06X", dyeColor)).withColor(dyeColor))
                   .addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_click_confirm"))
                   .setCallback(clickType -> pick(dyeColor)));
          }
-         setSlot(8, GuiElementBuilder.from(new ItemStack(Items.DYE.pick(closestDye(editor.color)))).hideDefaultTooltip().glow()
+         setSlot(8, GuiElementBuilder.from(new ItemStack(Items.DYE.pick(closestDye(editor.color)))).hideDefaultTooltip().splitLines(false).glow()
                .setName(Component.translatable("text.ancestralarchetypes.editor_color_current", Component.literal(String.format("#%06X", editor.color)).withColor(editor.color)).withStyle(ChatFormatting.WHITE))
                .addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_color_keep"))
                .setCallback(clickType -> pick(editor.color)));
-         setSlot(17, GuiElementBuilder.from(new ItemStack(Items.NAME_TAG)).hideDefaultTooltip()
+         setSlot(17, GuiElementBuilder.from(new ItemStack(Items.NAME_TAG)).hideDefaultTooltip().splitLines(false)
                .setName(Component.translatable("text.ancestralarchetypes.editor_color_custom").withStyle(ChatFormatting.AQUA))
                .addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_color_custom_info").withStyle(ChatFormatting.GRAY)))
                .addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_click_enter"))
@@ -690,7 +696,7 @@ public class ArchetypeEditorGui extends SimpleGui {
          for(int i = 18; i < 27; i++){
             setSlot(i, GuiElementBuilder.from(GraphicalItem.withColor(GraphicalItem.PAGE_BG, editor.color)).hideTooltip());
          }
-         setSlot(18, GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.LEFT_ARROW)).hideDefaultTooltip()
+         setSlot(18, GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.LEFT_ARROW)).hideDefaultTooltip().splitLines(false)
                .setName(Component.translatable("text.ancestralarchetypes.editor_back").withStyle(ChatFormatting.GOLD))
                .setCallback(clickType -> close()));
          open();
@@ -726,12 +732,12 @@ public class ArchetypeEditorGui extends SimpleGui {
          String trimmed = input == null ? "" : input.trim();
          Optional<TextColor> parsed = TextColor.parseColor((trimmed.matches("[0-9a-fA-F]{6}") ? "#" + trimmed : trimmed).toLowerCase(Locale.ROOT)).result();
          if(parsed.isEmpty()){
-            setSlot(2, GuiElementBuilder.from(new ItemStack(Items.BARRIER)).hideDefaultTooltip()
+            setSlot(2, GuiElementBuilder.from(new ItemStack(Items.BARRIER)).hideDefaultTooltip().splitLines(false)
                   .setName(Component.translatable("command.ancestralarchetypes.invalid_color", trimmed).withStyle(ChatFormatting.RED)));
             return;
          }
          int value = parsed.get().getValue();
-         setSlot(2, GuiElementBuilder.from(new ItemStack(Items.DYE.pick(closestDye(value)))).hideDefaultTooltip()
+         setSlot(2, GuiElementBuilder.from(new ItemStack(Items.DYE.pick(closestDye(value)))).hideDefaultTooltip().splitLines(false)
                .setName(Component.literal(String.format("#%06X", value)).withColor(value))
                .addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_click_confirm"))
                .setCallback(clickType -> {
@@ -760,12 +766,12 @@ public class ArchetypeEditorGui extends SimpleGui {
 
       void show(){
          GuiHelper.outlineGUI(this, editor.color, Component.empty());
-         setSlot(13, GuiElementBuilder.from(editor.item.create()).hideDefaultTooltip()
+         setSlot(13, GuiElementBuilder.from(editor.item.create()).hideDefaultTooltip().splitLines(false)
                .setName(Component.translatable("text.ancestralarchetypes.editor_item_current", editor.item.create().getHoverName()).withColor(editor.color))
                .addLoreLine(TextUtils.removeItalics(Component.translatable("text.ancestralarchetypes.editor_item_info").withStyle(ChatFormatting.GRAY)))
                .addLoreLine(ArchetypeUtils.clickLine("text.ancestralarchetypes.editor_item_keep"))
                .setCallback(clickType -> pick(editor.item)));
-         setSlot(18, GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.LEFT_ARROW)).hideDefaultTooltip()
+         setSlot(18, GuiElementBuilder.from(GraphicalItem.with(GraphicalItem.LEFT_ARROW)).hideDefaultTooltip().splitLines(false)
                .setName(Component.translatable("text.ancestralarchetypes.editor_back").withStyle(ChatFormatting.GOLD))
                .setCallback(clickType -> close()));
          open();

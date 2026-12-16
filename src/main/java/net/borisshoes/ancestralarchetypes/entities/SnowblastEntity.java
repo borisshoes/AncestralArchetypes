@@ -11,6 +11,7 @@ import net.borisshoes.borislib.utils.SoundUtils;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -84,21 +85,17 @@ public class SnowblastEntity extends Snowball implements PolymerEntity {
          }
          
          world.sendParticles(ParticleTypes.SNOWFLAKE, hitResult.getLocation().x(), hitResult.getLocation().y(), hitResult.getLocation().z(), 50, 0.25, 0.25, 0.25, 0.5);
-         world.sendParticles(ParticleTypes.ITEM_SNOWBALL, hitResult.getLocation().x(), hitResult.getLocation().y(), hitResult.getLocation().z(), 50, 0.25, 0.25, 0.25, 0.5);
+         world.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.SNOWBALL), hitResult.getLocation().x(), hitResult.getLocation().y(), hitResult.getLocation().z(), 50, 0.25, 0.25, 0.25, 0.5);
          for(LivingEntity livingEntity : living){
             livingEntity.hurtServer(world, new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.FREEZE), this, this.getOwner()), damage);
             if(duration > 0){
-               // Each level slows by 15%, like the Slowness effect it replaces
                Conditions.addCondition(world.getServer(), livingEntity, new ConditionInstance(
                      Conditions.TORPOR, archetypesId("snow_blast"), duration, Math.min(1, 0.15f * lvl),
                      true, ArchetypeUtils.particles(true), false,
                      AttributeModifier.Operation.ADD_MULTIPLIED_BASE, this.getOwner() != null ? this.getOwner().getUUID() : null, ArchetypeUtils.conditionName("snow_blast", this.getOwner())));
             }
             world.sendParticles(ParticleTypes.SNOWFLAKE, livingEntity.getX(), livingEntity.getY() + livingEntity.getBbHeight() / 2.0, livingEntity.getZ(), 25, livingEntity.getBbWidth() / 2.0, livingEntity.getBbHeight() / 2.0, livingEntity.getBbWidth() / 2.0, 0.1);
-            world.sendParticles(ParticleTypes.ITEM_SNOWBALL, livingEntity.getX(), livingEntity.getY() + livingEntity.getBbHeight() / 2.0, livingEntity.getZ(), 25, livingEntity.getBbWidth() / 2.0, livingEntity.getBbHeight() / 2.0, livingEntity.getBbWidth() / 2.0, 0.1);
-//            if(livingEntity.getBlockStateAtPos().isIn(BlockTags.REPLACEABLE)){
-//               world.setBlockState(livingEntity.getBlockPos(), Blocks.POWDER_SNOW.getDefaultState());
-//            }
+            world.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.SNOWBALL), livingEntity.getX(), livingEntity.getY() + livingEntity.getBbHeight() / 2.0, livingEntity.getZ(), 25, livingEntity.getBbWidth() / 2.0, livingEntity.getBbHeight() / 2.0, livingEntity.getBbWidth() / 2.0, 0.1);
          }
       }
    }
