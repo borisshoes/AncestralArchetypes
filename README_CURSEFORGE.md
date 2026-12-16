@@ -74,7 +74,7 @@ I've partnered with **[RealisticNode](https://realisticnode.com/boris)** for Min
 * `/archetypes toggleOxidationBar` Toggles the Copper Oxidation boss bar shown to Copper Golems.
 * `/archetypes toggleReminders` Toggles the reminders about a missing Archetype or Ability Item.
 
-Players can also customize their Spirit Mount, glider wings and helmet colors. Admins have commands for setting Archetypes, granting Archetype changes, viewing the server's Archetype distribution, and adding or removing abilities on any Archetype. Every config value can be viewed and changed in game with `/archetypes config <setting>`, and every command has a [Fabric Permissions API](https://github.com/lucko/fabric-permissions-api) node with a vanilla permission level fallback.
+Players can also customize their Spirit Mount, glider wings and helmet colors. Admins have commands for setting Archetypes, granting Archetype changes, viewing the server's Archetype distribution, and adding or removing abilities on any Archetype. Every config value can be viewed and changed in game with `/archetypes config <setting>`, and every command has a Fabric API permission node with a vanilla permission level fallback.
 
 The full reference is on GitHub: [commands](https://github.com/borisshoes/AncestralArchetypes#commands), [configuration](https://github.com/borisshoes/AncestralArchetypes#admin-configuration-commands) and [permission nodes](https://github.com/borisshoes/AncestralArchetypes#permission-nodes).
 

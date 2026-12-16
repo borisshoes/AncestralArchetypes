@@ -227,7 +227,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Can eat magma cream to regrow
 - ➕ Increased jump strength
 - ➕ Bounces on terrain
-- ➖ Damaged by snowballs and cold biomes without Water Breathing
+- ➖ Damaged by snowballs, ice balls and cold biomes without Water Breathing
 - ➖ Drastically increased hunger rate
 
 **Sulfur Cube**
@@ -296,14 +296,14 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Immune to fire
 - ➕ Melee attacks ignite enemies
 - ➕ Gains slow falling when falling quickly
-- ➖ Damaged by snowballs and cold biomes without Water Breathing
+- ➖ Damaged by snowballs, ice balls and cold biomes without Water Breathing
 
 **Wither Skeleton**
 - ➕ Melee attacks wither enemies
 - ➕ Immune to withering
 - ➕ Immune to fire
 - 🔹 2.5 blocks tall
-- ➖ Damaged by snowballs and cold biomes without Water Breathing
+- ➖ Damaged by snowballs, ice balls and cold biomes without Water Breathing
 - ➖ Takes bonus damage from Smite
 
 **Strider**
@@ -312,7 +312,7 @@ Expand an Archetype below for the full list of what each mob gets. ➕ is a bene
 - ➕ Can stride through lava
 - ➕ Immune to fire
 - 🔹 2.5 blocks tall
-- ➖ Damaged by snowballs and cold biomes without Water Breathing
+- ➖ Damaged by snowballs, ice balls and cold biomes without Water Breathing
 
 </details>
 
@@ -748,7 +748,7 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config sluggishReduction` The fraction of movement speed removed by Sluggish, from 0 to 1, so 0.25 is -25%. (default: 0.2)
 * `/archetypes config smiteVulnerableModifier` The damage added per level of Smite to attacks against those with Smite Vulnerable. (default: 2.5)
 * `/archetypes config sneakySpeedBoost` The additional speed modifier added when sneaking to those with Sneaky. (default: 0.5)
-* `/archetypes config snowballDamage` The amount of damage done to those with Damaged by Cold by snowballs. (default: 3.0)
+* `/archetypes config snowballDamage` The extra damage snowballs and ice balls do to those with Damaged by Cold. (default: 3.0)
 * `/archetypes config snowBlastCooldown` The cooldown of Snow Blast, in ticks. (default: 500)
 * `/archetypes config snowBlastDamage` The damage dealt by Snow Blast. (default: 4.0)
 * `/archetypes config snowBlastRange` The effective range of Snow Blast, in blocks. (default: 5.0)
@@ -810,7 +810,7 @@ The following commands can be used to adjust configurable settings in the Ancest
 * `/archetypes config witheringEffectDuration` The duration of the wither effect applied by those with Withering in ticks. (default: 150)
 
 ## Permission Nodes
-This mod integrates with permission management mods like LuckPerms via the Fabric Permissions API. Below are all available permission nodes.
+This mod uses Fabric API's permission API, so it works with permission mods like LuckPerms. The node names are the same as before Minecraft 26.4, so existing grants keep working. Below are all available permission nodes.
 
 ### Player Command Permissions
 These permissions default to being available to all players.

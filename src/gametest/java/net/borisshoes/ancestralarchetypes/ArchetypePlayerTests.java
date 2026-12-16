@@ -6,22 +6,69 @@ import net.borisshoes.borislib.conditions.Conditions;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.IceBall;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableBallProjectile;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
 
+import java.lang.reflect.Method;
 import java.util.List;
 
 import static net.borisshoes.ancestralarchetypes.TestUtil.*;
 
 public class ArchetypePlayerTests {
 
+   // Ice balls are new in 26.4 and hurt players Damaged By Cold like snowballs, on top of their own damage
+   @GameTest
+   public void coldProjectilesHurtPlayersDamagedByCold(GameTestHelper helper){
+      MinecraftServer server = helper.getLevel().getServer();
+      ServerPlayer player = player(helper);
+      try{
+         player.setGameMode(GameType.SURVIVAL);
+         player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket()); // Players are invulnerable until their client has loaded
+         SubArchetype subArchetype = customArchetype("pt_cold", customClass("pt_cold_class"), ArchetypeRegistry.DAMAGED_BY_COLD);
+         AncestralArchetypes.profile(player).changeArchetype(player, subArchetype, false);
+         float coldDamage = (float) ArchetypeConfig.getDouble(player, ArchetypeRegistry.SNOWBALL_DAMAGE);
+         helper.assertTrue(coldDamage > 0, "snowballDamage is 0, so this test proves nothing");
+         
+         Snowball snowball = new Snowball(helper.getLevel(), player.getX(), player.getY() + 1, player.getZ(), new ItemStack(Items.SNOWBALL));
+         assertEquals(helper, projectileDamage(player, snowball), coldDamage, "snowball damage");
+         
+         IceBall iceBall = new IceBall(helper.getLevel(), player.getX(), player.getY() + 1, player.getZ(), new ItemStack(Items.ICE_BALL));
+         iceBall.setDeltaMovement(0, 0, 1); // ceil(1 * 1.3) = 2 damage of its own
+         assertEquals(helper, projectileDamage(player, iceBall), 2 + coldDamage, "ice ball damage");
+      }finally{
+         removePlayer(player);
+         cleanUp(server, "pt_cold", "pt_cold_class");
+      }
+      helper.succeed();
+   }
+   
+   private static float projectileDamage(ServerPlayer player, ThrowableBallProjectile projectile){
+      player.setHealth(player.getMaxHealth());
+      player.damageCooldownTime = 0; // So the ice ball isn't reduced by the snowball's damage cooldown
+      try{
+         Method onHitEntity = ThrowableBallProjectile.class.getDeclaredMethod("onHitEntity", EntityHitResult.class);
+         onHitEntity.setAccessible(true);
+         onHitEntity.invoke(projectile, new EntityHitResult(player));
+      }catch(ReflectiveOperationException e){
+         throw new IllegalStateException("Could not hit the player with " + projectile, e);
+      }
+      return player.getMaxHealth() - player.getHealth();
+   }
+   
    @GameTest
    public void disablingRevertsAndRefundsPlayers(GameTestHelper helper){
       MinecraftServer server = helper.getLevel().getServer();
