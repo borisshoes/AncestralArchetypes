@@ -98,9 +98,13 @@ public class AncestralArchetypes implements ModInitializer, ClientModInitializer
    
    public static ItemStack keepLoreLineBreaks(ItemStack original, ItemStack client, PacketContext context){
       if(BuiltInRegistries.ITEM.getKey(original.getItem()).getNamespace().equals(MOD_ID)){
-         client.update(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT, display -> new TooltipDisplay(false, display.hideTooltip(), display.hiddenComponents()));
+         noSplitLines(client);
       }
       return client;
+   }
+   
+   public static void noSplitLines(ItemStack client){
+      client.update(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT, display -> new TooltipDisplay(false, display.hideTooltip(), display.hiddenComponents()));
    }
    
    public static Identifier archetypesId(String id){

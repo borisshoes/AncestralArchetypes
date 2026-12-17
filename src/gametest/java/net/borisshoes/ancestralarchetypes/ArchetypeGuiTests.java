@@ -7,6 +7,7 @@ import net.borisshoes.ancestralarchetypes.gui.ArchetypeEditorGui;
 import net.borisshoes.ancestralarchetypes.gui.ArchetypeSelectionGui;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.fabricmc.fabric.impl.networking.context.PacketContextImpl;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -22,8 +23,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.TooltipDisplay;
 
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,6 +48,35 @@ public class ArchetypeGuiTests {
       });
       helper.assertFalse(ArchetypeRegistry.ITEMS.size() == 0, "No Archetypes items to check");
       helper.assertTrue(problems.isEmpty(), "Lore would be wrapped on clients for: " + String.join(", ", problems));
+      helper.succeed();
+   }
+   
+   // Some abilities add lore lines to vanilla items, like Fish Lover's regeneration line on Raw Cod, and 26.4 clients wrapped them
+   @GameTest
+   public void abilityLoreOnVanillaItemsKeepsItsLineBreaks(GameTestHelper helper){
+      MinecraftServer server = helper.getLevel().getServer();
+      ServerPlayer player = player(helper);
+      try{
+         SubArchetype subArchetype = customArchetype("gui_fish", customClass("gui_fish_class"), ArchetypeRegistry.FISH_LOVER);
+         AncestralArchetypes.profile(player).changeArchetype(player, subArchetype, false);
+         // Fabric fills in the game profile during login, which mock players skip
+         player.connection.getPacketContext().set(PacketContextImpl.GAME_PROFILE, player.getGameProfile());
+         ItemStack[] client = new ItemStack[1];
+         PacketContext.runWithContext(player.connection, () -> client[0] = PolymerItemUtils.getPolymerItemStack(new ItemStack(Items.COD), PacketContext.get(), helper.getLevel().registryAccess()));
+         
+         ItemLore lore = client[0].getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
+         helper.assertTrue(lore.lines().stream().anyMatch(line -> line.getString().contains("regenerates")), "Raw Cod was sent without the Fish Lover line: " + lore.lines());
+         
+         // The defaults heal exactly 5 HP over 3 seconds; 0.0834 HP per tick showed 2.502 hearts. Read from the defaults, since
+         // a config file saved before the change keeps the old value
+         double regenRate = Double.parseDouble(ArchetypeRegistry.FISH_LOVER_REGENERATION.makeConfigValue().getDefaultValueString());
+         int regenTime = Integer.parseInt(ArchetypeRegistry.FISH_LOVER_DURATION.makeConfigValue().getDefaultValueString());
+         assertEquals(helper, new DecimalFormat("0.###").format(regenRate * regenTime / 2.0), "2.5", "default Fish Lover hearts");
+         helper.assertFalse(client[0].getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT).splitLines(), "The Fish Lover line would be wrapped on the client");
+      }finally{
+         removePlayer(player);
+         cleanUp(server, "gui_fish", "gui_fish_class");
+      }
       helper.succeed();
    }
    

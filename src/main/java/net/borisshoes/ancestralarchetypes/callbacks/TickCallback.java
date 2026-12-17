@@ -50,6 +50,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Set;
@@ -182,7 +183,8 @@ public class TickCallback {
             }
          }
          
-         double yMov = PLAYER_MOVEMENT_TRACKER.getOrDefault(player, PlayerMovementEntry.blankEntry(player)).velocity().y();
+         Vec3 velocity = PLAYER_MOVEMENT_TRACKER.getOrDefault(player, PlayerMovementEntry.blankEntry(player)).velocity();
+         double yMov = velocity.y();
          boolean shouldTriggerSlowFall = (yMov < -ArchetypeConfig.getDouble(player, ArchetypeRegistry.SLOW_FALLER_TRIGGER_SPEED))
                && !player.isFallFlying() && !player.getAbilities().flying && predictedFallDist > player.getAttributeValue(Attributes.SAFE_FALL_DISTANCE) && !player.isSwimming();
          if(shouldTriggerSlowFall){
@@ -190,9 +192,10 @@ public class TickCallback {
                if(!player.hasEffect(MobEffects.SLOW_FALLING)){
                   SoundUtils.playSongToPlayer(player, SoundEvents.ENDER_DRAGON_FLAP, 0.3f, 1);
                }else{
-                  if(yMov < -1.25 * ArchetypeConfig.getDouble(player, ArchetypeRegistry.SLOW_FALLER_TRIGGER_SPEED)){
-                     player.push(0, 0.2, 0);
-                     player.connection.send(new ClientboundSetEntityMotionPacket(player));
+                  if(yMov < -1.25 * ArchetypeConfig.getDouble(player, ArchetypeRegistry.SLOW_FALLER_TRIGGER_SPEED)){ // Stop server from wiping client's horizontal velocity from the normal 'air brake'
+                     Vec3 braked = velocity.add(0, 0.2, 0);
+                     player.setDeltaMovement(braked);
+                     player.connection.send(new ClientboundSetEntityMotionPacket(player.getId(), braked));
                   }
                }
                MobEffectInstance slowFall = new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0, false, false, true);
@@ -213,8 +216,8 @@ public class TickCallback {
          return;
       }
 
-      boolean airborne = !player.onGround() && !player.isInWater() && !player.isInLava() && !player.onClimbable() && !player.isPassenger();
-      boolean aerial = airborne && (player.isFallFlying() || player.getAbilities().flying
+      boolean airborne = !player.onGround() && !player.isInWater() && !player.isInLava() && !player.onClimbable() && !player.isPassenger() && !player.getAbilities().flying;
+      boolean aerial = airborne && (player.isFallFlying()
             || PLAYER_MOVEMENT_TRACKER.getOrDefault(player, PlayerMovementEntry.blankEntry(player)).velocity().y() < -WINDRIDER_FALL_SPEED);
       if(!airborne){
          profile.setWindriderAirTicks(0);

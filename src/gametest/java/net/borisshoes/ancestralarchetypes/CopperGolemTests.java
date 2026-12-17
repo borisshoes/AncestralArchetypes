@@ -1,6 +1,7 @@
 package net.borisshoes.ancestralarchetypes;
 
 import net.borisshoes.borislib.BorisLib;
+import net.borisshoes.borislib.tracker.PlayerMovementEntry;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -8,6 +9,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -139,17 +141,34 @@ public class CopperGolemTests {
       profile.changeArchetype(player, subArchetype, true);
       player.teleportTo(player.getX(), player.getY() + 50, player.getZ());
       player.setOnGround(false);
-      player.getAbilities().flying = true;
+      // A mock player sends no movement packets, so the tracked fall speed stays put
+      BorisLib.PLAYER_MOVEMENT_TRACKER.put(player, new PlayerMovementEntry(player, player.position(), new Vec3(0, -0.5, 0), System.nanoTime()));
       helper.runAfterDelay(20, () -> {
+         boolean done = false;
          try{
             int airTicks = profile.getWindriderAirTicks();
             helper.assertTrue(airTicks >= 18 && airTicks <= 22, "expected about 20 airborne ticks but counted " + airTicks);
+            player.getAbilities().flying = true;
+            done = true;
          }finally{
-            removePlayer(player);
-            cleanUp(server, "cg_windrider", "cg_windrider_class");
+            if(!done) windriderCleanUp(server, player);
          }
-         helper.succeed();
+         helper.runAfterDelay(2, () -> {
+            try{
+               helper.assertTrue(profile.getWindriderAirTicks() == 0, "creative flight should reset Windrider but counted " + profile.getWindriderAirTicks());
+               helper.assertTrue(player.getAttributeValue(Attributes.AIR_DRAG_MODIFIER) == 1.0, "Windrider drag should be off in creative flight");
+            }finally{
+               windriderCleanUp(server, player);
+            }
+            helper.succeed();
+         });
       });
+   }
+
+   private static void windriderCleanUp(MinecraftServer server, ServerPlayer player){
+      BorisLib.PLAYER_MOVEMENT_TRACKER.remove(player);
+      removePlayer(player);
+      cleanUp(server, "cg_windrider", "cg_windrider_class");
    }
 
    @GameTest

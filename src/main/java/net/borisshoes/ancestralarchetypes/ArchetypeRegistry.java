@@ -70,6 +70,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import static net.borisshoes.ancestralarchetypes.AncestralArchetypes.*;
@@ -827,19 +828,19 @@ public class ArchetypeRegistry {
          new BooleanConfigValue("depositIntoEmptyContainers", false)));
 
    public static final IConfigSetting<?> FISH_LOVER_REGENERATION = registerConfigSetting(new ConfigSetting<>(
-         new DoubleConfigValue("fishLoverRegeneration", 0.0834, new DoubleConfigValue.DoubleLimits(0.0))));
+         new DoubleConfigValue("fishLoverRegeneration", 1.0 / 12, new DoubleConfigValue.DoubleLimits(0.0)))); // 5 HP over the default 3 seconds
 
    public static final IConfigSetting<?> FISH_LOVER_DURATION = registerConfigSetting(new ConfigSetting<>(
          new IntConfigValue("fishLoverDuration", 60, new IntConfigValue.IntLimits(0))));
 
    public static final IConfigSetting<?> WINDRIDER_MODIFIER = registerConfigSetting(new ConfigSetting<>(
-         new DoubleConfigValue("windriderModifier", 1.0, new DoubleConfigValue.DoubleLimits(0.0))));
+         new DoubleConfigValue("windriderModifier", 1.5, new DoubleConfigValue.DoubleLimits(0.0))));
 
    public static final IConfigSetting<?> WINDRIDER_LEVITY = registerConfigSetting(new ConfigSetting<>(
          new DoubleConfigValue("windriderLevity", 0.25, new DoubleConfigValue.DoubleLimits(0.0, 1.0))));
 
    public static final IConfigSetting<?> WINDRIDER_ACTIVATION_TIME = registerConfigSetting(new ConfigSetting<>(
-         new IntConfigValue("windriderActivationTime", 40, new IntConfigValue.IntLimits(0))));
+         new IntConfigValue("windriderActivationTime", 10, new IntConfigValue.IntLimits(0))));
 
    public static final IConfigSetting<?> STORM_CHARGED_ATTRACTION_RANGE = registerConfigSetting(new ConfigSetting<>(
          new DoubleConfigValue("stormChargedAttractionRange", 64.0, new DoubleConfigValue.DoubleLimits(0.0))));
@@ -1471,6 +1472,7 @@ public class ArchetypeRegistry {
                UUID player = context.get(PacketContext.GAME_PROFILE).id();
                if(player == null) return client;
                PlayerArchetypeData profile = profile(player);
+               ItemLore loreBefore = client.get(DataComponents.LORE);
                HashMap<Item, Pair<Float, Integer>> map = null;
                float healthMod = 1.0f;
                float durationMod = 1.0f;
@@ -1583,6 +1585,9 @@ public class ArchetypeRegistry {
                   client.set(DataComponents.LORE, new ItemLore(currentLore, currentLore));
                }
                
+               if(!Objects.equals(loreBefore, client.get(DataComponents.LORE))){
+                  AncestralArchetypes.noSplitLines(client);
+               }
                return client;
             }
       );
