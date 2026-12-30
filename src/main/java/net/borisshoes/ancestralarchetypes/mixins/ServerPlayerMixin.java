@@ -29,6 +29,12 @@ public class ServerPlayerMixin {
       profile.metamorph(null, player);
    }
    
+   @Inject(method = "disconnect", at = @At("HEAD"))
+   private void archetypes$dismountCarrierOnLogout(CallbackInfo ci){
+      ServerPlayer player = (ServerPlayer) (Object) this;
+      if(player.isPassenger() && player.getRootVehicle() instanceof ServerPlayer) player.stopRiding();
+   }
+   
    @Inject(method = "setGameMode", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;removeEntitiesOnShoulder()V"))
    private void archetypes$changeGameMode(GameType mode, CallbackInfoReturnable<Boolean> cir){
       ServerPlayer player = (ServerPlayer) (Object) this;

@@ -297,8 +297,6 @@ public class EcholocationVibrationSystem implements VibrationSystem {
             final float receivingDistance
       ){
          if(!EcholocationVibrationSystem.this.player.isDeadOrDying()){
-            level.broadcastEntityEvent(EcholocationVibrationSystem.this.player, (byte) 61);
-            
             if(sourceEntity != null && !player.getUUID().equals(sourceEntity.getUUID())){
                glowEntity(EcholocationVibrationSystem.this.player, sourceEntity);
             }
@@ -383,7 +381,7 @@ public class EcholocationVibrationSystem implements VibrationSystem {
          }
       }
       ArchetypeUtils.addGlow(player, entity, TeamColor.DARK_AQUA);
-      Event.addEvent(new EcholocationEntityGlowEvent(entity, player));
+      EcholocationEntityGlowEvent.addOrRefresh(player, entity);
    }
    
    /**

@@ -4,6 +4,7 @@ import eu.pb4.polymer.common.api.PolymerCommonUtils;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import net.borisshoes.ancestralarchetypes.callbacks.*;
 import net.borisshoes.ancestralarchetypes.misc.CreakingRespawnManager;
+import net.borisshoes.ancestralarchetypes.misc.EcholocationEntityGlowEvent;
 import net.borisshoes.ancestralarchetypes.misc.SpyglassRevealEvent;
 import net.borisshoes.borislib.BorisLib;
 import net.borisshoes.borislib.config.ConfigManager;
@@ -71,6 +72,7 @@ public class AncestralArchetypes implements ModInitializer, ClientModInitializer
       AttackEntityCallback.EVENT.register(EntityAttackedCallback::attackedEntity);
       ServerLifecycleEvents.SERVER_STARTED.register(ArchetypeServerData::load);
       ServerLifecycleEvents.SERVER_STOPPING.register(AncestralArchetypes::expireShields);
+      ServerLifecycleEvents.SERVER_STOPPED.register(server -> EcholocationEntityGlowEvent.clearActive());
       ServerLivingEntityEvents.AFTER_DEATH.register(CreakingRespawnManager::onDeath);
       PolymerItemUtils.ITEM_MODIFICATION_EVENT.register(AncestralArchetypes::keepLoreLineBreaks);
       

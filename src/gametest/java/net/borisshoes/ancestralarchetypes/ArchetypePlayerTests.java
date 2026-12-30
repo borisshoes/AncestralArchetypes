@@ -1,15 +1,20 @@
 package net.borisshoes.ancestralarchetypes;
 
 import com.google.gson.JsonObject;
+import net.borisshoes.ancestralarchetypes.misc.EcholocationEntityGlowEvent;
+import net.borisshoes.ancestralarchetypes.misc.EcholocationVibrationSystem;
 import net.borisshoes.borislib.conditions.ConditionInstance;
 import net.borisshoes.borislib.conditions.Conditions;
+import net.borisshoes.borislib.events.Event;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -22,6 +27,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.lang.reflect.Method;
 import java.util.List;
@@ -67,6 +73,116 @@ public class ArchetypePlayerTests {
          throw new IllegalStateException("Could not hit the player with " + projectile, e);
       }
       return player.getMaxHealth() - player.getHealth();
+   }
+   
+   @GameTest
+   public void repeatedEcholocationGlowRestartsTimer(GameTestHelper helper){
+      MinecraftServer server = helper.getLevel().getServer();
+      ServerPlayer player = player(helper);
+      Entity pig = EntityTypes.PIG.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+      try{
+         SubArchetype subArchetype = customArchetype("pt_echo", customClass("pt_echo_class"), ArchetypeRegistry.ECHOLOCATION);
+         AncestralArchetypes.profile(player).changeArchetype(player, subArchetype, false);
+         player.snapTo(helper.absoluteVec(new Vec3(1, 1, 1)));
+         pig.snapTo(helper.absoluteVec(new Vec3(1, 1, 4)));
+         helper.getLevel().addFreshEntity(pig);
+         Event.RECENT_EVENTS.removeIf(event -> event instanceof EcholocationEntityGlowEvent);
+         
+         EcholocationEntityGlowEvent first = soundGlow(helper, player, pig);
+         tick(first, first.lifespan - 20);
+         helper.assertTrue(soundGlow(helper, player, pig) == first, "repeat sound reuses the running glow");
+         tick(first, first.lifespan - 1);
+         helper.assertTrue(!first.isExpired(), "repeat sound restarted the full duration");
+         tick(first, 1);
+         helper.assertTrue(first.isExpired(), "glow ends once the restarted duration is over");
+         
+         Event.RECENT_EVENTS.remove(first);
+         helper.assertTrue(soundGlow(helper, player, pig) != first, "a sound after the glow ended starts a new one");
+      }finally{
+         Event.RECENT_EVENTS.removeIf(event -> event instanceof EcholocationEntityGlowEvent);
+         EcholocationEntityGlowEvent.clearActive();
+         pig.discard();
+         removePlayer(player);
+         cleanUp(server, "pt_echo", "pt_echo_class");
+      }
+      helper.succeed();
+   }
+   
+   private static EcholocationEntityGlowEvent soundGlow(GameTestHelper helper, ServerPlayer player, Entity source){
+      EcholocationVibrationSystem.handleSoundAt(player, source.getX(), source.getY(), source.getZ());
+      List<EcholocationEntityGlowEvent> events = Event.getEventsOfType(EcholocationEntityGlowEvent.class);
+      assertEquals(helper, events.size(), 1, "glow events after a sound");
+      return events.getFirst();
+   }
+   
+   private static void tick(Event event, int ticks){
+      for(int i = 0; i < ticks; i++) event.tick();
+   }
+   
+   @GameTest
+   public void riderLogoutKeepsCarrierInWorld(GameTestHelper helper){
+      MinecraftServer server = helper.getLevel().getServer();
+      ServerPlayer carrier = player(helper);
+      ServerPlayer rider = player(helper);
+      try{
+         ride(helper, "pt_rider_quit", carrier, rider);
+         logout(rider);
+         helper.assertTrue(!carrier.isRemoved() && helper.getLevel().getEntity(carrier.getUUID()) == carrier, "carrier is still in the world");
+         helper.assertTrue(!carrier.isVehicle(), "carrier has no rider left");
+         helper.assertTrue(rider.isRemoved(), "rider left the world");
+      }finally{
+         removePlayer(rider);
+         removePlayer(carrier);
+         cleanUp(server, "pt_rider_quit", "pt_rider_quit_class");
+      }
+      helper.succeed();
+   }
+   
+   @GameTest
+   public void carrierLogoutKeepsRiderInWorld(GameTestHelper helper){
+      MinecraftServer server = helper.getLevel().getServer();
+      ServerPlayer carrier = player(helper);
+      ServerPlayer rider = player(helper);
+      try{
+         ride(helper, "pt_carrier_quit", carrier, rider);
+         logout(carrier);
+         helper.assertTrue(!rider.isRemoved() && helper.getLevel().getEntity(rider.getUUID()) == rider, "rider is still in the world");
+         helper.assertTrue(!rider.isPassenger(), "rider was dismounted");
+         helper.assertTrue(carrier.isRemoved(), "carrier left the world");
+      }finally{
+         removePlayer(carrier);
+         removePlayer(rider);
+         cleanUp(server, "pt_carrier_quit", "pt_carrier_quit_class");
+      }
+      helper.succeed();
+   }
+   
+   // Vanilla saves a ridden mob with its player, so it has to leave the world with them
+   @GameTest
+   public void riderLogoutStillTakesMobVehicle(GameTestHelper helper){
+      ServerPlayer rider = player(helper);
+      Entity horse = EntityTypes.HORSE.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+      try{
+         horse.snapTo(rider.position());
+         helper.getLevel().addFreshEntity(horse);
+         helper.assertTrue(rider.startRiding(horse, true, true), "rider mounted the horse");
+         logout(rider);
+         helper.assertTrue(horse.isRemoved(), "horse left the world with its rider");
+      }finally{
+         removePlayer(rider);
+         horse.discard();
+      }
+      helper.succeed();
+   }
+   
+   private static void ride(GameTestHelper helper, String id, ServerPlayer carrier, ServerPlayer rider){
+      SubArchetype subArchetype = customArchetype(id, customClass(id + "_class"), ArchetypeRegistry.RIDEABLE);
+      AncestralArchetypes.profile(carrier).changeArchetype(carrier, subArchetype, false);
+      helper.assertTrue(rider.startRiding(carrier), "rider mounted the carrier");
+   }
+   
+   private static void logout(ServerPlayer player){
+      player.connection.onDisconnect(new DisconnectionDetails(Component.literal("Quit")));
    }
    
    @GameTest

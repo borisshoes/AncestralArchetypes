@@ -24,7 +24,6 @@ public class PlayerConnectionCallback {
          }
       }
       
-      if(player.isVehicle()) player.getFirstPassenger().stopRiding();
       profile.removeOxidationBar();
       DirectionalTeleportItem.clearAllPlayerCaches(player.getUUID());
    }
